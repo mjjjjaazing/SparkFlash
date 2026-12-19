@@ -1,0 +1,126 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="810" viewBox="0 0 1440 810" role="img" aria-label="Agentic Labs — DeepSeek-V4.1-Flash v7.1 on 4x NVIDIA DGX Spark">
+
+  <defs>
+    <linearGradient id="bgGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#140f0c"/>
+      <stop offset="100%" stop-color="#0b0806"/>
+    </linearGradient>
+    <radialGradient id="glowTopRight" cx="84%" cy="14%" r="48%">
+      <stop offset="0%" stop-color="#d89659" stop-opacity="0.20"/>
+      <stop offset="55%" stop-color="#8c5025" stop-opacity="0.06"/>
+      <stop offset="100%" stop-color="#0b0806" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glowBotLeft" cx="18%" cy="88%" r="44%">
+      <stop offset="0%" stop-color="#b86f38" stop-opacity="0.14"/>
+      <stop offset="100%" stop-color="#0b0806" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="copperText" x1="0" y1="0" x2="1" y2="0.15">
+      <stop offset="0%" stop-color="#f4d3aa"/>
+      <stop offset="52%" stop-color="#dfa269"/>
+      <stop offset="100%" stop-color="#b86f38"/>
+    </linearGradient>
+    <linearGradient id="copperBar" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#b86f38"/>
+      <stop offset="52%" stop-color="#d89659"/>
+      <stop offset="100%" stop-color="#f4d3aa"/>
+    </linearGradient>
+    <linearGradient id="copperBarSoft" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0%" stop-color="#7c563a"/>
+      <stop offset="100%" stop-color="#c4956b"/>
+    </linearGradient>
+    <linearGradient id="ivoryGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#fffaf3"/>
+      <stop offset="100%" stop-color="#e8d9c8"/>
+    </linearGradient>
+    <linearGradient id="cardBg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#1b1410" stop-opacity="0.90"/>
+      <stop offset="100%" stop-color="#130e0b" stop-opacity="0.92"/>
+    </linearGradient>
+    <pattern id="grid" width="48" height="48" patternUnits="userSpaceOnUse">
+      <path d="M 48 0 L 0 0 0 48" fill="none" stroke="#dfa874" stroke-opacity="0.045" stroke-width="1"/>
+    </pattern>
+  </defs>
+
+
+  <rect width="1440" height="810" rx="20" fill="url(#bgGrad)"/>
+  <rect width="1440" height="810" rx="20" fill="url(#grid)"/>
+  <rect width="1440" height="810" rx="20" fill="url(#glowTopRight)"/>
+  <rect width="1440" height="810" rx="20" fill="url(#glowBotLeft)"/>
+  <circle cx="1220" cy="170" r="360" fill="none" stroke="#dfa874" stroke-opacity="0.07" stroke-width="1.2"/>
+  <circle cx="1220" cy="170" r="250" fill="none" stroke="#dfa874" stroke-opacity="0.05" stroke-width="1"/>
+  <rect x="0.75" y="0.75" width="1438.5" height="808.5" rx="19.5" fill="none" stroke="#dfa874" stroke-opacity="0.20" stroke-width="1.5"/>
+
+  <!-- Top Header -->
+  
+    <g transform="translate(72,54)">
+      <rect x="0" y="0" width="34" height="34" rx="8" fill="#140e0a" stroke="#dfa773" stroke-width="1.8"/>
+      <path d="M17 6.5 L26 17 L17 27.5 L8 17 Z" fill="none" stroke="#dfa773" stroke-width="1.9"/>
+      <circle cx="17" cy="17" r="2.8" fill="#f2cda3"/>
+    </g>
+  <text x="122" y="77" font-family="'SF Mono', 'JetBrains Mono', Menlo, Consolas, monospace" font-size="18" font-weight="700" letter-spacing="3.2" fill="#fbf6ef">AGENTIC LABS</text>
+  <line x1="312" y1="59" x2="312" y2="83" stroke="#dfa874" stroke-opacity="0.35" stroke-width="1.2"/>
+  <text x="330" y="77" font-family="'SF Mono', 'JetBrains Mono', Menlo, Consolas, monospace" font-size="16" font-weight="500" letter-spacing="2.2" fill="#c2a78e">DEEPSEEK-V4.1-FLASH · v7.1</text>
+
+  <!-- Right hardware pill -->
+  <rect x="920" y="52" width="448" height="38" rx="19" fill="#17110d" fill-opacity="0.88" stroke="#dfa874" stroke-opacity="0.38" stroke-width="1.2"/>
+  <circle cx="944" cy="71" r="4.5" fill="#dfa269"/>
+  <text x="960" y="76" font-family="'SF Mono', 'JetBrains Mono', Menlo, Consolas, monospace" font-size="13.5" font-weight="600" letter-spacing="1.4" fill="#efd2b1">4× NVIDIA DGX SPARK · 200GbE SWITCHLESS</text>
+
+  <!-- Hero Editorial Headline -->
+  <text x="72" y="218" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Avenir Next', 'Helvetica Neue', Arial, sans-serif" font-size="82" font-weight="800" letter-spacing="-2.2" fill="url(#ivoryGrad)">1,103 tok/s at C64.</text>
+  <text x="72" y="308" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Avenir Next', 'Helvetica Neue', Arial, sans-serif" font-size="82" font-weight="800" letter-spacing="-2.2" fill="url(#copperText)">0-ULP C1. No switch.</text>
+  <text x="72" y="362" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Avenir Next', 'Helvetica Neue', Arial, sans-serif" font-size="24" font-weight="400" fill="#d8c6b5">DeepSeek-V4.1-Flash-1214 on 4× NVIDIA DGX Spark (GB10 sm_121a) — Lossless default + Adaptive OEA Turbo.</text>
+
+  <!-- 3 KPI Cards -->
+  <!-- Card 1: Multi-stream C64 -->
+  <g transform="translate(72, 412)">
+    <rect width="414" height="278" rx="18" fill="url(#cardBg)" stroke="#dfa874" stroke-opacity="0.24" stroke-width="1.2"/>
+    <text x="32" y="48" font-family="'SF Mono', 'JetBrains Mono', Menlo, Consolas, monospace" font-size="14" font-weight="600" letter-spacing="1.8" fill="#b49d89">MULTI-STREAM (C64)</text>
+    <rect x="278" y="26" width="106" height="30" rx="15" fill="#291b12" stroke="#dfa874" stroke-opacity="0.45" stroke-width="1"/>
+    <text x="331" y="46" text-anchor="middle" font-family="'SF Mono', 'JetBrains Mono', Menlo, Consolas, monospace" font-size="13.5" font-weight="700" fill="#f2cda3">+10.0%</text>
+
+    <text x="32" y="100" font-family="'SF Mono', 'JetBrains Mono', Menlo, Consolas, monospace" font-size="22" font-weight="500" fill="#8b7664">1,003 t/s (v6)</text>
+    <line x1="30" y1="93" x2="188" y2="93" stroke="#b86f38" stroke-width="2" stroke-opacity="0.85"/>
+
+    <text x="32" y="176" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Avenir Next', 'Helvetica Neue', Arial, sans-serif" font-size="64" font-weight="800" letter-spacing="-1.8" fill="#fbf6ef">1,103<tspan font-size="30" font-weight="600" fill="#dfa874"> t/s</tspan></text>
+    <text x="32" y="218" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Avenir Next', 'Helvetica Neue', Arial, sans-serif" font-size="17.5" font-weight="500" fill="#e8d9c8">First &gt;1,000 tok/s aggregate E2E (1,002 t/s)</text>
+    <text x="32" y="248" font-family="'SF Mono', 'JetBrains Mono', Menlo, Consolas, monospace" font-size="13.5" fill="#a99380">C8: 412 (+36.3%) · C16: 538 · C32: 789</text>
+  </g>
+
+  <!-- Card 2: C1 Wide-Copy -->
+  <g transform="translate(513, 412)">
+    <rect width="414" height="278" rx="18" fill="url(#cardBg)" stroke="#dfa874" stroke-opacity="0.24" stroke-width="1.2"/>
+    <text x="32" y="48" font-family="'SF Mono', 'JetBrains Mono', Menlo, Consolas, monospace" font-size="14" font-weight="600" letter-spacing="1.8" fill="#b49d89">C1 WIDE-COPY (K=63)</text>
+    <rect x="278" y="26" width="106" height="30" rx="15" fill="#291b12" stroke="#dfa874" stroke-opacity="0.45" stroke-width="1"/>
+    <text x="331" y="46" text-anchor="middle" font-family="'SF Mono', 'JetBrains Mono', Menlo, Consolas, monospace" font-size="13.5" font-weight="700" fill="#f2cda3">+15.5%</text>
+
+    <text x="32" y="100" font-family="'SF Mono', 'JetBrains Mono', Menlo, Consolas, monospace" font-size="22" font-weight="500" fill="#8b7664">290.0 t/s (K=31)</text>
+    <line x1="30" y1="93" x2="216" y2="93" stroke="#b86f38" stroke-width="2" stroke-opacity="0.85"/>
+
+    <text x="32" y="176" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Avenir Next', 'Helvetica Neue', Arial, sans-serif" font-size="64" font-weight="800" letter-spacing="-1.8" fill="#fbf6ef">334.8<tspan font-size="30" font-weight="600" fill="#dfa874"> t/s</tspan></text>
+    <text x="32" y="218" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Avenir Next', 'Helvetica Neue', Arial, sans-serif" font-size="17.5" font-weight="500" fill="#e8d9c8">0-ULP exact · OpenAI prediction API</text>
+    <text x="32" y="248" font-family="'SF Mono', 'JetBrains Mono', Menlo, Consolas, monospace" font-size="13.5" fill="#a99380">code_lru: 138.0 · math: 109.0 · 7/7 hash</text>
+  </g>
+
+  <!-- Card 3: Warm TTFT & Prefill -->
+  <g transform="translate(954, 412)">
+    <rect width="414" height="278" rx="18" fill="url(#cardBg)" stroke="#dfa874" stroke-opacity="0.24" stroke-width="1.2"/>
+    <text x="32" y="48" font-family="'SF Mono', 'JetBrains Mono', Menlo, Consolas, monospace" font-size="14" font-weight="600" letter-spacing="1.8" fill="#b49d89">WARM 23.4K TTFT</text>
+    <rect x="274" y="26" width="110" height="30" rx="15" fill="#291b12" stroke="#dfa874" stroke-opacity="0.45" stroke-width="1"/>
+    <text x="329" y="46" text-anchor="middle" font-family="'SF Mono', 'JetBrains Mono', Menlo, Consolas, monospace" font-size="13.5" font-weight="700" fill="#f2cda3">75.9× fast</text>
+
+    <text x="32" y="100" font-family="'SF Mono', 'JetBrains Mono', Menlo, Consolas, monospace" font-size="22" font-weight="500" fill="#8b7664">1,839 ms cold</text>
+    <line x1="30" y1="93" x2="206" y2="93" stroke="#b86f38" stroke-width="2" stroke-opacity="0.85"/>
+
+    <text x="32" y="176" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Avenir Next', 'Helvetica Neue', Arial, sans-serif" font-size="64" font-weight="800" letter-spacing="-1.8" fill="#fbf6ef">21.9<tspan font-size="30" font-weight="600" fill="#dfa874"> ms</tspan></text>
+    <text x="32" y="218" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Avenir Next', 'Helvetica Neue', Arial, sans-serif" font-size="17.5" font-weight="500" fill="#e8d9c8">85.1K cold prefill: 14,236 tok/s</text>
+    <text x="32" y="248" font-family="'SF Mono', 'JetBrains Mono', Menlo, Consolas, monospace" font-size="13.5" fill="#a99380">1M ctx · 2/2 warm parity · 0 RoCE errors</text>
+  </g>
+
+  <!-- Footer Strip -->
+  <line x1="72" y1="728" x2="1368" y2="728" stroke="#dfa874" stroke-opacity="0.18" stroke-width="1"/>
+  <rect x="72" y="746" width="308" height="32" rx="16" fill="#241810" stroke="#dfa874" stroke-opacity="0.45" stroke-width="1"/>
+  <text x="226" y="767" text-anchor="middle" font-family="'SF Mono', 'JetBrains Mono', Menlo, Consolas, monospace" font-size="12.5" font-weight="700" letter-spacing="0.8" fill="#f2cda3">✓ LOSSLESS DEFAULT · TURBO OPT-IN</text>
+  <text x="396" y="767" font-family="'SF Mono', 'JetBrains Mono', Menlo, Consolas, monospace" font-size="13.5" fill="#bfa995">32/32 gate32 · OpenAI + Anthropic · Vision · Dual Steered/Stock</text>
+  <text x="1368" y="767" text-anchor="end" font-family="'SF Mono', 'JetBrains Mono', Menlo, Consolas, monospace" font-size="14" font-weight="600" fill="#e4b584">github.com/mjjjjaazing/spark-ds41-v7  ·  MIT</text>
+</svg>
