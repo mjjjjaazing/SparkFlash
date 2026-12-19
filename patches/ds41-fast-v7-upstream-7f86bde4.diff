@@ -4859,10 +4859,10 @@ index 13c714c..b70a285 100644
          if (take == q.size()) {
              engine->pending_out.erase(it);
 diff --git a/src/engine/11_worker_step.cuh b/src/engine/11_worker_step.cuh
-index 4bcf0e6..f83ca70 100644
+index 4bcf0e6..024ec53 100644
 --- a/src/engine/11_worker_step.cuh
 +++ b/src/engine/11_worker_step.cuh
-@@ -2,6 +2,258 @@
+@@ -2,6 +2,259 @@
  #ifndef DS41_ENGINE_TU
  #error "src/engine/11_worker_step.cuh must only be included from src/ds41_engine.cu"
  #endif
@@ -5024,7 +5024,8 @@ index 4bcf0e6..f83ca70 100644
 +    return kFwdFlagG2GlpStock | (any_steered ? kFwdFlagG2GlpMixed : 0u);
 +}
 +
-+// All ranks, right before forward_tokens(): sets fout.row_glp_mask from the CMD_FORWARD bits.
++// All ranks must finish mixed GLP exchange before starting Engram prefetch.
++// Both use the same host collective sequence. A per-rank mutex cannot order ranks.
 +// Mixed rows cost one host allgather (rank 0 sends its mask, ranks 1..3 adopt rank 0's slice).
 +inline bool g2_apply_glp_rows_locked(ds41_engine_t* engine, uint32_t fwd_flags, int M,
 +                                     ds41::runtime::ForwardOutput& fout) {
@@ -5121,14 +5122,29 @@ index 4bcf0e6..f83ca70 100644
  // ============================================================================
  // Worker Rank (rank > 0) Lockstep Step Loop
  // ============================================================================
-@@ -542,8 +794,23 @@ ds41_status_t step_worker_locked(ds41_engine_t* engine) {
+@@ -511,6 +764,8 @@ ds41_status_t step_worker_locked(ds41_engine_t* engine) {
+                             M, engine->tp4_runtime.glp_blocks_pingpong() || expected_vis_seq != 0u);
+                     }
+                 }
++                ds41::runtime::ForwardOutput fout{};
++                if (!g2_apply_glp_rows_locked(engine, fwd_flags, M, fout)) return DS41_ERR_INTERNAL;
+                 engine->engram_store.start_prefetch_for_batch(
+                     slot_ids.data(), token_ids.data(), positions.data(), M, pp_ma > 0, pp_ma);
+                 ExternalEngramStore::PrefetchScopeGuard pf_guard{&engine->engram_store};
+@@ -535,15 +790,28 @@ ds41_status_t step_worker_locked(ds41_engine_t* engine) {
+                     }
+                     if (active_prof) active_prof->spec_snapshot_ms += StepProfileStats::ms_since(tsnap);
+                 }
+-                ds41::runtime::ForwardOutput fout{};
+                 fout.lm_head_last_row_only = (fwd_flags & 2u) != 0u;
+                 fout.lm_head_slice_tails_only = (fwd_flags & kFwdFlagLmHeadSliceTails) != 0u;
+                 fout.skip_lm_head = (fwd_flags & 4u) != 0u;
                  fout.keep_full_logits = (fwd_flags & 8u) != 0u;
                  fout.skip_target_sample = (fwd_flags & 16u) != 0u;
                  fout.disable_pb_cert = (fwd_flags & kFwdFlagDisablePbCert) != 0u;
 +                // [G2] logits gather (rows = 1 on a final prefill chunk) and per-row GLP mask.
 +                const bool g2_gather = (fwd_flags & kFwdFlagG2LogitsGather) != 0u;
 +                if (g2_gather) g2_arm_logits_out(engine, fout, fout.lm_head_last_row_only ? 1 : M);
-+                if (!g2_apply_glp_rows_locked(engine, fwd_flags, M, fout)) return DS41_ERR_INTERNAL;
                  ds41::c1_pipe::arm(engine->tp4_runtime.c1_pipeline(), fwd_flags, engine->spec_gcouple);
                  std::string ferr;
 +                TurboBf16RsGuard bf16_rs_guard(
@@ -5145,7 +5161,7 @@ index 4bcf0e6..f83ca70 100644
                  if (!engine->tp4_runtime.forward_tokens(
                          slot_ids.data(),
                          token_ids.data(),
-@@ -555,10 +822,13 @@ ds41_status_t step_worker_locked(ds41_engine_t* engine) {
+@@ -555,10 +823,13 @@ ds41_status_t step_worker_locked(ds41_engine_t* engine) {
                          nullptr,
                          &ferr,
                          prompt_total_len)) {
@@ -5160,7 +5176,7 @@ index 4bcf0e6..f83ca70 100644
                      pf_guard.store = nullptr; // The next draft already owns the caches.
                  pf_guard.mark_success_preserve_lookahead();
 diff --git a/src/engine/12_step_tp4.cuh b/src/engine/12_step_tp4.cuh
-index a98a98d..f91d3ca 100644
+index a98a98d..da3270c 100644
 --- a/src/engine/12_step_tp4.cuh
 +++ b/src/engine/12_step_tp4.cuh
 @@ -186,6 +186,122 @@ inline std::vector<PrefillBatchGroup> group_prefill_slices(
@@ -5233,11 +5249,11 @@ index a98a98d..f91d3ca 100644
 +        return DS41_ERR_INTERNAL;
 +    }
 +    record_slot_history_locked(engine, slots.data(), toks.data(), poss.data(), M);
++    ds41::runtime::ForwardOutput fout{};
++    if (!g2_apply_glp_rows_locked(engine, flags, M, fout)) return DS41_ERR_INTERNAL;
 +    engine->engram_store.start_prefetch_for_batch(slots.data(), toks.data(), poss.data(), M);
 +    ExternalEngramStore::PrefetchScopeGuard pf_guard{&engine->engram_store};
-+    ds41::runtime::ForwardOutput fout{};
 +    g2_arm_logits_out(engine, fout, M);
-+    if (!g2_apply_glp_rows_locked(engine, flags, M, fout)) return DS41_ERR_INTERNAL;
 +    std::string ferr;
 +    TurboBf16RsGuard bf16_rs_guard(turbo_bf16_rs_step_eligible(slots.data(), M, 0u, false, false));
 +    if (!engine->tp4_runtime.forward_tokens(slots.data(), toks.data(), poss.data(), M, sps.data(), &fout,
@@ -5390,7 +5406,7 @@ index a98a98d..f91d3ca 100644
                  if (done) {
                      if (engine->end_early_enabled) {
                          if (finish_request_tp4_locked(engine, sl.request_id) != DS41_OK) return DS41_ERR_INTERNAL;
-@@ -662,7 +809,8 @@ ds41_status_t step_locked_tp4(ds41_engine_t* engine, std::vector<ds41_step_token
+@@ -662,13 +809,20 @@ ds41_status_t step_locked_tp4(ds41_engine_t* engine, std::vector<ds41_step_token
          const uint32_t prefill_fwd_flags =
              (any_final ? 0u : 4u) |
              (seed_prefill_dspark_win ? kFwdFlagSeedPrefillDsparkWin : 0u) |
@@ -5400,15 +5416,30 @@ index a98a98d..f91d3ca 100644
  
          // Pass 15M (#5C): Start async Grace-CPU Engram L1 & L14 prefetch at t=0
          // BEFORE broadcast_forward so NVMe/cache lookup overlaps RoCE broadcast + embed + L0!
-@@ -685,6 +833,7 @@ ds41_status_t step_locked_tp4(ds41_engine_t* engine, std::vector<ds41_step_token
+         record_slot_history_locked(engine, slot_ids.data(), token_ids.data(), positions.data(), total_M);
+-        engine->engram_store.start_prefetch_for_batch(
+-            slot_ids.data(), token_ids.data(), positions.data(), total_M);
++        // A mixed batch must complete the GLP mask exchange before the Engram
++        // thread can use the same host collective sequence on any rank.
++        const bool mixed_glp = (prefill_fwd_flags & kFwdFlagG2GlpMixed) != 0u;
++        auto start_prefetch = [&]() {
++            engine->engram_store.start_prefetch_for_batch(
++                slot_ids.data(), token_ids.data(), positions.data(), total_M);
++        };
++        if (!mixed_glp) start_prefetch();
+         ExternalEngramStore::PrefetchScopeGuard pf_guard{&engine->engram_store};
+
+         if (engine->cluster.is_active()) {
+@@ -685,6 +839,8 @@ ds41_status_t step_locked_tp4(ds41_engine_t* engine, std::vector<ds41_step_token
          fout.lm_head_last_row_only = false;
          fout.lm_head_slice_tails_only = use_slice_tails_head;
          fout.skip_lm_head = !any_final;
 +        if (!g2_apply_glp_rows_locked(engine, prefill_fwd_flags, total_M, fout)) return DS41_ERR_INTERNAL;
++        if (mixed_glp) start_prefetch();
          std::string ferr;
          auto tf = pf_prof ? std::chrono::steady_clock::now() : std::chrono::steady_clock::time_point{};
          if (!engine->tp4_runtime.forward_tokens(
-@@ -804,6 +953,7 @@ ds41_status_t step_locked_tp4(ds41_engine_t* engine, std::vector<ds41_step_token
+@@ -804,6 +960,7 @@ ds41_status_t step_locked_tp4(ds41_engine_t* engine, std::vector<ds41_step_token
      }
      auto& elig_ids = dsc.elig_ids;
      elig_ids.clear();
@@ -5416,7 +5447,7 @@ index a98a98d..f91d3ca 100644
      for (uint64_t id : req_ids) {
          auto it = engine->reqs.find(id);
          if (it == engine->reqs.end()) continue;
-@@ -811,8 +961,10 @@ ds41_status_t step_locked_tp4(ds41_engine_t* engine, std::vector<ds41_step_token
+@@ -811,8 +968,10 @@ ds41_status_t step_locked_tp4(ds41_engine_t* engine, std::vector<ds41_step_token
          if (r.cancelled || r.exact_prefix_hit_pending_sample) continue;
          if (r.prefill_done < static_cast<int32_t>(r.prompt.size())) continue;
          if (just_prefilled.count(id)) continue;
@@ -5429,7 +5460,7 @@ index a98a98d..f91d3ca 100644
      }
  
      using RowBudget = ds41::GlobalScoredPrefixBudget;
-@@ -822,8 +974,9 @@ ds41_status_t step_locked_tp4(ds41_engine_t* engine, std::vector<ds41_step_token
+@@ -822,8 +981,9 @@ ds41_status_t step_locked_tp4(ds41_engine_t* engine, std::vector<ds41_step_token
      const bool use_spec_dspark = (engine->spec_k > 0) && !use_spec_eagle3 && engine->tp4_runtime.has_dspark();
      const bool use_spec_copy_only =
          (engine->spec_k > 0) && !use_spec_eagle3 && !use_spec_dspark && engine->copy_draft_enabled;
@@ -5440,7 +5471,7 @@ index a98a98d..f91d3ca 100644
  
      if (!use_spec) {
          // K=0 enters the ordinary target forward before any draft planning,
-@@ -848,6 +1001,7 @@ ds41_status_t step_locked_tp4(ds41_engine_t* engine, std::vector<ds41_step_token
+@@ -848,6 +1008,7 @@ ds41_status_t step_locked_tp4(ds41_engine_t* engine, std::vector<ds41_step_token
  
          if (!decode_ids.empty()) {
              const int M = static_cast<int>(decode_ids.size());
@@ -5448,7 +5479,7 @@ index a98a98d..f91d3ca 100644
              StepProfileStats* dp = engine->decode_prof.enabled ? &engine->decode_prof : nullptr;
              if (dp) {
                  engine->cluster.set_profiler(dp);
-@@ -857,7 +1011,7 @@ ds41_status_t step_locked_tp4(ds41_engine_t* engine, std::vector<ds41_step_token
+@@ -857,18 +1018,21 @@ ds41_status_t step_locked_tp4(ds41_engine_t* engine, std::vector<ds41_step_token
              if (engine->cluster.is_active()) {
                  auto tb = dp ? std::chrono::steady_clock::now() : std::chrono::steady_clock::time_point{};
                  if (!engine->cluster.broadcast_forward(
@@ -5457,17 +5488,22 @@ index a98a98d..f91d3ca 100644
                      return DS41_ERR_INTERNAL;
                  }
                  if (dp) dp->ctrl_bcast_ms += StepProfileStats::ms_since(tb);
-@@ -869,6 +1023,9 @@ ds41_status_t step_locked_tp4(ds41_engine_t* engine, std::vector<ds41_step_token
- 
-             ds41::runtime::ForwardOutput fout{};
-             std::string ferr;
+             }
+             record_slot_history_locked(engine, d_slots.data(), d_tokens.data(), d_positions.data(), M);
++            ds41::runtime::ForwardOutput fout{};
 +            if (!g2_apply_glp_rows_locked(engine, g2_glp_flags, M, fout)) return DS41_ERR_INTERNAL;
+             engine->engram_store.start_prefetch_for_batch(
+                 d_slots.data(), d_tokens.data(), d_positions.data(), M);
+             ExternalEngramStore::PrefetchScopeGuard pf_guard{&engine->engram_store};
+ 
+-            ds41::runtime::ForwardOutput fout{};
+             std::string ferr;
 +            TurboBf16RsGuard bf16_rs_guard(
 +                turbo_bf16_rs_step_eligible(d_slots.data(), M, 0u, false, false));
              auto tf = dp ? std::chrono::steady_clock::now() : std::chrono::steady_clock::time_point{};
              if (!engine->tp4_runtime.forward_tokens(
                      d_slots.data(), d_tokens.data(), d_positions.data(), M,
-@@ -1016,7 +1173,16 @@ ds41_status_t step_locked_tp4(ds41_engine_t* engine, std::vector<ds41_step_token
+@@ -1016,7 +1180,16 @@ ds41_status_t step_locked_tp4(ds41_engine_t* engine, std::vector<ds41_step_token
          const bool smdp_rls_multi_pre =
              !binv_exact_bv_step &&
              engine->smdp_rls_enabled && use_spec_dspark && !use_spec_eagle3 && (elig_ids.size() >= 2u);
@@ -5485,7 +5521,7 @@ index a98a98d..f91d3ca 100644
              engine->b18_policy != ds41::GlobalScoredPrefixBudget::kPolicyDisabled) {
              const int b18_k_cap = ds41::GlobalScoredPrefixBudget::max_proposals_per_slot(
                  static_cast<int>(elig_ids.size()), engine->b18_policy);
-@@ -1037,7 +1203,12 @@ ds41_status_t step_locked_tp4(ds41_engine_t* engine, std::vector<ds41_step_token
+@@ -1037,7 +1210,12 @@ ds41_status_t step_locked_tp4(ds41_engine_t* engine, std::vector<ds41_step_token
          // Above C16 reserve one root per slot before any draft is produced.
          // Include exact verification and policy-disabled runs in this bound.
          int verify_limit = engine->max_prefill_chunk;
@@ -5499,7 +5535,7 @@ index a98a98d..f91d3ca 100644
              verify_limit = std::min(verify_limit, std::min(RowBudget::kVerifyRows,
                  std::max(active_decode, engine->adaptive_max_rows)));
              if (step_verify_mode != ds41::bverify::SpecVerifyMode::Gumbel && use_spec_dspark) {
-@@ -1061,6 +1232,7 @@ ds41_status_t step_locked_tp4(ds41_engine_t* engine, std::vector<ds41_step_token
+@@ -1061,6 +1239,7 @@ ds41_status_t step_locked_tp4(ds41_engine_t* engine, std::vector<ds41_step_token
          const bool conf_gate_on_step = (cg_mode_pre >= 2) || (cg_mode_pre == 1 && !use_spec_eagle3);
          const bool conf_gate_c1_step = ds41::GlobalScoredPrefixBudget::parse_env_conf_gate_c1();
          const bool pb_b18_handles_multi =
@@ -5507,7 +5543,7 @@ index a98a98d..f91d3ca 100644
              smdp_rls_multi_pre ||
              (!binv_exact_bv_step &&
               (elig_ids.size() >= 2u) &&
-@@ -1107,6 +1279,7 @@ ds41_status_t step_locked_tp4(ds41_engine_t* engine, std::vector<ds41_step_token
+@@ -1107,6 +1286,7 @@ ds41_status_t step_locked_tp4(ds41_engine_t* engine, std::vector<ds41_step_token
               engine->b18_policy == ds41::GlobalScoredPrefixBudget::kPolicyUniformK3 ||
               engine->b18_policy == ds41::GlobalScoredPrefixBudget::kPolicyRoundRobin);
          const bool predraft_straggler_active =
@@ -5515,7 +5551,7 @@ index a98a98d..f91d3ca 100644
              (!binv_exact_bv_step) &&
              (elig_ids.size() >= 2u) &&
              (!smdp_rls_multi_pre) &&
-@@ -1200,7 +1373,10 @@ ds41_status_t step_locked_tp4(ds41_engine_t* engine, std::vector<ds41_step_token
+@@ -1200,7 +1380,10 @@ ds41_status_t step_locked_tp4(ds41_engine_t* engine, std::vector<ds41_step_token
              if (k_slot > 0 && engine->copy_draft_enabled && allow_copy_slot) {
                  const int wide_query_cap = (active_decode == 1 || (active_decode <= 16 && binv_exact && can_exact_bv_slot))
                      ? std::min(std::min(max_k_pos, max_k_gen),
@@ -5527,7 +5563,7 @@ index a98a98d..f91d3ca 100644
                      : k_slot;
                  auto copy_toks = r.copy_drafter.propose_from_source_tail(std::max(k_slot, wide_query_cap));
                  const int avail = static_cast<int>(copy_toks.size());
-@@ -1208,7 +1384,8 @@ ds41_status_t step_locked_tp4(ds41_engine_t* engine, std::vector<ds41_step_token
+@@ -1208,7 +1391,8 @@ ds41_status_t step_locked_tp4(ds41_engine_t* engine, std::vector<ds41_step_token
                      const auto wdec = r.wide_copy_policy.choose(
                          avail, r.next_pos, /*match_context_len=*/8, std::max(k_slot, wide_query_cap));
                      if (wdec.copy_len >= engine->copy_draft_min_len) {
@@ -5537,7 +5573,7 @@ index a98a98d..f91d3ca 100644
                          sds.used_copy_draft = true;
                          sds.k_slot = static_cast<int32_t>(copy_toks.size());
                          sds.copy_tokens = std::move(copy_toks);
-@@ -1826,13 +2003,18 @@ ds41_status_t step_locked_tp4(ds41_engine_t* engine, std::vector<ds41_step_token
+@@ -1826,13 +2010,18 @@ ds41_status_t step_locked_tp4(ds41_engine_t* engine, std::vector<ds41_step_token
                          std::fprintf(stderr, "[ds41_engine] rank=0 queued draft failed: %s\n", derr.c_str());
                          return DS41_ERR_INTERNAL;
                      }
@@ -5558,7 +5594,7 @@ index a98a98d..f91d3ca 100644
                      if (!reused && engine->cluster.is_active()) {
                          auto tb = dp ? std::chrono::steady_clock::now() : std::chrono::steady_clock::time_point{};
                          const bool pass_hmask = p25b_hfd_gate_step && p25b_hfd_any_allowed && !p25b_hfd_all_allowed;
-@@ -1854,6 +2036,7 @@ ds41_status_t step_locked_tp4(ds41_engine_t* engine, std::vector<ds41_step_token
+@@ -1854,6 +2043,7 @@ ds41_status_t step_locked_tp4(ds41_engine_t* engine, std::vector<ds41_step_token
                          }
                          if (dp) dp->ctrl_bcast_ms += StepProfileStats::ms_since(tb);
                      }
@@ -5566,7 +5602,7 @@ index a98a98d..f91d3ca 100644
                      auto tdraft = dp ? std::chrono::steady_clock::now() : std::chrono::steady_clock::time_point{};
                      if (!reused && !engine->tp4_runtime.draft_dspark_block(
                              neural_slot_ids.data(), neural_in_tokens.data(), neural_anchor_pos.data(),
-@@ -2400,8 +2583,14 @@ ds41_status_t step_locked_tp4(ds41_engine_t* engine, std::vector<ds41_step_token
+@@ -2400,8 +2590,14 @@ ds41_status_t step_locked_tp4(ds41_engine_t* engine, std::vector<ds41_step_token
                  if (base_off + static_cast<size_t>(dec_slots[0].k_slot) <= draft_confs.size() &&
                      draft_confs[base_off] >= 0.0f) {
                      const int k_orig = dec_slots[0].k_slot;
@@ -5583,7 +5619,7 @@ index a98a98d..f91d3ca 100644
                      dec_slots[0].k_slot = std::min(k_orig, k_star);
                      if (k_star < k_orig) {
                          b2_k_limit = std::min(b2_k_limit, k_star);
-@@ -2482,10 +2671,19 @@ ds41_status_t step_locked_tp4(ds41_engine_t* engine, std::vector<ds41_step_token
+@@ -2482,10 +2678,19 @@ ds41_status_t step_locked_tp4(ds41_engine_t* engine, std::vector<ds41_step_token
                      }
                      cg_surv_probs.push_back(std::move(surv));
                  }
@@ -5606,7 +5642,7 @@ index a98a98d..f91d3ca 100644
                      const float thr = engine->conf_sched.threshold_for(static_cast<int>(dec_slots.size()));
                      ds41::moe_tetris::BatchTetrisContext b18_tetris_ctx{};
                      const ds41::moe_tetris::BatchTetrisContext* b18_tetris_ptr = nullptr;
-@@ -2810,7 +3008,8 @@ ds41_status_t step_locked_tp4(ds41_engine_t* engine, std::vector<ds41_step_token
+@@ -2810,7 +3015,8 @@ ds41_status_t step_locked_tp4(ds41_engine_t* engine, std::vector<ds41_step_token
                      bool used_corpus_tail = false;
                      if (room >= engine->copy_draft_min_len && !(routing_step && has_c1_corpus_tail)) {
                          chain_toks = r.copy_drafter.propose_copy(query_tail, room);
@@ -5616,7 +5652,7 @@ index a98a98d..f91d3ca 100644
                              chain_toks = r.sam.extend_chain(query_tail, room);
                          }
                          if (static_cast<int>(chain_toks.size()) < engine->copy_draft_min_len && allow_sm_chain) {
-@@ -3217,16 +3416,19 @@ ds41_status_t step_locked_tp4(ds41_engine_t* engine, std::vector<ds41_step_token
+@@ -3217,16 +3423,19 @@ ds41_status_t step_locked_tp4(ds41_engine_t* engine, std::vector<ds41_step_token
              if (pipe && binv_exact && use_gumbel_top8_step && !keep_logits_eff && !dp &&
                  !ds41::p36a::profile_enabled(std::getenv("DS41_DECODE_STAGE_PROF"), 0) &&
                  dec_slots.size() == 1 && B_snap == 1 && neural_slot_ids.size() == 1 &&
@@ -5638,15 +5674,24 @@ index a98a98d..f91d3ca 100644
                  if (!engine->cluster.broadcast_forward(
                          v_slots.data(), v_tokens.data(), v_positions.data(), v_sps.data(),
                          total_verify_rows, fwd_extra_flags, 0u,
-@@ -3258,6 +3460,7 @@ ds41_status_t step_locked_tp4(ds41_engine_t* engine, std::vector<ds41_step_token
+@@ -3238,6 +3447,8 @@ ds41_status_t step_locked_tp4(ds41_engine_t* engine, std::vector<ds41_step_token
+                 }
+                 if (dp) dp->ctrl_bcast_ms += StepProfileStats::ms_since(tb);
+             }
++            ds41::runtime::ForwardOutput fout{};
++            if (!g2_apply_glp_rows_locked(engine, g2_glp_flags, total_verify_rows, fout)) return DS41_ERR_INTERNAL;
+             engine->engram_store.start_prefetch_for_batch(
+                 v_slots.data(), v_tokens.data(), v_positions.data(), total_verify_rows);
+             ExternalEngramStore::PrefetchScopeGuard pf_guard{&engine->engram_store};
+@@ -3254,7 +3465,6 @@ ds41_status_t step_locked_tp4(ds41_engine_t* engine, std::vector<ds41_step_token
+                 if (dp) dp->spec_snapshot_ms += StepProfileStats::ms_since(tsnap);
+             }
+
+-            ds41::runtime::ForwardOutput fout{};
              fout.keep_full_logits = keep_logits_eff;
              fout.skip_target_sample = all_block_verify_exec;
              fout.disable_pb_cert = disable_pb_cert_step;
-+            if (!g2_apply_glp_rows_locked(engine, g2_glp_flags, total_verify_rows, fout)) return DS41_ERR_INTERNAL;
-             // forward_tokens invalidates the draft posterior and may queue the next draft.
-             if (use_spec_dspark && !use_spec_eagle3 && use_gumbel_top8_step) {
-                 for (auto& sds : dec_slots) {
-@@ -3269,13 +3472,40 @@ ds41_status_t step_locked_tp4(ds41_engine_t* engine, std::vector<ds41_step_token
+@@ -3269,13 +3479,40 @@ ds41_status_t step_locked_tp4(ds41_engine_t* engine, std::vector<ds41_step_token
              }
              ds41::c1_pipe::arm(pipe, pipe_cmd, engine->spec_gcouple);
              std::string ferr;
@@ -5687,7 +5732,7 @@ index a98a98d..f91d3ca 100644
              if (pipe && pipe->prefetch_started) pf_guard.store = nullptr;
              engine->cluster.note_collective_sync();
              if (dp) dp->target_forward_ms += StepProfileStats::ms_since(tf);
-@@ -3437,7 +3667,8 @@ ds41_status_t step_locked_tp4(ds41_engine_t* engine, std::vector<ds41_step_token
+@@ -3437,7 +3674,8 @@ ds41_status_t step_locked_tp4(ds41_engine_t* engine, std::vector<ds41_step_token
  
                  const bool used_bv = (!used_fork_exact_fp64 && sds.bv_idx >= 0 &&
                                        static_cast<size_t>(sds.bv_idx) < bv_outs.size());
@@ -5697,7 +5742,7 @@ index a98a98d..f91d3ca 100644
                  int step_emit_n = 0;
                  int accepted_primary = 0;
                  bool took_sibling = false;
-@@ -3803,8 +4034,11 @@ ds41_status_t step_locked_tp4(ds41_engine_t* engine, std::vector<ds41_step_token
+@@ -3803,8 +4041,11 @@ ds41_status_t step_locked_tp4(ds41_engine_t* engine, std::vector<ds41_step_token
                              r.copy_drafter.record_outcome(sds.k_slot, accepted_drafts);
                              r.wide_copy_policy.observe_wide(sds.k_slot, accepted_drafts);
                          }
@@ -5711,7 +5756,7 @@ index a98a98d..f91d3ca 100644
                      } else if (!sds.sam_chain_tokens.empty()) {
                          const int32_t sam_acc = std::max<int32_t>(0, accepted_primary - sds.k_neural);
                          const int32_t neural_acc = std::min(accepted_primary, sds.k_neural);
-@@ -4102,6 +4336,12 @@ ds41_status_t step_locked_tp4(ds41_engine_t* engine, std::vector<ds41_step_token
+@@ -4102,6 +4343,12 @@ ds41_status_t step_locked_tp4(ds41_engine_t* engine, std::vector<ds41_step_token
                      primary_rows_m,
                      fork_total_rows);
              }
@@ -5724,7 +5769,7 @@ index a98a98d..f91d3ca 100644
              if (dp) {
                  dp->step_total_ms += StepProfileStats::ms_since(t_dec0);
                  dp->decode_steps++;
-@@ -4110,9 +4350,15 @@ ds41_status_t step_locked_tp4(ds41_engine_t* engine, std::vector<ds41_step_token
+@@ -4110,9 +4357,15 @@ ds41_status_t step_locked_tp4(ds41_engine_t* engine, std::vector<ds41_step_token
                  const auto gstats = engine->tp4_runtime.decode_graph_stats();
                  dp->maybe_flush_decode(&gstats);
              }
