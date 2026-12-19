@@ -544,5 +544,70 @@
         "total": 2
       }
     }
+  },
+  "same_harness_public_recipes": {
+    "spark_ds41f_vllm_1126": {
+      "c1_t0_mean_decode_tps": 85.79,
+      "c1_t1_mean_decode_tps": 72.56,
+      "shootout_c8_agg_e2e_tps": 195.3,
+      "shootout_c16_agg_e2e_tps": 258.22,
+      "shootout_c32_agg_e2e_tps": 386.07,
+      "shootout_c32_ttft_p95_ms": 1779.93,
+      "prefill_10678_tps": 3945.5,
+      "prefill_42489_tps": 6610.5,
+      "prefill_85076_tps": 7276.1,
+      "cached_warm_ttft_ms": 344.42,
+      "packet_seq_err_abs_delta": 101
+    },
+    "miaai_v152_oea": {
+      "c1_t0_mean_decode_tps": 79.47,
+      "c1_t1_mean_decode_tps": 76.36,
+      "shootout_c8_agg_e2e_tps": 162.09,
+      "shootout_c16_agg_e2e_tps": 205.67,
+      "shootout_c32_agg_e2e_tps": 190.8,
+      "shootout_c32_ttft_p95_ms": 9452.69,
+      "prefill_10678_tps": 2702.1,
+      "prefill_42489_tps": 8052.7,
+      "prefill_85076_tps": 8750.1,
+      "cached_warm_ttft_ms": 63.6,
+      "packet_seq_err_abs_delta": 209
+    },
+    "pico_dgx_ds4_climb1214_e22": {
+      "c1_t0_mean_decode_tps": 86.16,
+      "c1_t1_mean_decode_tps": 83.33,
+      "shootout_c8_agg_e2e_tps": 216.84,
+      "shootout_c16_agg_e2e_tps": 330.49,
+      "shootout_c32_agg_e2e_tps": 476.42,
+      "shootout_c32_ttft_p95_ms": 5666.36,
+      "steady_c16_tps": 410.19,
+      "steady_c16_agg_e2e_tps": 365.69,
+      "steady_c32_tps": 639.11,
+      "steady_c32_agg_e2e_tps": 536.88,
+      "steady_c32_ttft_p95_ms": 5770.1,
+      "prefill_10678_tps": 6481.4,
+      "prefill_42489_tps": 8706.5,
+      "prefill_85076_tps": 8959.1,
+      "cached_warm_ttft_ms": 35.47,
+      "packet_seq_err_abs_delta": 0
+    },
+    "ds41_fast_v077_lossless": {
+      "c1_t0_mean_decode_tps": 76.75,
+      "c1_t1_mean_decode_tps": 75.66,
+      "shootout_c8_agg_e2e_tps": 186.47,
+      "shootout_c16_agg_e2e_tps": 267.0,
+      "shootout_c32_agg_e2e_tps": 307.94,
+      "shootout_c32_ttft_p95_ms": 1592.81,
+      "shootout_c64_agg_e2e_tps": 412.57,
+      "steady_c16_tps": 257.26,
+      "steady_c16_agg_e2e_tps": 253.68,
+      "steady_c32_tps": 305.29,
+      "steady_c32_agg_e2e_tps": 302.02,
+      "steady_c32_ttft_p95_ms": 1252.8,
+      "prefill_10678_tps": 8712.1,
+      "prefill_42489_tps": 12043.9,
+      "prefill_85076_tps": 12962.8,
+      "cached_warm_ttft_ms": 18.74,
+      "packet_seq_err_abs_delta": 0
+    }
   }
 }

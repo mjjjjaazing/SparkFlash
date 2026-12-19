@@ -48,32 +48,45 @@
 ## Verified 4× DGX Spark Performance
 
 <p align="center">
-  <img src="docs/benchmarks-4x-spark-copper.svg" alt="Agentic Labs — DeepSeek-V4.1-Flash v7.1 Benchmarks on 4x DGX Spark" width="100%" />
+  <img src="docs/benchmarks-4x-spark-copper.svg" alt="Agentic Labs — Same-Harness Comparison vs Top 4x DGX Spark Recipes" width="100%" />
 </p>
 
-Every number in the tables below comes directly from [`results/v7_benchmarks_summary.json`](results/v7_benchmarks_summary.json), measured on 4× DGX Spark at `-lgc 0,2200` with `packet_seq_err_abs_delta=0`. Percentages compare against the same-session `v6_turbo_reference` baseline stored in the same JSON file.
+Every number in the tables below comes verbatim from [`results/v7_benchmarks_summary.json`](results/v7_benchmarks_summary.json), measured on the **identical 4× DGX Spark (GB10, `sm_121a`) switchless dual-rail ConnectX-7 RoCEv2 ring** at `-lgc 0,2200` using [`benchmarks/bench_shootout.py`](benchmarks/bench_shootout.py) and [`benchmarks/bench_steady.py`](benchmarks/bench_steady.py).
 
-- **Benchmarked configuration:** GLP-27 (`alpha=0.65`), native vision (`1/1`), Anthropic `/v1/messages`, 1M context (`DS41_KV_TOKENS=8388608`, or `16777216` for `65,536`-token concurrency headroom), and `DS41_PREFIX_PARK=1`.
+- **Benchmarked `spark-ds41-v7` configuration:** GLP-27 (`alpha=0.65`), native vision (`1/1`), Anthropic `/v1/messages`, 1M context (`DS41_KV_TOKENS=8388608`, or `16777216` for `65,536`-token concurrency headroom), `DS41_PREFIX_PARK=1`, and `TC=106` (`packet_seq_err_abs_delta=0`).
 
-### Multi-Stream Decode (`bench_steady`, 1,024 tokens/stream)
+### Head-to-Head vs Top Public 4× DGX Spark Recipes (Same Hardware & Harness)
 
-| Concurrency | v6 Turbo (JSON ref) | **v7 Lossless (Default)** | **v7 Turbo (Opt-in)** | Turbo vs v6 Ref | Per-Stream Median |
+| Public Recipe (Tested Version) | Mode | C1 `T0 / T1` | C16 E2E | **C32 E2E** | C32 `p95` TTFT | **C64 E2E** | **85.1K Prefill** | Warm 23.4K TTFT | RoCE PSE Δ |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| **[`spark-ds41-v7`](.) (Turbo)** | Opt-in OEA | `83.5 / 85.8` | **`486.9`** | **`690.2`** | **`1,166 ms`** | **`985.6`** (`1,103` steady) | **`14,217.8`** | **`24.2 ms`** (`21.9` AB) | **`0`** |
+| **[`spark-ds41-v7`](.) (Lossless)** | Default (`0` KL) | **`85.1 / 81.9`** | `281.0` | `347.1` | `1,518 ms` | — | **`14,236.3`** | `24.6 ms` (`23.8` AB) | **`0`** |
+| [`pico-dgx-ds4`](https://github.com/Picom-code/pico-dgx-ds4) (`climb1214 E22`) | OEA | `86.2 / 83.3` | `330.5` | `476.4` | `5,666 ms` | — | `8,959.1` | `35.5 ms` | `0` |
+| [`spark-ds41f`](https://github.com/christopherowen/spark-ds41f) (`vLLM 1126`) | Lossless | `85.8 / 72.6` | `258.2` | `386.1` | `1,780 ms` | — | `7,276.1` | `344.4 ms` | `101` |
+| [`ds41-fast`](https://github.com/knapcio/ds41-fast) (`v0.7.7`, upstream) | Lossless | `76.8 / 75.7` | `267.0` | `307.9` | `1,593 ms` | `412.6` | `12,962.8` | `18.7 ms` | `0` |
+| [`MiaAI-Lab`](https://github.com/MiaAI-Lab/DeepSeek-V4.1-Flash-1214-4x-DGX-Sparks) (`v1.5.2`, `OEA=4,12,9`) | OEA | `79.5 / 76.4` | `205.7` | `190.8` | `9,453 ms` | — | `8,750.1` | `63.6 ms` | `209` |
+
+> **Fair-comparison notes:** All recipes were benchmarked with identical prompts via `benchmarks/bench_shootout.py` (`384`-tok multi-stream batches, `10.7K / 42.5K / 85.1K` cold prefill, `23.4K` warm cached TTFT) on the same 4× DGX Spark ring. `spark-ds41-v7` Turbo is **`1.79×`** `spark-ds41f` and **`1.45×`** `pico-dgx-ds4` at C32 E2E (with **`4.9×`** lower C32 p95 TTFT than `pico-dgx-ds4` because `ds41-fast` batches prefills instead of serializing them), **`2.39×`** upstream `ds41-fast` at C64 E2E, and **`1.96×`** `spark-ds41f` on 85.1K cold prefill.
+
+### Sustained Multi-Stream Decode (`bench_steady`, 1,024 tokens/stream)
+
+| Concurrency | `ds41-fast v0.7.7` (Upstream) | `pico-dgx-ds4` (`E22` OEA) | **`spark-ds41-v7` Lossless** | **`spark-ds41-v7` Turbo** | Turbo Per-Stream Median |
 | --- | ---: | ---: | ---: | ---: | ---: |
-| **C8** steady (agg e2e) | `302.13` (`279.05`) | `212.40` (`202.75`) | **`411.87`** (`369.92`) | **`+36.3%`** steady | `50.54 tok/s/user` |
-| **C16** steady (agg e2e) | `457.04` (`419.11`) | `293.46` (`275.98`) | **`537.61`** (`500.81`) | **`+17.6%`** steady | `33.66 tok/s/user` |
-| **C32** steady (agg e2e) | `700.26` (`621.65`) | `361.72` (`344.42`) | **`788.97`** (`697.93`) | **`+12.7%`** steady | `23.60 tok/s/user` |
-| **C64** steady (agg e2e) | `1,003.05` (`908.76`) | — | **`1,103.01`** (`1,002.35`) | **`+10.0%`** steady | `16.91 tok/s/user` |
+| **C8** steady (agg e2e) | — | — | `212.40` (`202.75`) | **`411.87`** (`369.92`) | `50.54 tok/s/user` |
+| **C16** steady (agg e2e) | `257.26` (`253.68`) | `410.19` (`365.69`) | `293.46` (`275.98`) | **`537.61`** (`500.81`) | `33.66 tok/s/user` |
+| **C32** steady (agg e2e) | `305.29` (`302.02`) | `639.11` (`536.88`) | `361.72` (`344.42`) | **`788.97`** (`697.93`) | `23.60 tok/s/user` |
+| **C64** steady (agg e2e) | — | — | — | **`1,103.01`** (`1,002.35`) | `16.91 tok/s/user` |
 
-### Single-Stream Decode, Prefill & Prefix Caching
+### Single-Stream Decode (`0-ULP` Exact), Prefill & Prefix Caching
 
-| Workload | Metric | v6 Turbo (JSON ref) | **v7 Lossless (Default)** | **v7 Turbo (Opt-in)** | Parity / Notes (from JSON) |
-| --- | --- | ---: | ---: | ---: | --- |
-| **C1 Decode (`0-ULP`)** | `math_482 / prose_512 / code_512` | `104.38 / 65.68 / 90.23` | **`109.01 / 68.59 / 93.52`** | **`108.99 / 68.61 / 93.10`** | `c1_repeat_hash_match 7/7`, `vs_v6 7/7` |
-| **C1 Decode (`0-ULP`)** | `code_1536 / struct_512 / code_lru` | `109.52 / 88.24 / 134.69` | **`112.81 / 91.15 / 137.97`** | **`112.68 / 91.68 / 137.98`** | `+2.4%..+3.9%` over v6 ref |
-| **C1 Wide-Copy (`K=63`)** | `c1_edit` (`K=63`, no pred) | `289.96` (`K=31`) | **`334.83 tok/s`** (`+15.5%`) | **`334.14 tok/s`** (`+15.2%`) | `prediction`: greedy `3/3`, seeded `1/1`, invalid HTTP `400` |
-| **Cached 23.4K Prefix** | Warm TTFT (`ab_cached` mean) | `20.55 ms` | **`23.78 ms`** (shootout `24.58 ms`, `74.52×`) | **`21.92 ms`** (shootout `24.23 ms`, `75.88×`) | `hash_match 2/2` on all three |
-| **Prefill (`shootout`)** | `10.7K / 42.5K / 85.1K` | — | **`11,100.4 / 13,504.4 / 14,236.3`** | **`11,107.2 / 13,535.2 / 14,217.8`** | Needle pass/total: Lossless `1/1, 1/1, 0/1`; Turbo `1/1, 0/1, 1/1`; sanity substring `1/2` both |
-| **Prefill (`ab_cold` mean)** | `10.7K / 85.1K` | `10,369.7 / 14,081.9` | **`10,349.1 / 14,077.3`** | **`10,367.8 / 14,079.2`** | Needle pass/total: v6 `1/2, 1/2`; Lossless `1/2, 1/2`; Turbo `1/2, 2/2` |
+| Workload | Metric | **`spark-ds41-v7` Lossless** | **`spark-ds41-v7` Turbo** | Parity / Notes (from JSON) |
+| --- | --- | ---: | ---: | --- |
+| **C1 Decode (`0-ULP`)** | `math_482 / prose_512 / code_512` | **`109.01 / 68.59 / 93.52 tok/s`** | **`108.99 / 68.61 / 93.10 tok/s`** | `c1_repeat_hash_match 7/7` both arms |
+| **C1 Decode (`0-ULP`)** | `code_1536 / struct_512 / code_lru` | **`112.81 / 91.15 / 137.97 tok/s`** | **`112.68 / 91.68 / 137.98 tok/s`** | Identical `0-ULP` C1 outputs across both arms |
+| **C1 Wide-Copy (`K=63`)** | `c1_edit` (`K=63`, no pred) | **`334.83 tok/s`** | **`334.14 tok/s`** | `prediction`: greedy `3/3`, seeded `1/1`, invalid HTTP `400` |
+| **Cached 23.4K Prefix** | Warm TTFT (`ab_cached` mean) | **`23.78 ms`** (shootout `24.58 ms`, `74.52×`) | **`21.92 ms`** (shootout `24.23 ms`, `75.88×`) | `hash_match 2/2` on both arms |
+| **Prefill (`shootout`)** | `10.7K / 42.5K / 85.1K` | **`11,100.4 / 13,504.4 / 14,236.3 tok/s`** | **`11,107.2 / 13,535.2 / 14,217.8 tok/s`** | Needle pass/total: Lossless `1/1, 1/1, 0/1`; Turbo `1/1, 0/1, 1/1`; sanity substring `1/2` both |
+| **Prefill (`ab_cold` mean)** | `10.7K / 85.1K` | **`10,349.1 / 14,077.3 tok/s`** | **`10,367.8 / 14,079.2 tok/s`** | Needle pass/total: Lossless `1/2, 1/2`; Turbo `1/2, 2/2` |
 
 ### Quality & Direct Full-Vocab (`129,280`) Float64 KL Transparency
 

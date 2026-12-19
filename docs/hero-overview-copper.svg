@@ -24,10 +24,6 @@
       <stop offset="52%" stop-color="#d89659"/>
       <stop offset="100%" stop-color="#f4d3aa"/>
     </linearGradient>
-    <linearGradient id="copperBarSoft" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0%" stop-color="#7c563a"/>
-      <stop offset="100%" stop-color="#c4956b"/>
-    </linearGradient>
     <linearGradient id="ivoryGrad" x1="0" y1="0" x2="0" y2="1">
       <stop offset="0%" stop-color="#fffaf3"/>
       <stop offset="100%" stop-color="#e8d9c8"/>
@@ -68,53 +64,50 @@
 
   <!-- Hero Editorial Headline -->
   <text x="72" y="218" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Avenir Next', 'Helvetica Neue', Arial, sans-serif" font-size="82" font-weight="800" letter-spacing="-2.2" fill="url(#ivoryGrad)">1,103 tok/s at C64.</text>
-  <text x="72" y="308" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Avenir Next', 'Helvetica Neue', Arial, sans-serif" font-size="82" font-weight="800" letter-spacing="-2.2" fill="url(#copperText)">0-ULP C1. No switch.</text>
-  <text x="72" y="362" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Avenir Next', 'Helvetica Neue', Arial, sans-serif" font-size="24" font-weight="400" fill="#d8c6b5">DeepSeek-V4.1-Flash-1214 on 4× NVIDIA DGX Spark (GB10 sm_121a) — Lossless default + Adaptive OEA Turbo.</text>
+  <text x="72" y="308" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Avenir Next', 'Helvetica Neue', Arial, sans-serif" font-size="82" font-weight="800" letter-spacing="-2.2" fill="url(#copperText)">14.2K prefill. No switch.</text>
+  <text x="72" y="362" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Avenir Next', 'Helvetica Neue', Arial, sans-serif" font-size="23.5" font-weight="400" fill="#d8c6b5">DeepSeek-V4.1-Flash-1214 on 4× NVIDIA DGX Spark (GB10 sm_121a) — Lossless default + Adaptive OEA Turbo.</text>
 
-  <!-- 3 KPI Cards -->
-  <!-- Card 1: Multi-stream C64 -->
+  <!-- 3 Clean KPI Cards (Zero strikethroughs, public-recipe comparison!) -->
+  <!-- Card 1: Concurrent Decode -->
   <g transform="translate(72, 412)">
     <rect width="414" height="278" rx="18" fill="url(#cardBg)" stroke="#dfa874" stroke-opacity="0.24" stroke-width="1.2"/>
-    <text x="32" y="48" font-family="'SF Mono', 'JetBrains Mono', Menlo, Consolas, monospace" font-size="14" font-weight="600" letter-spacing="1.8" fill="#b49d89">MULTI-STREAM (C64)</text>
-    <rect x="278" y="26" width="106" height="30" rx="15" fill="#291b12" stroke="#dfa874" stroke-opacity="0.45" stroke-width="1"/>
-    <text x="331" y="46" text-anchor="middle" font-family="'SF Mono', 'JetBrains Mono', Menlo, Consolas, monospace" font-size="13.5" font-weight="700" fill="#f2cda3">+10.0%</text>
+    <text x="32" y="48" font-family="'SF Mono', 'JetBrains Mono', Menlo, Consolas, monospace" font-size="13.5" font-weight="600" letter-spacing="1.6" fill="#b49d89">CONCURRENT DECODE</text>
+    <rect x="242" y="26" width="142" height="30" rx="15" fill="#291b12" stroke="#dfa874" stroke-opacity="0.45" stroke-width="1"/>
+    <text x="313" y="46" text-anchor="middle" font-family="'SF Mono', 'JetBrains Mono', Menlo, Consolas, monospace" font-size="12.5" font-weight="700" fill="#f2cda3">1.79× vs vLLM</text>
 
-    <text x="32" y="100" font-family="'SF Mono', 'JetBrains Mono', Menlo, Consolas, monospace" font-size="22" font-weight="500" fill="#8b7664">1,003 t/s (v6)</text>
-    <line x1="30" y1="93" x2="188" y2="93" stroke="#b86f38" stroke-width="2" stroke-opacity="0.85"/>
+    <text x="32" y="96" font-family="'SF Mono', 'JetBrains Mono', Menlo, Consolas, monospace" font-size="15" font-weight="500" fill="#c2a78e">C64 steady · 1,002 t/s agg E2E</text>
 
     <text x="32" y="176" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Avenir Next', 'Helvetica Neue', Arial, sans-serif" font-size="64" font-weight="800" letter-spacing="-1.8" fill="#fbf6ef">1,103<tspan font-size="30" font-weight="600" fill="#dfa874"> t/s</tspan></text>
-    <text x="32" y="218" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Avenir Next', 'Helvetica Neue', Arial, sans-serif" font-size="17.5" font-weight="500" fill="#e8d9c8">First &gt;1,000 tok/s aggregate E2E (1,002 t/s)</text>
-    <text x="32" y="248" font-family="'SF Mono', 'JetBrains Mono', Menlo, Consolas, monospace" font-size="13.5" fill="#a99380">C8: 412 (+36.3%) · C16: 538 · C32: 789</text>
+    <text x="32" y="218" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Avenir Next', 'Helvetica Neue', Arial, sans-serif" font-size="16.5" font-weight="500" fill="#e8d9c8">C32: 690 t/s (1.45× pico · 2.24× ds41-fast)</text>
+    <text x="32" y="248" font-family="'SF Mono', 'JetBrains Mono', Menlo, Consolas, monospace" font-size="13" fill="#a99380">C32 p95 TTFT: 1.17s (4.9× lower vs pico)</text>
   </g>
 
-  <!-- Card 2: C1 Wide-Copy -->
+  <!-- Card 2: Cold Prefill & Warm TTFT -->
   <g transform="translate(513, 412)">
     <rect width="414" height="278" rx="18" fill="url(#cardBg)" stroke="#dfa874" stroke-opacity="0.24" stroke-width="1.2"/>
-    <text x="32" y="48" font-family="'SF Mono', 'JetBrains Mono', Menlo, Consolas, monospace" font-size="14" font-weight="600" letter-spacing="1.8" fill="#b49d89">C1 WIDE-COPY (K=63)</text>
-    <rect x="278" y="26" width="106" height="30" rx="15" fill="#291b12" stroke="#dfa874" stroke-opacity="0.45" stroke-width="1"/>
-    <text x="331" y="46" text-anchor="middle" font-family="'SF Mono', 'JetBrains Mono', Menlo, Consolas, monospace" font-size="13.5" font-weight="700" fill="#f2cda3">+15.5%</text>
+    <text x="32" y="48" font-family="'SF Mono', 'JetBrains Mono', Menlo, Consolas, monospace" font-size="13.5" font-weight="600" letter-spacing="1.6" fill="#b49d89">85K COLD PREFILL</text>
+    <rect x="242" y="26" width="142" height="30" rx="15" fill="#291b12" stroke="#dfa874" stroke-opacity="0.45" stroke-width="1"/>
+    <text x="313" y="46" text-anchor="middle" font-family="'SF Mono', 'JetBrains Mono', Menlo, Consolas, monospace" font-size="12.5" font-weight="700" fill="#f2cda3">1.96× vs vLLM</text>
 
-    <text x="32" y="100" font-family="'SF Mono', 'JetBrains Mono', Menlo, Consolas, monospace" font-size="22" font-weight="500" fill="#8b7664">290.0 t/s (K=31)</text>
-    <line x1="30" y1="93" x2="216" y2="93" stroke="#b86f38" stroke-width="2" stroke-opacity="0.85"/>
+    <text x="32" y="96" font-family="'SF Mono', 'JetBrains Mono', Menlo, Consolas, monospace" font-size="15" font-weight="500" fill="#c2a78e">vs 7.3K spark-ds41f · 9.0K pico</text>
 
-    <text x="32" y="176" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Avenir Next', 'Helvetica Neue', Arial, sans-serif" font-size="64" font-weight="800" letter-spacing="-1.8" fill="#fbf6ef">334.8<tspan font-size="30" font-weight="600" fill="#dfa874"> t/s</tspan></text>
-    <text x="32" y="218" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Avenir Next', 'Helvetica Neue', Arial, sans-serif" font-size="17.5" font-weight="500" fill="#e8d9c8">0-ULP exact · OpenAI prediction API</text>
-    <text x="32" y="248" font-family="'SF Mono', 'JetBrains Mono', Menlo, Consolas, monospace" font-size="13.5" fill="#a99380">code_lru: 138.0 · math: 109.0 · 7/7 hash</text>
+    <text x="32" y="176" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Avenir Next', 'Helvetica Neue', Arial, sans-serif" font-size="60" font-weight="800" letter-spacing="-1.8" fill="#fbf6ef">14,236<tspan font-size="28" font-weight="600" fill="#dfa874"> t/s</tspan></text>
+    <text x="32" y="218" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Avenir Next', 'Helvetica Neue', Arial, sans-serif" font-size="16.5" font-weight="500" fill="#e8d9c8">Warm 23.4K TTFT: 21.9 ms (14× vs vLLM)</text>
+    <text x="32" y="248" font-family="'SF Mono', 'JetBrains Mono', Menlo, Consolas, monospace" font-size="13" fill="#a99380">1M context · 2/2 warm parity · 0 RoCE PSE</text>
   </g>
 
-  <!-- Card 3: Warm TTFT & Prefill -->
+  <!-- Card 3: Single-Stream C1 -->
   <g transform="translate(954, 412)">
     <rect width="414" height="278" rx="18" fill="url(#cardBg)" stroke="#dfa874" stroke-opacity="0.24" stroke-width="1.2"/>
-    <text x="32" y="48" font-family="'SF Mono', 'JetBrains Mono', Menlo, Consolas, monospace" font-size="14" font-weight="600" letter-spacing="1.8" fill="#b49d89">WARM 23.4K TTFT</text>
-    <rect x="274" y="26" width="110" height="30" rx="15" fill="#291b12" stroke="#dfa874" stroke-opacity="0.45" stroke-width="1"/>
-    <text x="329" y="46" text-anchor="middle" font-family="'SF Mono', 'JetBrains Mono', Menlo, Consolas, monospace" font-size="13.5" font-weight="700" fill="#f2cda3">75.9× fast</text>
+    <text x="32" y="48" font-family="'SF Mono', 'JetBrains Mono', Menlo, Consolas, monospace" font-size="13.5" font-weight="600" letter-spacing="1.6" fill="#b49d89">SINGLE-STREAM C1</text>
+    <rect x="262" y="26" width="122" height="30" rx="15" fill="#291b12" stroke="#dfa874" stroke-opacity="0.45" stroke-width="1"/>
+    <text x="323" y="46" text-anchor="middle" font-family="'SF Mono', 'JetBrains Mono', Menlo, Consolas, monospace" font-size="12.5" font-weight="700" fill="#f2cda3">0-ULP Exact</text>
 
-    <text x="32" y="100" font-family="'SF Mono', 'JetBrains Mono', Menlo, Consolas, monospace" font-size="22" font-weight="500" fill="#8b7664">1,839 ms cold</text>
-    <line x1="30" y1="93" x2="206" y2="93" stroke="#b86f38" stroke-width="2" stroke-opacity="0.85"/>
+    <text x="32" y="96" font-family="'SF Mono', 'JetBrains Mono', Menlo, Consolas, monospace" font-size="15" font-weight="500" fill="#c2a78e">code_lru · Lossless &amp; Turbo identical</text>
 
-    <text x="32" y="176" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Avenir Next', 'Helvetica Neue', Arial, sans-serif" font-size="64" font-weight="800" letter-spacing="-1.8" fill="#fbf6ef">21.9<tspan font-size="30" font-weight="600" fill="#dfa874"> ms</tspan></text>
-    <text x="32" y="218" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Avenir Next', 'Helvetica Neue', Arial, sans-serif" font-size="17.5" font-weight="500" fill="#e8d9c8">85.1K cold prefill: 14,236 tok/s</text>
-    <text x="32" y="248" font-family="'SF Mono', 'JetBrains Mono', Menlo, Consolas, monospace" font-size="13.5" fill="#a99380">1M ctx · 2/2 warm parity · 0 RoCE errors</text>
+    <text x="32" y="176" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Avenir Next', 'Helvetica Neue', Arial, sans-serif" font-size="64" font-weight="800" letter-spacing="-1.8" fill="#fbf6ef">138.0<tspan font-size="30" font-weight="600" fill="#dfa874"> t/s</tspan></text>
+    <text x="32" y="218" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Avenir Next', 'Helvetica Neue', Arial, sans-serif" font-size="16.5" font-weight="500" fill="#e8d9c8">Wide-Copy K=63 edit: 334.8 t/s</text>
+    <text x="32" y="248" font-family="'SF Mono', 'JetBrains Mono', Menlo, Consolas, monospace" font-size="13" fill="#a99380">math: 109.0 t/s · OpenAI prediction API</text>
   </g>
 
   <!-- Footer Strip -->
