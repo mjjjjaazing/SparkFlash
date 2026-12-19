@@ -118,7 +118,7 @@
     <g transform="translate(26, 52)">
       
     <g transform="translate(0,0)">
-      <text x="0" y="15" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Avenir Next', 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="800" fill="#f4d3aa">spark-ds41-v7 (Turbo)</text>
+      <text x="0" y="15" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Avenir Next', 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="800" fill="#f4d3aa">SparkFlash (Turbo)</text>
       <text x="0" y="33" font-family="'SF Mono', 'JetBrains Mono', Menlo, Consolas, monospace" font-size="11.5" fill="#9e8976">OEA · p95 1.17s · C64 986 E2E</text>
       <rect x="268" y="9" width="250" height="16" rx="8" fill="#261c16"/>
       <rect x="268" y="9" width="246.5" height="16" rx="8" fill="url(#copperBar)"/>
@@ -148,7 +148,7 @@
     </g>
       
     <g transform="translate(0,132)">
-      <text x="0" y="15" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Avenir Next', 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="600" fill="#e8d9c8">spark-ds41-v7 (Lossless)</text>
+      <text x="0" y="15" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Avenir Next', 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="600" fill="#e8d9c8">SparkFlash (Lossless)</text>
       <text x="0" y="33" font-family="'SF Mono', 'JetBrains Mono', Menlo, Consolas, monospace" font-size="11.5" fill="#9e8976">Lossless · p95 1.52s · 0 PSE</text>
       <rect x="268" y="9" width="250" height="16" rx="8" fill="#261c16"/>
       <rect x="268" y="9" width="124.0" height="16" rx="8" fill="#635347"/>
@@ -185,7 +185,7 @@
     <g transform="translate(26, 368)">
       
     <g transform="translate(0,0)">
-      <text x="0" y="15" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Avenir Next', 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="800" fill="#f4d3aa">spark-ds41-v7 (Both Arms)</text>
+      <text x="0" y="15" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Avenir Next', 'Helvetica Neue', Arial, sans-serif" font-size="15" font-weight="800" fill="#f4d3aa">SparkFlash (Both Arms)</text>
       <text x="0" y="33" font-family="'SF Mono', 'JetBrains Mono', Menlo, Consolas, monospace" font-size="11.5" fill="#9e8976">Balanced chunks + fused GLP · 0 PSE</text>
       <rect x="268" y="9" width="250" height="16" rx="8" fill="#261c16"/>
       <rect x="268" y="9" width="245.5" height="16" rx="8" fill="url(#copperBar)"/>
@@ -228,5 +228,5 @@
 
   <!-- Footer -->
   <text x="56" y="782" font-family="'SF Mono', 'JetBrains Mono', Menlo, Consolas, monospace" font-size="13" font-weight="600" fill="#dfa36a">AGENTIC LABS <tspan fill="#9e8976" font-weight="400">· All recipes tested on identical 4× GB10 ring · TC=106 · Full JSON in results/v7_benchmarks_summary.json</tspan></text>
-  <text x="1384" y="782" text-anchor="end" font-family="'SF Mono', 'JetBrains Mono', Menlo, Consolas, monospace" font-size="13" fill="#c2a78e">github.com/mjjjjaazing/spark-ds41-v7 · MIT</text>
+  <text x="1384" y="782" text-anchor="end" font-family="'SF Mono', 'JetBrains Mono', Menlo, Consolas, monospace" font-size="13" fill="#c2a78e">github.com/mjjjjaazing/SparkFlash · MIT</text>
 </svg>
