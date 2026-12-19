@@ -1,0 +1,38 @@
+ds41-fast v7 patch set for 4x NVIDIA DGX Spark (GB10)
+Copyright (c) 2026 mjjjjaazing
+Licensed under the MIT License (see LICENSE).
+
+This repository contains original additions (patch hunks, tools, benchmarks,
+scripts, documentation) and modifications to third-party software. The
+following third-party components are used or included.
+
+--------------------------------------------------------------------------------
+1. ds41-fast
+   Project:   https://github.com/knapcio/ds41-fast
+   Version:   v0.7.9 line, base commit 7f86bde4d4106ec057ce978b172d81ee25f5d32c
+   License:   MIT
+   Copyright: Copyright (c) 2026 ds41-fast contributors
+   Included:  Yes. patches/ds41-fast-v7-upstream-7f86bde4.diff contains context
+              lines and modifications of ds41-fast source, and ds41_turbo_src/
+              holds copies of three files that the patch adds. The upstream
+              license is reproduced verbatim in LICENSES/ds41-fast-MIT.txt and
+              applies to the ds41-fast portions of these files.
+
+--------------------------------------------------------------------------------
+2. dgx-spark-networking (sparknet)
+   Project:   https://github.com/christopherowen/dgx-spark-networking
+   Version:   v0.9.3, commit 435fbe96f8707efa9ff0fa8c89f87ace888d992d
+   License:   Apache License 2.0
+   Included:  No. External build dependency, passed to the ds41-fast build as
+              SPARKNET_DIR. Not redistributed in this repository. Obtain it from
+              the project above and follow its license terms.
+
+--------------------------------------------------------------------------------
+3. External prerequisites (not distributed here)
+   - DeepSeek-V4.1-Flash model weights, packed for ds41-fast. Not included.
+     Obtain them from their original publisher under their own license.
+   - Optional GLP steering vectors (GLP-27). Not included. Use them only under
+     the terms set by their publisher.
+
+No model weights, steering vectors, tokenizer files or third-party binaries are
+distributed in this repository.

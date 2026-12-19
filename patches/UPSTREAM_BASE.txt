@@ -1,0 +1,10 @@
+ds41-fast remote: https://github.com/knapcio/ds41-fast.git
+ds41-fast base commit: 7f86bde4d4106ec057ce978b172d81ee25f5d32c (v0.7.9 line; git describe: v0.7.9-2-g7f86bde)
+ds41-fast license: MIT (LICENSES/ds41-fast-MIT.txt)
+patch: patches/ds41-fast-v7-upstream-7f86bde4.diff (52 files changed: 45 modified, 7 added; 6365 insertions(+), 322 deletions(-))
+apply: git checkout 7f86bde4d4106ec057ce978b172d81ee25f5d32c && git apply --check <patch> && git apply <patch>
+
+dgx-spark-networking remote: https://github.com/christopherowen/dgx-spark-networking.git
+dgx-spark-networking commit: 435fbe96f8707efa9ff0fa8c89f87ace888d992d (v0.9.3)
+dgx-spark-networking license: Apache-2.0 (external build dependency, not redistributed)
+dgx-spark-networking note: v0.9.3 is the tested version; v0.9.4 was not adopted for this release

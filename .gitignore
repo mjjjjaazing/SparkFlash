@@ -1,0 +1,41 @@
+# Secrets and credentials (never commit)
+.env*
+*.key
+*_key
+*.pem
+*.token
+credentials*.json
+
+# Local deployment backups and host-specific configs
+backup*/
+*.local.json
+
+# Upstream source snapshots (reproduce with patches/ instead)
+*-snapshot/
+
+# Model data, logits, KL sequences and raw benchmark output
+*.f32
+*.npy
+*.jsonl
+*.list
+*.safetensors
+*.ds41
+kl-seqs/
+receipts/
+*.log
+
+# Build artifacts
+build/
+*.o
+*.so
+*.so.*
+*.a
+*.cubin
+*.ptx
+*.fatbin
+
+# Python and OS noise
+__pycache__/
+*.pyc
+.venv/
+.DS_Store
