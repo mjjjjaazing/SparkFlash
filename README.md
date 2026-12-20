@@ -10,7 +10,7 @@ I built SparkFlash to serve **DeepSeek V4.1 Flash 1214 on four NVIDIA DGX Sparks
 
 ## Choose a mode
 
-**Lossless** is the default. It keeps exact routing and every v8 kernel in it is bit-exact. **Turbo** trades output repeatability for concurrent throughput through adaptive expert selection, BF16 reduce-scatter and a BF16 prefill path. Choose the mode at launch. GLP-27 steering is a separate per-request option.
+**Lossless** is the default. It keeps exact routing and matched the Lossless reference bit for bit on the evaluated decode samples. **Turbo** trades output repeatability for concurrent throughput through adaptive expert selection, BF16 reduce-scatter and a BF16 prefill path. Choose the mode at launch. GLP-27 steering is a separate per-request option.
 
 | 4 × GB10 · 1,024 output tokens per stream | v7.1 Turbo | v8 Lossless | v8 Turbo | v8 Turbo change |
 |---|---:|---:|---:|---:|
@@ -41,7 +41,7 @@ Burst first-token latency improved at 16 and 32 streams and did not at 64. The C
 
 [![Lossless and Turbo throughput and full-vocabulary KL](docs/quality-copper.svg)](docs/quality.md)
 
-We compared all 129,280 logits per position in float64. v8 Lossless matched the Lossless reference exactly at M=256 and M=64: mean KL 0.000000, top-1 agreement 100.00%, largest logit difference 0.00000. v8 Turbo also matched the same build with the v8 kernel flags off, exactly. Against Lossless, v8 Turbo measured 0.060948 on val32 and 0.086424 on the cal32 holdout. Both are below the 0.10 gate. [Quality methods and caveats](docs/quality.md)
+We compared all 129,280 logits per position in float64. v8 Lossless matched the Lossless reference exactly at M=256 and M=64: mean KL 0.000000, top-1 agreement 100.00%, largest logit difference 0.00000. v8 Turbo also matched an earlier v8 Turbo build run with the v8 kernel flags off, exactly, at M=256. Against Lossless, v8 Turbo measured 0.060948 on val32 and 0.086424 on the cal32 holdout. Both are below the 0.10 gate. [Quality methods and caveats](docs/quality.md)
 
 Turbo passed 32/32 short numeric tasks, a 97,701-token two-hop needle and a Vision check. Both arms passed 16 of 17 compatibility checks. The failed check is a long multi-turn reasoning round trip. [Details](docs/quality.md#compatibility-suite)
 

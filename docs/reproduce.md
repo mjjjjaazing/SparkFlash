@@ -101,7 +101,7 @@ Follow the [v7 procedure below](#recreate-the-distribution-test) to generate seq
 |---|---|---:|---:|
 | v8 Lossless | Lossless reference | 8 | 4 |
 | v8 Lossless | Lossless reference | 2 | 16 |
-| v8 Turbo | Same build, v8 kernel flags off | 8 | 4 |
+| v8 Turbo | v8 Turbo, v8 kernel flags off | 8 | 4 |
 | v8 Turbo | Lossless reference | 8 | 4 |
 | v8 Turbo | Lossless reference | 2 | 16 |
 

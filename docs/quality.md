@@ -43,7 +43,7 @@ M is the number of rows in one model step. Decode comparisons used 32 sequences.
 
 ### What the zeros mean
 
-v8 Lossless matched the stored Lossless reference shards at every position, with a largest logit difference of 0.00000. The new Lossless kernels are bit-exact on this sample. The flags-off Turbo rows ran the same v8 Turbo build with the v8 kernel flags turned off. At M=256, turning them on changed nothing. There, the Turbo drift against Lossless comes from adaptive routing and BF16 reduce-scatter, not from the new v8 kernels.
+v8 Lossless matched the stored Lossless reference shards at every position, with a largest logit difference of 0.00000. The new Lossless kernels are bit-exact on this sample. The flags-off Turbo reference shards came from an earlier v8 Turbo build run with the v8 kernel flags turned off. At M=256, turning them on changed nothing. There, the Turbo drift against Lossless comes from adaptive routing and BF16 reduce-scatter, not from the new v8 kernels.
 
 M=64 is different. v8 Turbo sends batches of 33 to 96 rows through BF16 reduce-scatter, which is approximate. Its mean KL against Lossless was 0.069084, against 0.067847 for flags-off Turbo in an earlier run on the same sequences. Top-1 agreement was 92.77% in both.
 
