@@ -56,7 +56,7 @@ Both modes passed the 32 short numeric tasks. All 12 mixed stock and steered Los
 
 Run the build on a Spark or a compatible ARM64 CUDA build host. You need four configured Sparks, a working switchless RoCE ring, CUDA 13, libibverbs development files, Docker, GNU timeout, SSH aliases and a trusted local runtime image with the CUDA and verbs libraries. The release provides a source patch. Supply your own runtime image.
 
-Start in the root of this repository. Prepare the checkpoint separately using the [pinned upstream packing instructions](https://github.com/knapcio/ds41-fast/blob/7f86bde4d4106ec057ce978b172d81ee25f5d32c/docs/running.md). Match the model, tokenizer, Engram shards, transport and topology on every rank.
+Start in the root of this repository. Prepare the checkpoint separately using the [pinned upstream packing instructions](https://github.com/knapcio/ds41-fast/blob/88644c2fb8aa88f8f4bbeaf0432fc846b30971bd/docs/running.md). Match the model, tokenizer, Engram shards, transport and topology on every rank.
 
 ### 1. Build on the pinned sources
 
@@ -66,10 +66,10 @@ Use a separate build directory so the release tree stays clean.
 export SPARKFLASH_ROOT="$PWD"
 mkdir -p ../sparkflash-build
 cd ../sparkflash-build
-git clone https://github.com/knapcio/ds41-fast.git ds41-fast-v7
-git -C ds41-fast-v7 checkout 7f86bde4d4106ec057ce978b172d81ee25f5d32c
-git -C ds41-fast-v7 apply --check "$SPARKFLASH_ROOT/patches/ds41-fast-v7-upstream-7f86bde4.diff"
-git -C ds41-fast-v7 apply "$SPARKFLASH_ROOT/patches/ds41-fast-v7-upstream-7f86bde4.diff"
+git clone https://github.com/knapcio/ds41-fast.git ds41-fast-v8
+git -C ds41-fast-v8 checkout 88644c2fb8aa88f8f4bbeaf0432fc846b30971bd
+git -C ds41-fast-v8 apply --check "$SPARKFLASH_ROOT/patches/ds41-fast-v8-upstream-88644c2f.diff"
+git -C ds41-fast-v8 apply "$SPARKFLASH_ROOT/patches/ds41-fast-v8-upstream-88644c2f.diff"
 
 # 2. Fetch sparknet transport at the verified v0.9.3 commit (Apache-2.0, external dependency)
 git clone https://github.com/christopherowen/dgx-spark-networking.git
@@ -77,7 +77,7 @@ git -C dgx-spark-networking checkout 435fbe96f8707efa9ff0fa8c89f87ace888d992d
 export SPARKNET_DIR="$PWD/dgx-spark-networking"
 
 # 3. Build libds41_fast.so (never use --split-compile on nvcc 13.0.88) and mock library
-cd ds41-fast-v7
+cd ds41-fast-v8
 make -j4 lib-cuda SPARKNET_DIR="$SPARKNET_DIR"
 make build/libds41_mock.so
 
@@ -177,12 +177,25 @@ claude --model DeepSeek-V4.1-Flash-1214
 <details>
 <summary><strong>Click to expand exact shared SparkFlash Lossless &amp; Turbo environment flags (40-layer <code>DS41_OEA_TAU_MASS</code>)</strong></summary>
 
-**Shared flags (Lossless default arm, enabled by `scripts/launch_ds41.example.sh --arm lossless`):**
+**Shared flags (both arms, set by `scripts/launch_ds41.example.sh`):**
 
 ```bash
--e DS41_V7_M256_CLIFF_FIX=1 -e DS41_PREFILL_GLP_PP=1 -e DS41_PREFILL_GLP_FUSED_FOLD=1 \
+-e DS41_V7_M256_CLIFF_FIX=1 -e DS41_PREFILL_GLP_FUSED_FOLD=1 \
 -e DS41_PREFILL_BALANCED_CHUNKS=1 -e DS41_C1_GREEDY_FLOOR_MS=29.2 -e DS41_C1_GREEDY_SLOPE_MS=2.4 \
--e DS41_COPY_MAX=63 -e DS41_LPT_SPLIT_SHARED_OVERLAP=0 -e DS41_ENGRAM_DRAFT_PREFETCH_L14=1
+-e DS41_COPY_MAX=63 -e DS41_LPT_SPLIT_SHARED_OVERLAP=0 -e DS41_ENGRAM_DRAFT_PREFETCH_L14=1 \
+-e DS41_V8_MHC_N24=2 -e DS41_V8_FLASH_SLICE=64 -e DS41_V8_ROUTER_WIDE=1 \
+-e DS41_V8_INT8_HEAD_WREUSE=1 -e DS41_V8_F2B_CERT_HEAD=1 -e DS41_SHARD_QKV_MAX_M=128 \
+-e DS41_V8_WOB_T128=1 -e DS41_V8_WOB_T128_MIN_M=65 -e DS41_V8_QB_T128=1 -e DS41_V8_QB_T128_MIN_M=65 \
+-e DS41_V8_WOA_T128=1 -e DS41_V8_W1W3_CONC=1 -e DS41_V8_RSQRT_CERT_MASK=0x3 \
+-e DS41_V8_WIDE_COPY_T1=1 -e DS41_V8_AR_M256=0x3 -e DS41_V8_AR_M256_MIN_M=64 \
+-e DS41_V8_DSPARK_TURBO_MASK=0x3 -e DS41_V8_DSPARK_FAST_MASK=0x3
+```
+
+**Lossless arm (default, `--arm lossless`) adds:**
+
+```bash
+-e DS41_V8_M256_MASK=0x01 -e DS41_V8_MIDM_CLIFFS_MASK=0x4 \
+-e DS41_V8_MIDM_GATE_PF_MAX_M=63 -e DS41_V8_PREFILL_V2_MASK=0x2
 ```
 
 **Turbo arm (`scripts/launch_ds41.example.sh --arm turbo`) adds:**
@@ -191,7 +204,10 @@ claude --model DeepSeek-V4.1-Flash-1214
 -e DS41_OEA_CAP_PROFILE=reg_u52 -e DS41_OEA_VMODE=3 -e DS41_OEA_K0=2 -e DS41_OEA_ALPHA=0.40 \
 -e DS41_OEA_SURV_BETA=0.0 -e DS41_TURBO_BF16_RS=1 -e DS41_DRAFT_OEA_CAP=32 \
 -e DS41_TURBO_CONCAVE=46,0.90,64,0.28,128,0.28,256 -e DS41_OEA_U_MIN=x0.35 -e DS41_OEA_U_MAX=x1.35 \
--e DS41_OEA_TAU_MASS=0.8602,0.6919,0.7914,0.7975,0.8631,0.8548,0.8675,0.8443,0.8494,0.8761,0.9259,0.8342,0.8468,0.8444,0.6447,0.6713,0.7592,0.7600,0.8203,0.8544,0.7904,0.7679,0.8242,0.7803,0.8726,0.9380,0.9397,0.8613,0.8726,0.8393,0.8926,0.9390,0.8817,0.8149,0.7962,0.7942,0.8998,0.9211,0.9500,0.9460
+-e DS41_OEA_TAU_MASS=0.8602,0.6919,0.7914,0.7975,0.8631,0.8548,0.8675,0.8443,0.8494,0.8761,0.9259,0.8342,0.8468,0.8444,0.6447,0.6713,0.7592,0.7600,0.8203,0.8544,0.7904,0.7679,0.8242,0.7803,0.8726,0.9380,0.9397,0.8613,0.8726,0.8393,0.8926,0.9390,0.8817,0.8149,0.7962,0.7942,0.8998,0.9211,0.9500,0.9460 \
+-e DS41_V8_M256_MASK=0x09 -e DS41_V8_W2_SUPER=2 -e DS41_V8_W2_SUPER_PF=0 -e DS41_V8_W2_SUPER_MIN_M=160 \
+-e DS41_V8_MIDM_CLIFFS_MASK=0x7 -e DS41_V8_MIDM_GATE_PF_MAX_M=63 \
+-e DS41_TURBO_PREFILL=1 -e DS41_V8_PREFILL_V2_MASK=0x3
 ```
 
 `tools/calibrate_concave_v7.py` fits both `DS41_TURBO_CONCAVE` (from measured decode step timings) and `DS41_OEA_TAU_MASS` (from `DS41_OEA_ADAPT_STATS=1` logs, defaulting to `--u-min x0.35`, `--u-max x1.35`).
@@ -205,7 +221,7 @@ claude --model DeepSeek-V4.1-Flash-1214
 | Path | Contents |
 | --- | --- |
 | `docs/` | Performance, quality and reproduction papers plus four SVG cards |
-| `patches/ds41-fast-v7-upstream-7f86bde4.diff` | Unified SparkFlash patch against upstream `7f86bde4` (52 files) |
+| `patches/ds41-fast-v8-upstream-88644c2f.diff` | Unified SparkFlash patch against upstream `88644c2f` (83 files) |
 | `patches/UPSTREAM_BASE.txt` | Exact upstream `ds41-fast` and `sparknet` commit hashes |
 | `ds41_turbo_src/` | Byte-identical readable copies of `ds41_oea_cap.h`, `ds41_oea_cap.cu`, `test_oea_cap_gpu.cu` |
 | `tools/` | Turbo concave/OEA calibrator (`calibrate_concave_v7.py`) & balanced-v2 Engram repacker (`engram_v2_repack.cpp`) |

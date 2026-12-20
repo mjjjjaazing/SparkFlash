@@ -20,7 +20,7 @@ API_KEY_FILE=${API_KEY_FILE:-}
 ARM=${ARM:-lossless}
 DOCKER_IMAGE=${DOCKER_IMAGE:-ds41-runtime:example}
 PORT=${PORT:-8199}
-CONTAINER_NAME=${CONTAINER_NAME:-ds41-v7}
+CONTAINER_NAME=${CONTAINER_NAME:-sparkflash}
 VERBS=${VERBS:-rocep1s0f0:3,roceP2p1s0f0:3}
 CPUSET_CPUS=${CPUSET_CPUS:-}
 replace=0
@@ -38,7 +38,8 @@ Usage: launch_ds41.example.sh [--dry-run] [--replace-existing]
   [--port PORT] [--container-name NAME] [--verbs CSV] [--cpuset-cpus SET]
   [--env NAME=VALUE]... [--arg ARG]...
 --replace-existing force-removes only the exact configured container on each host.
---arm lossless (default) enables the shared v7 flags; --arm turbo adds the OEA Turbo flags.
+--arm lossless (default) enables the shared v8 flags plus the 0-ULP Lossless set;
+--arm turbo adds the OEA Turbo, BF16 RS and Turbo prefill flags instead.
 HELP
             exit 0 ;;
         --replace-existing) replace=1; shift; continue ;;
@@ -110,9 +111,11 @@ launch() {
     # Host networking exposes the RoCE interfaces and peer addresses directly.
     # Host IPC shares the host's shared-memory namespace for local CUDA IPC.
     # --gpus all exposes the GPU. Verbs uses /dev/infiniband and pinned memory
-    # for RoCEv2. These flags reduce isolation. Use only a trusted runtime image.
+    # for RoCEv2. /dev/cpu_dma_latency lets the server hold a low C-state latency
+    # target while it runs. These flags reduce isolation. Use only a trusted image.
     local cmd=(docker run -d --pull=never --name "$CONTAINER_NAME"
         --net=host --ipc=host --gpus all --device=/dev/infiniband
+        --device=/dev/cpu_dma_latency:/dev/cpu_dma_latency
         --cap-add=IPC_LOCK --ulimit memlock=-1:-1
         --mount "type=bind,src=$DS41_RUN_DIR,dst=/ds41run,readonly"
         --mount "type=bind,src=$MODEL_DIR,dst=/pack,readonly"
@@ -125,9 +128,16 @@ launch() {
         -e DS41_MIN_FREE_MIB=3072 -e DS41_ENGRAM_CACHE_MIB=6144
         -e DS41_ENGRAM_SAFETY_FLOOR_MIB=4096 -e DS41_KV_PACKED_ONLY=1
         -e DS41_SPEC_K=5 -e DS41_PREFIX_PARK=1 -e DS41_DRIVER_BURST_CAP_US=12000
-        -e DS41_V7_M256_CLIFF_FIX=1 -e DS41_PREFILL_GLP_PP=1 -e DS41_PREFILL_GLP_FUSED_FOLD=1
+        -e DS41_V7_M256_CLIFF_FIX=1 -e DS41_PREFILL_GLP_FUSED_FOLD=1
         -e DS41_PREFILL_BALANCED_CHUNKS=1 -e DS41_C1_GREEDY_FLOOR_MS=29.2 -e DS41_C1_GREEDY_SLOPE_MS=2.4
         -e DS41_COPY_MAX=63 -e DS41_LPT_SPLIT_SHARED_OVERLAP=0 -e DS41_ENGRAM_DRAFT_PREFETCH_L14=1
+        # v8 0-ULP certified kernels and scheduling, shared by both arms.
+        -e DS41_V8_MHC_N24=2 -e DS41_V8_FLASH_SLICE=64 -e DS41_V8_ROUTER_WIDE=1
+        -e DS41_V8_INT8_HEAD_WREUSE=1 -e DS41_V8_F2B_CERT_HEAD=1 -e DS41_SHARD_QKV_MAX_M=128
+        -e DS41_V8_WOB_T128=1 -e DS41_V8_WOB_T128_MIN_M=65 -e DS41_V8_QB_T128=1 -e DS41_V8_QB_T128_MIN_M=65
+        -e DS41_V8_WOA_T128=1 -e DS41_V8_W1W3_CONC=1 -e DS41_V8_RSQRT_CERT_MASK=0x3
+        -e DS41_V8_WIDE_COPY_T1=1 -e DS41_V8_AR_M256=0x3 -e DS41_V8_AR_M256_MIN_M=64
+        -e DS41_V8_DSPARK_TURBO_MASK=0x3 -e DS41_V8_DSPARK_FAST_MASK=0x3
         -e SPARKNET_ROCE_PROXY_CPU=fast -e SPARKNET_ROCE_QP_TIMEOUT=10
         -e SPARKNET_ROCE_TRAFFIC_CLASS=106 -e DS41_RDMA_TRAFFIC_CLASS=106 -e SPARKNET_ROCE_HOST_WAKE=0)
     if [[ $ARM == turbo ]]; then
@@ -135,7 +145,14 @@ launch() {
             -e DS41_OEA_ALPHA=0.40 -e DS41_OEA_SURV_BETA=0.0 -e DS41_TURBO_BF16_RS=1
             -e DS41_DRAFT_OEA_CAP=32 -e DS41_TURBO_CONCAVE=46,0.90,64,0.28,128,0.28,256
             -e DS41_OEA_U_MIN=x0.35 -e DS41_OEA_U_MAX=x1.35
-            -e DS41_OEA_TAU_MASS=0.8602,0.6919,0.7914,0.7975,0.8631,0.8548,0.8675,0.8443,0.8494,0.8761,0.9259,0.8342,0.8468,0.8444,0.6447,0.6713,0.7592,0.7600,0.8203,0.8544,0.7904,0.7679,0.8242,0.7803,0.8726,0.9380,0.9397,0.8613,0.8726,0.8393,0.8926,0.9390,0.8817,0.8149,0.7962,0.7942,0.8998,0.9211,0.9500,0.9460)
+            -e DS41_OEA_TAU_MASS=0.8602,0.6919,0.7914,0.7975,0.8631,0.8548,0.8675,0.8443,0.8494,0.8761,0.9259,0.8342,0.8468,0.8444,0.6447,0.6713,0.7592,0.7600,0.8203,0.8544,0.7904,0.7679,0.8242,0.7803,0.8726,0.9380,0.9397,0.8613,0.8726,0.8393,0.8926,0.9390,0.8817,0.8149,0.7962,0.7942,0.8998,0.9211,0.9500,0.9460
+            -e DS41_V8_M256_MASK=0x09 -e DS41_V8_W2_SUPER=2 -e DS41_V8_W2_SUPER_PF=0
+            -e DS41_V8_W2_SUPER_MIN_M=160 -e DS41_V8_MIDM_CLIFFS_MASK=0x7 -e DS41_V8_MIDM_GATE_PF_MAX_M=63
+            -e DS41_TURBO_PREFILL=1 -e DS41_V8_PREFILL_V2_MASK=0x3)
+    else
+        # Lossless: 0-ULP on every token. No OEA, no BF16 RS, no Turbo prefill.
+        cmd+=(-e DS41_V8_M256_MASK=0x01 -e DS41_V8_MIDM_CLIFFS_MASK=0x4
+            -e DS41_V8_MIDM_GATE_PF_MAX_M=63 -e DS41_V8_PREFILL_V2_MASK=0x2)
     fi
     local args=(--lib /ds41run/libds41_fast.so --rank "$r" --world-size 4
         --pack "/pack/rank$r.ds41" --max-slots 64 --peers "$RING_PEERS" --verbs "$VERBS")
