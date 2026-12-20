@@ -1,15 +1,17 @@
 {
   "model": "DeepSeek-V4.1-Flash-1214",
   "ds41_fast": "88644c2fb8aa88f8f4bbeaf0432fc846b30971bd",
-  "ds41_fast_v7": "7f86bde4d4106ec057ce978b172d81ee25f5d32c",
   "sparknet": "435fbe96f8707efa9ff0fa8c89f87ace888d992d",
-  "original_library_sha256": "1186a9868467ddf423b7e19f653f4550b40e5db4030c57cb104708fb76f2cc71",
-  "fixed_library_sha256": "8f9202f2c0688b952b207f2bbb5396dc3dbc298062103517e2a133aa4242b729",
-  "server_sha256": "c6ef1c3afd8893837578f7f76e41ba2fe48e05731719e43677870415e6a32f97",
   "v8_library_sha256": "64ec0f711988f14577c00bd7fe91fe44efb0b1fcda66156589c13e3ee9bb7324",
   "v8_server_sha256": "3b7e1ce7439a40fef8cde96727641d4aad4338a3d10021aac83d2811ec562abb",
+  "v7_historical": {
+    "ds41_fast": "7f86bde4d4106ec057ce978b172d81ee25f5d32c",
+    "original_library_sha256": "1186a9868467ddf423b7e19f653f4550b40e5db4030c57cb104708fb76f2cc71",
+    "fixed_library_sha256": "8f9202f2c0688b952b207f2bbb5396dc3dbc298062103517e2a133aa4242b729",
+    "server_sha256": "c6ef1c3afd8893837578f7f76e41ba2fe48e05731719e43677870415e6a32f97"
+  },
   "source_sha256": {
-    "patches/ds41-fast-v8-upstream-88644c2f.diff": "05499e939ff609b489ad809dfea0e6a9193682cf4e2a2bcece541b233e5ae9ca",
+    "patches/ds41-fast-v8-upstream-88644c2f.diff": "41efd0c1e1b71bdadf8e38163db7d4bb19374139bd0e8392cf74bd4e105b37e1",
     "scripts/launch_ds41.example.sh": "b6a418b6a8673d6f4d73dd27336548d824a2cc919689dff0c3b56681c84c29f3",
     "benchmarks/bench_shootout.py": "379128a3f887714ff168153511b1aad39f2373178c9a9315b4153693a6d1ebb6",
     "benchmarks/bench_steady.py": "12d15ad130c103d8716e676ab7c7061d2b58c2bad837c505c3c545ee2656691a",

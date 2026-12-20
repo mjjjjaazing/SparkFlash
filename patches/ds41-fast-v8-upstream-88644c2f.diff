@@ -1,5 +1,5 @@
 diff --git a/Makefile b/Makefile
-index 122f430..e0b343b 100644
+index 122f430..4e78315 100644
 --- a/Makefile
 +++ b/Makefile
 @@ -862,7 +862,7 @@ LIB_CUDA_DEFS := -DDS41_CUDA_MALLOC_SLAB=1 -DDS41_USE_CUDART=1
@@ -46,7 +46,7 @@ index 122f430..e0b343b 100644
  test-glp-fused-gpu: $(BUILD)/test_glp_fused_gpu
  	./$<
  
-+# tools_v8 W14b (v8w14:M1): DS41_V8_RSQRT_CERT_MASK kernels vs the kernels they replace, bit for bit (GB10).
++# SparkFlash v8: DS41_V8_RSQRT_CERT_MASK kernels vs the kernels they replace, bit for bit (GB10).
 +# -DV8RC_TEST_FORCE_FB (this binary only): forced-fallback runs + fallback counts.
 +.PHONY: test-v8-rsqrt-cert-gpu
 +$(BUILD)/test_v8_rsqrt_cert_gpu: tests/test_v8_rsqrt_cert_gpu.cu include/ds41_v8_rsqrt_cert.cuh src/runtime/05b_glp_fused.cuh src/runtime/05_embed_mhc.cuh kernels/ds41_glp.cu src/ds41_glp.cpp $(LIB_CUDA_HDRS) | $(BUILD)
@@ -266,7 +266,7 @@ index 474f573..bea4376 100644
          let f = self.fn_prefix_stats?;
          let mut st = Ds41PrefixStats::default();
 diff --git a/front/src/main.rs b/front/src/main.rs
-index 822082d..65836bf 100644
+index 822082d..34115a9 100644
 --- a/front/src/main.rs
 +++ b/front/src/main.rs
 @@ -97,8 +97,117 @@ mod posix_shutdown {
@@ -769,7 +769,7 @@ index 822082d..65836bf 100644
      }
  }
  
-+// tools_v8 W22 (v8pv2:F1): bit 2 of DS41_V8_PREFILL_V2_MASK (decimal or 0x hex) replaces the 300..1,000 us
++// SparkFlash v8: bit 2 of DS41_V8_PREFILL_V2_MASK (decimal or 0x hex) replaces the 300..1,000 us
 +// burst slide with DS41_DRIVER_BURST_SLIDE_US (default 4,000 us, clamped 300..50,000). The window still ends at
 +// DS41_DRIVER_BURST_CAP_US and slides only after a second submit, so C1 is unchanged.
 +fn parse_burst_slide_override_us(mask_env: Option<&str>, slide_env: Option<&str>) -> Option<u64> {
@@ -816,7 +816,7 @@ index 822082d..65836bf 100644
      let mut zero_drain_streak: usize = 0;
      let mut faulted_rc: Option<i32> = None;
      let burst_cap_us = default_driver_burst_cap_us();
-+    let burst_slide_override_us = default_burst_slide_override_us();  // tools_v8 W22 (v8pv2:F2)
++    let burst_slide_override_us = default_burst_slide_override_us();  // SparkFlash v8
      let mut trace: Option<C1Trace> = None;
      let mut last_metrics_refresh = Instant::now();
      let mut idle_tick = engine.idle_tick();
@@ -825,7 +825,7 @@ index 822082d..65836bf 100644
                  // slide by `burst_slide_us` (300..1,000 us) up to `burst_cap_us` (default 5,000 us)
                  // so C2/C4/C8/C16 concurrent arrivals never split-prefill!
 -                let burst_slide_us = coalesce_us.clamp(300, 1_000);
-+                // tools_v8 W22 (v8pv2:F3): None (default) keeps the 300..1,000 us slide.
++                // SparkFlash v8: None (default) keeps the 300..1,000 us slide.
 +                let burst_slide_us = burst_slide_override_us.unwrap_or_else(|| coalesce_us.clamp(300, 1_000));
                  if seen_submits >= 2 && burst_cap_us > coalesce_us {
                      let extended = start + Duration::from_micros(burst_slide_us);
@@ -2437,7 +2437,7 @@ index 455ffdd..e5e80ec 100644
  
  // Independent endpoints at segment boundaries exclude the host Engram gap.
 diff --git a/include/ds41_dspark_body_opt.cuh b/include/ds41_dspark_body_opt.cuh
-index 80fb834..a1ffb1d 100644
+index 80fb834..9c6a04b 100644
 --- a/include/ds41_dspark_body_opt.cuh
 +++ b/include/ds41_dspark_body_opt.cuh
 @@ -23,6 +23,7 @@
@@ -2516,7 +2516,7 @@ index 80fb834..a1ffb1d 100644
 +    }
  }
  
-+// tools_v8 W24 (v8w24:D1): optional routed W1W3 replacement. fn returns true when it launched W1W3 on `stream`
++// SparkFlash v8: optional routed W1W3 replacement. fn returns true when it launched W1W3 on `stream`
 +// (side-stream work joined back to it); false keeps the stock dispatch.
 +struct DsparkW1W3Hook {
 +    bool (*fn)(void* ctx, cudaStream_t stream) = nullptr;
@@ -2534,7 +2534,7 @@ index 80fb834..a1ffb1d 100644
 +    cudaStream_t stream,
 +    DsparkW1W3Hook hook = {}
  ) {
-+    // tools_v8 W24 (v8w24:D2): DS41_V8_DSPARK_FAST_MASK hybrid (31_dspark_body.cuh v8w24:R1); unset = stock.
++    // SparkFlash v8: DS41_V8_DSPARK_FAST_MASK hybrid (31_dspark_body.cuh); unset = stock.
 +    if (hook.fn != nullptr && hook.fn(hook.ctx, stream)) return;
      const int max_active = (M * topk < E_mtp) ? (M * topk) : E_mtp;
      const int w1w3_ntiles = (I_rank + 31) / 32;
@@ -2545,7 +2545,7 @@ index 80fb834..a1ffb1d 100644
      ds41::dspark_diet_p20a::DsparkMxfp4SharedBundle sh_fp4 = {},
 -    DsparkW2DirectMrSink w2_dmr = {}
 +    DsparkW2DirectMrSink w2_dmr = {},
-+    DsparkW1W3Hook w1w3_hook = {}  // tools_v8 W24 (v8w24:D3)
++    DsparkW1W3Hook w1w3_hook = {}  // SparkFlash v8
  ) {
      // 1. Fork before routing. Shared reads the already quantized input and
      // uses private scratch. Only routed W2 needs the result.
@@ -2554,7 +2554,7 @@ index 80fb834..a1ffb1d 100644
          d_w1_ptrs, d_s1_ptrs, d_s1_offs, d_w3_ptrs, d_s3_ptrs, d_s3_offs,
          d_moe_act_fp8, d_moe_act_sc, M, E_mtp, kDsparkTopK, H, I_rank, sm_count,
 -        d_num_active, d_work_ctr + 0, stream);
-+        d_num_active, d_work_ctr + 0, stream, w1w3_hook);  // tools_v8 W24 (v8w24:D4)
++        d_num_active, d_work_ctr + 0, stream, w1w3_hook);  // SparkFlash v8
  
      // Wait for shared_out right before W2's fused combine reads it!
      if (overlap_shared) {
@@ -2572,7 +2572,7 @@ index 56dd201..090fd72 100644
  
  inline bool env_dspark_fast_p17f() noexcept {
 diff --git a/include/ds41_dspark_int8_head.cuh b/include/ds41_dspark_int8_head.cuh
-index 9848960..a9aa059 100644
+index 9848960..158a815 100644
 --- a/include/ds41_dspark_int8_head.cuh
 +++ b/include/ds41_dspark_int8_head.cuh
 @@ -51,6 +51,7 @@
@@ -2609,7 +2609,7 @@ index 9848960..a9aa059 100644
  }
  
 +}  // namespace ds41::runtime::dspark_int8
-+// v8 W4: INT8 head rows 129..256, one CTA per N-tile (DS41_V8_INT8_HEAD_WREUSE=1). Needs the helpers above.
++// v8: INT8 head rows 129..256, one CTA per N-tile (DS41_V8_INT8_HEAD_WREUSE=1). Needs the helpers above.
 +#include "ds41_int8_head_wreuse.cuh"
 +namespace ds41::runtime::dspark_int8 {
 +
@@ -2623,7 +2623,7 @@ index 9848960..a9aa059 100644
 +    } else if (M > 128 && M <= v8w4::Selected::kMaxM && !d_res16_u && !d_res16_h && !d_res16_lam &&
 +               (::ds41::v8_w4::mask() & ::ds41::v8_w4::kInt8HeadWreuse) != 0u &&
 +               v8w4::Selected::launch(d_x, d_w_int8, d_row_scale, d_y, M, N, K, stream)) {
-+        // v8 W4: one CTA per N-tile owns all M rows, W read and unpacked once. Same per-element math (0-ULP).
++        // v8: one CTA per N-tile owns all M rows, W read and unpacked once. Same per-element math (0-ULP).
 +    } else if (M > 128 && (::ds41::v7_cliffs::mask() & ::ds41::v7_cliffs::kDsparkHead) != 0u) {
 +        // v7 C5 F3: rows > 128 used to stream the 165 MB head once per 128-row tile (N-major grid).
 +        // M-inner grid: the tiles sharing an N-tile run back to back and hit L2. Same per-CTA math.
@@ -2821,15 +2821,15 @@ index 806ebbd..2f0791b 100644
  }
  #endif
 diff --git a/include/ds41_gpu_direct_ring.hpp b/include/ds41_gpu_direct_ring.hpp
-index be68f8d..9851391 100644
+index be68f8d..ce016b9 100644
 --- a/include/ds41_gpu_direct_ring.hpp
 +++ b/include/ds41_gpu_direct_ring.hpp
 @@ -674,6 +674,12 @@ struct alignas(kGpuDirectRingCacheLine) GpuDirectRingSlot {
      alignas(kGpuDirectRingCacheLine) RingPeerRxFlag local_wave_aux_ready_seq[kRingWormholeNumWaves];
      alignas(kGpuDirectRingCacheLine) RingPeerRxFlag peer_wave_rx_flag[kGpuDirectRingPeers][kRingWormholeNumWaves][2];
      alignas(kGpuDirectRingCacheLine) RingPeerRxFlag peer_wave_rx_flag_r1[kGpuDirectRingPeers][kRingWormholeNumWaves][2];
-+    // tools_v8 W19 (v8w19:R1): DS41_V8_AR_M256_WAVES 5..8 lines for row waves 4..7 (own aux, R2, R1), same roles
-+    // as the three wave arrays above. +52 lines (6656 B) per slot; only the W19 row-wave branch and its GPU
++    // SparkFlash v8: DS41_V8_AR_M256_WAVES 5..8 lines for row waves 4..7 (own aux, R2, R1), same roles
++    // as the three wave arrays above. +52 lines (6656 B) per slot; only the DS41_V8_AR_M256 row-wave branch and its GPU
 +    // consumers touch them (ds41_v8_ar_m256.hpp own_wave_flag / r2_wave_flag / r1_wave_flag).
 +    alignas(kGpuDirectRingCacheLine) RingPeerRxFlag v8w19_wave_aux_ready_seq[4];
 +    alignas(kGpuDirectRingCacheLine) RingPeerRxFlag v8w19_peer_wave_rx_flag[kGpuDirectRingPeers][4][2];
@@ -2842,7 +2842,7 @@ index be68f8d..9851391 100644
      bool profile_decode_ = false;
      static constexpr int kProfileMaxM = 16;
 -    DecodeProfile rsag_profile_[kProfileMaxM + 1]{};
-+    DecodeProfile rsag_profile_[256 + 1]{};  // tools_v8 W19 (v8w19:H1): DS41_V8_AR_M256 0x4 samples M <= 256
++    DecodeProfile rsag_profile_[256 + 1]{};  // SparkFlash v8: DS41_V8_AR_M256 0x4 samples M <= 256
 +    size_t v8_profile_cap_elems_ = kProfileMaxM * 5120u;
      DecodeProfile hop_profile_[kProfileMaxM + 1]{};
      DecodeProfile qkv_profile_[kProfileMaxM + 1]{};
@@ -2851,7 +2851,7 @@ index be68f8d..9851391 100644
      }
  }
  
-+// tools_v8 W3 TP-1 (DS41_TURBO_PREFILL bit 1, lossy): like the FP32 kernel below, but all four
++// SparkFlash v8 TP-1 (DS41_TURBO_PREFILL bit 1, lossy): like the FP32 kernel below, but all four
 +// quarters (own + 3 peer RX) are BF16. Canonical FP32 ((r0+r1)+(r2+r3)), RNE BF16 out, same
 +// contiguous / strided Split-AB stitch-free output. Host guarantees q_elems % 8 == 0 and 8-byte
 +// aligned bases (band_cols, band_col_base, dst_row_stride multiples of 4). Requires `ds`.
@@ -2923,17 +2923,17 @@ index be68f8d..9851391 100644
  //     and 3 remote quarters from `ds->rx_buf[sidx][0..2]` via `__ldcv`.
 diff --git a/include/ds41_int8_head_wreuse.cuh b/include/ds41_int8_head_wreuse.cuh
 new file mode 100644
-index 0000000..97991df
+index 0000000..1a6eec5
 --- /dev/null
 +++ b/include/ds41_int8_head_wreuse.cuh
 @@ -0,0 +1,369 @@
 +#pragma once
 +// ============================================================================
-+// ds41_int8_head_wreuse.cuh  (v8 W4)  INT8 head for 129..256 rows, one CTA per N-tile
++// ds41_int8_head_wreuse.cuh  (v8)  INT8 head for 129..256 rows, one CTA per N-tile
 +//
 +// Source of truth: ds41_int8_head_wreuse.cuh
-+//   bench:  bench_int8_head_m256.cu (includes this file)
-+//   engine: patch_ds41_v8_f2b_int8_head.py copies it to include/ and includes it from
++//   bench:  a standalone GB10 microbenchmark (includes this file)
++//   engine: included from
 +//           ds41_dspark_int8_head.cuh (after the helpers, before launch_dspark_int8_head).
 +//
 +// Replaces, for 128 < M <= 256 and no res16 adapter, the v7 C5 F3 launch
@@ -3260,7 +3260,7 @@ index 0000000..97991df
 +    }
 +};
 +
-+// Candidates (bench_int8_head_m256.cu times all of them; the patcher wires `Selected`).
++// Candidates (a GB10 microbenchmark timed all of them; `Selected` names the one in use).
 +//   C1  N64,  16 warps (32x32 warp tile, 32 acc), 2-stage, 80 KiB, 1 CTA/SM: W once per N-tile
 +//   C2  N128, 16 warps (64x32, 64 acc),           2-stage, 96 KiB, 1 CTA/SM: also halves X L2->SM feed
 +//   C3  N64,   8 warps (64x32, 64 acc),           1-stage, 40 KiB, 2 CTAs/SM
@@ -3269,7 +3269,7 @@ index 0000000..97991df
 +using C2pf2 = Kern<256, 128, 4, 4, 2, 1, true, 2>;
 +using C3 = Kern<256,  64, 4, 2, 1, 2, true, 0>;
 +
-+// Silicon winner per M on GB10 (benchmark host bench_int8_head_m256):
++// Silicon winner per M on GB10 (standalone microbenchmark):
 +//   M <= 192: C2pf2 (1.139 ms @ M=176, 1.163 ms @ M=192, 0 spills, 0-ULP)
 +//   M >  192: C3    (1.344 ms @ M=224, 1.400 ms @ M=256, 0 spills, 0-ULP)
 +struct C2pf2C3 {
@@ -3285,7 +3285,7 @@ index 0000000..97991df
 +                          : C3::launch(d_x, d_w, d_scale, d_y, M, N, K, stream);
 +    }
 +};
-+using Selected = C2pf2C3;  // set by patch_ds41_v8_f2b_int8_head.py --cand c2pf2_c3
++using Selected = C2pf2C3;  // chosen candidate: c2pf2_c3
 +
 +inline void prewarm() {
 +    const cudaError_t e = Selected::prepare();
@@ -3566,14 +3566,14 @@ index 0000000..e3b26db
 +
 +} // namespace ds41::oea_cap
 diff --git a/include/ds41_pdl_fused_epilogue.cuh b/include/ds41_pdl_fused_epilogue.cuh
-index 8860895..bfd5475 100644
+index 8860895..2857621 100644
 --- a/include/ds41_pdl_fused_epilogue.cuh
 +++ b/include/ds41_pdl_fused_epilogue.cuh
 @@ -40,6 +40,7 @@
  #include "ds41_config.h"
  #include "ds41_cuda_primitives.cuh"
  #include "ds41_gpu_direct_ring.hpp"
-+#include "ds41_v8_ar_m256_dev.cuh"  // tools_v8 W19 (v8w19:P1): row-wait helpers for V8_ROW_WAIT
++#include "ds41_v8_ar_m256_dev.cuh"  // SparkFlash v8: row-wait helpers for V8_ROW_WAIT
  
  #include <cstddef>
  #include <cstdint>
@@ -3591,7 +3591,7 @@ index 8860895..bfd5475 100644
  //    rsqrt + Next Pre-Mix + RMSNorm + Block-32 MXFP8 Quant (Zero Workspace!)
  // ============================================================================
 -template <bool USE_PDL, bool WORMHOLE_SUBQ = false, bool WORMHOLE_2WAVE = false>
-+// tools_v8 W19 (v8w19:P2): V8_ROW_WAIT (DS41_V8_AR_M256 bit 0x1) changes only which row a CTA owns (wave-major,
++// SparkFlash v8: V8_ROW_WAIT (DS41_V8_AR_M256 bit 0x1) changes only which row a CTA owns (wave-major,
 +// ds41_v8_ar_m256.hpp cta_row) and adds the per-row ring wait. Everything after the wait is the stock body.
 +template <bool USE_PDL, bool WORMHOLE_SUBQ = false, bool WORMHOLE_2WAVE = false, bool V8_ROW_WAIT = false>
  __global__ __launch_bounds__(256, 2) void ds41_ring_unpack_bf16ag_fused_mhc_epilogue_kernel(
@@ -3625,14 +3625,14 @@ index 731cf62..f57a163 100644
          blk = K;
      }
 diff --git a/include/ds41_prefill_w2_l2reuse.cuh b/include/ds41_prefill_w2_l2reuse.cuh
-index ed4866c..5c9c3f3 100644
+index ed4866c..85ba9af 100644
 --- a/include/ds41_prefill_w2_l2reuse.cuh
 +++ b/include/ds41_prefill_w2_l2reuse.cuh
 @@ -57,6 +57,25 @@ __device__ __forceinline__ void p24a_fence_acq_rel_gpu() {
  // 128-row chunks of [A | B]). A boundary chunk uses a single set of K
  // loads for both halves. Sibling chunks stay adjacent in the atomic queue.
  struct P24aRawTx {};
-+// tools_v8 W3 TP-1 (DS41_TURBO_PREFILL bit 1, lossy): slot 5 rounds the finished FP32 partial to
++// SparkFlash v8 TP-1 (DS41_TURBO_PREFILL bit 1, lossy): slot 5 rounds the finished FP32 partial to
 +// BF16 (RNE) and writes half-size quarters. Same peer/elem mapping as P24aRawTx, in BF16 units:
 +// lane l covers elements off+4l..off+4l+3 and off+128+4l..+3, exactly like the float4 stores.
 +struct P24aBf16Tx {
@@ -3658,7 +3658,7 @@ index ed4866c..5c9c3f3 100644
                              to_b ? tok - split_m_a : tok, sm_self_rank, rows, dst_stride, col_in_band,
                              DUAL_MB ? 0 : split_m_a, split_ma_sp, split_mb_sp, DUAL_MB ? -1 : c4_trim_off);
                          if (dest.peer_k < 0) {
-+                            if constexpr (std::is_same_v<Tx, P24aBf16Tx>) {  // tools_v8 W3 TP-1
++                            if constexpr (std::is_same_v<Tx, P24aBf16Tx>) {  // SparkFlash v8 TP-1
 +                                P24aBf16Tx::put(reinterpret_cast<uint16_t*>(moe_out_f32) + dest.elem_off, lane, a0, a1);
 +                            } else {
                              float4* loc_f4 = reinterpret_cast<float4*>(
@@ -3674,19 +3674,19 @@ index ed4866c..5c9c3f3 100644
                                  dev_st_f4_cg_pol(tx_f4 + lane + 32, a1, ef);
                              } else {
 -                                static_assert(!DUAL_MB && !FUSE_SHARED);
-+                                static_assert(!DUAL_MB && (!FUSE_SHARED || std::is_same_v<Tx, P24aBf16Tx>));  // tools_v8 W3 TP-1
++                                static_assert(!DUAL_MB && (!FUSE_SHARED || std::is_same_v<Tx, P24aBf16Tx>));  // SparkFlash v8 TP-1
                                  tx.store(sm_tx_base, dest.peer_k, q_elems, dest.elem_off, lane, a0, a1);
                              }
                          }
 diff --git a/include/ds41_prefill_w2_l2reuse_plan.hpp b/include/ds41_prefill_w2_l2reuse_plan.hpp
-index 0f3243d..f949012 100644
+index 0f3243d..550218a 100644
 --- a/include/ds41_prefill_w2_l2reuse_plan.hpp
 +++ b/include/ds41_prefill_w2_l2reuse_plan.hpp
 @@ -58,6 +58,17 @@ inline bool env_w2_p24a_fused_shared() noexcept {
  
  // One GPU-scope barrier per P24A ticket release instead of two (split W2).
  // Same bits, so ranks may differ. Default on.
-+// tools_v8 W3: DS41_TURBO_PREFILL (Turbo arm only, default 0). Bit 1 = BF16 W2 ReduceScatter
++// SparkFlash v8: DS41_TURBO_PREFILL (Turbo arm only, default 0). Bit 1 = BF16 W2 ReduceScatter
 +// quarters in the split Mode-4 P24A path. Lossy: every rank's FP32 partial is rounded to BF16
 +// once before the canonical ((r0+r1)+(r2+r3)) sum. Part of the startup agreement.
 +inline unsigned env_turbo_prefill_mask() noexcept {
@@ -3935,14 +3935,14 @@ index ecb8e28..dd5e286 100644
 +
 +} // namespace ds41::gate2
 diff --git a/include/ds41_sharded_reads.cuh b/include/ds41_sharded_reads.cuh
-index 2d31518..5b72a90 100644
+index 2d31518..f08e727 100644
 --- a/include/ds41_sharded_reads.cuh
 +++ b/include/ds41_sharded_reads.cuh
 @@ -21,6 +21,8 @@
  #include <cstdint>
  #include <cstdlib>
  
-+#include "ds41_v8_m256.hpp"  // v8m256:inc
++#include "ds41_v8_m256.hpp"  // DS41_V8_M256_MASK
 +
  #ifdef __CUDACC__
  #include "ds41_cuda_primitives.cuh"
@@ -3952,12 +3952,12 @@ index 2d31518..5b72a90 100644
  
  inline int env_shard_qkv_max_m() noexcept {
 -    int max_m = kShardQkvDefaultMaxM;
-+    int max_m = ds41::v8m256::shard_max_m(kShardQkvDefaultMaxM);  // v8m256:b1q
++    int max_m = ds41::v8m256::shard_max_m(kShardQkvDefaultMaxM);  // DS41_V8_M256_MASK
      if (const char* v = std::getenv("DS41_SHARD_QKV_MAX_M"); v && *v) {
          const int parsed = std::atoi(v);
          if (parsed >= 1) {
 -            max_m = std::min(parsed, kShardQkvHardMaxM);
-+            max_m = std::min(parsed, ds41::v8m256::shard_max_m(kShardQkvHardMaxM));  // v8m256:b1h
++            max_m = std::min(parsed, ds41::v8m256::shard_max_m(kShardQkvHardMaxM));  // DS41_V8_M256_MASK
          }
      }
      return max_m;
@@ -3966,7 +3966,7 @@ index 2d31518..5b72a90 100644
             has_allgather_bf16 &&
             !sp_active &&
 -           M >= 1 && M <= kShardEngramWkvMaxM &&
-+           M >= 1 && M <= ds41::v8m256::shard_max_m(kShardEngramWkvMaxM) &&  // v8m256:b1e
++           M >= 1 && M <= ds41::v8m256::shard_max_m(kShardEngramWkvMaxM) &&  // DS41_V8_M256_MASK
             N > 0 && (N % 128) == 0 &&
             env_shard_flag("DS41_SHARD_ENGRAM_WKV", ring_decode_ag_default);
  }
@@ -4133,12 +4133,12 @@ index 0ccd8e2..a6101f7 100644
      static int c64_k0_min_slots() noexcept {
          const char* value = std::getenv("DS41_C64_K0_MIN_SLOTS");
 diff --git a/include/ds41_startup_agree.hpp b/include/ds41_startup_agree.hpp
-index 79640e1..d51b744 100644
+index 79640e1..7169dfd 100644
 --- a/include/ds41_startup_agree.hpp
 +++ b/include/ds41_startup_agree.hpp
 @@ -1,4 +1,5 @@
  #pragma once
-+#include <cstdlib>  // tools_v8 W3: fold_v8_prefill_opt_startup_agreement
++#include <cstdlib>  // SparkFlash v8: fold_v8_prefill_opt_startup_agreement
  
  #include "ds41_kv_layout.hpp"
  
@@ -4146,7 +4146,7 @@ index 79640e1..d51b744 100644
      return h;
  }
  
-+// tools_v8 W3: DS41_TURBO_PREFILL changes the W2 ReduceScatter wire dtype and DS41_PF_BATCH_CAP
++// SparkFlash v8: DS41_TURBO_PREFILL changes the W2 ReduceScatter wire dtype and DS41_PF_BATCH_CAP
 +// the batched-prefill rows and DSpark tap scratch; ranks must agree. Defaults keep the digest.
 +inline uint64_t fold_v8_prefill_opt_startup_agreement(uint64_t binary_digest_u64) noexcept {
 +    const char* t = std::getenv("DS41_TURBO_PREFILL");
@@ -4170,12 +4170,12 @@ index 79640e1..d51b744 100644
      uint64_t binary_digest_u64,
      bool vision_enabled,
 diff --git a/include/ds41_tp4_runtime.hpp b/include/ds41_tp4_runtime.hpp
-index 4b6c826..1188c5c 100644
+index 4b6c826..8ce02a9 100644
 --- a/include/ds41_tp4_runtime.hpp
 +++ b/include/ds41_tp4_runtime.hpp
 @@ -1,4 +1,5 @@
  #pragma once
-+#include <cstdlib>  // tools_v8 W3: env_pf_batch_cap
++#include <cstdlib>  // SparkFlash v8: env_pf_batch_cap
  
  // ============================================================================
  // ds41_tp4_runtime.hpp — Real, 100% Lossless, Full 40-Layer TP4 CUDA Forward
@@ -4183,7 +4183,7 @@ index 4b6c826..1188c5c 100644
  // ============================================================================
  
  #include "ds41_block_verify.hpp"
-+#include "ds41_v8_m256.hpp"  // v8m256:inc2
++#include "ds41_v8_m256.hpp"  // DS41_V8_M256_MASK
  #include "ds41_causal_refiner.cuh"
  #include "ds41_config.h"
  #include "ds41_glp.hpp"
@@ -4191,13 +4191,13 @@ index 4b6c826..1188c5c 100644
  #include "ds41_prefix_image.hpp"
  #include "ds41_prefix_resume.hpp"
  #include "ds41_dspark_diet.hpp"
-+#include "ds41_v8_dspark_turbo.hpp"  // tools_v8 W21 (v8w21:H1): DSpark window commit policy
++#include "ds41_v8_dspark_turbo.hpp"  // SparkFlash v8: DSpark window commit policy
  #include "ds41_early_work.hpp"
  #include "ds41_prefill_w2_cdfp16_plan.hpp"
  #include "ds41_dspark_svd_head.cuh"
  #include "ds41_res16_adapter.hpp"
  #include "ds41_dspark_b2_adapter.hpp"
-+#include "ds41_v8_dspark_fast.hpp"  // tools_v8 W24 (v8w24:H1): DSpark draft MoE hybrid policy
++#include "ds41_v8_dspark_fast.hpp"  // SparkFlash v8: DSpark draft MoE hybrid policy
  #include "ds41_engram_draft_prefetch.hpp"
  #include "ds41_engram_uring.hpp"
  #include "ds41_gumbel_top8_switch.hpp"
@@ -4216,7 +4216,7 @@ index 4b6c826..1188c5c 100644
 +}
 +static_assert(wide_copy_snaps_to_buckets(), "v6: every snapped wide-copy verify M must be a canonical bucket");
  inline constexpr int   kMaxPrefillBatch        = 16384; // Pass 15E: 16K Layer-Major MoE Superbatch ready!
-+// tools_v8 W3: DS41_PF_BATCH_CAP (default 2048) caps one multi-request short-prompt prefill
++// SparkFlash v8: DS41_PF_BATCH_CAP (default 2048) caps one multi-request short-prompt prefill
 +// group and sizes the DSpark batch taps for it (3 taps + last hidden, BF16 = 40 KiB/row/rank).
 +// Same value on every rank (folded into the startup agreement when not 2048).
 +inline int env_pf_batch_cap() noexcept {
@@ -4234,7 +4234,7 @@ index 4b6c826..1188c5c 100644
          size_t q_elems, int dst_row_stride, int band_cols, int band_col_base,
          int split_ma_sp, cudaStream_t stream, uint64_t seq_lag
      )> w2_direct_mr_wait_reduce;
-+    // tools_v8 W3 TP-1: same contract, but `d_local_q_f32` and the 3 peer quarters hold BF16.
++    // SparkFlash v8 TP-1: same contract, but `d_local_q_f32` and the 3 peer quarters hold BF16.
 +    std::function<bool(
 +        const float* d_local_q_f32, uint16_t* d_out_bf16, uint16_t* d_out_bf16_b,
 +        size_t q_elems, int dst_row_stride, int band_cols, int band_col_base,
@@ -4266,7 +4266,7 @@ index 4b6c826..1188c5c 100644
      // row (all-zero row mask): a replay chunk whose cold chunk holds an image that lies in the
      // reused prefix. One-shot, set on every rank (kFwdFlagVisionClass).
      void set_next_vision_class(bool on) noexcept { pending_vision_class_ = on && vision_enabled_; }
-+    // tools_v8 W25 (v8pfs:H1): DS41_V8_PF_FAST_MIN_M, armed for the next forward_tokens call only (pure prefill).
++    // SparkFlash v8: DS41_V8_PF_FAST_MIN_M, armed for the next forward_tokens call only (pure prefill).
 +    void set_next_pf_fast(bool on) noexcept { pending_pf_fast_ = on; }
  
      // Does an image row change the dispatch of the OTHER rows of its prefill chunk? Yes where
@@ -4307,7 +4307,7 @@ index 4b6c826..1188c5c 100644
      cudaEvent_t             ev_mhc_fork_ = nullptr;
      cudaEvent_t             ev_mhc_join_attn_ = nullptr;
      cudaEvent_t             ev_mhc_join_ffn_ = nullptr;
-+    // tools_v8 W17 (v8w17:H1): DS41_V8_W1W3_CONC side stream for the hybrid W1W3 sparse half. Created only when
++    // SparkFlash v8: DS41_V8_W1W3_CONC side stream for the hybrid W1W3 sparse half. Created only when
 +    // enabled; always joined back into stream_ inside the hybrid block, so draining stream_ drains it.
 +    cudaStream_t            s_moe_conc_ = nullptr;
 +    cudaEvent_t             ev_moe_conc_fork_ = nullptr;
@@ -4367,7 +4367,7 @@ index 4b6c826..1188c5c 100644
      DraftBodyCache dspark_body_graphs_{{}, 32u, DraftBodyCache::kCompactBatchLimit};
 -    DraftFullCache dspark_full_graphs_{{}, DraftFullCache::kCompactCapacity, DraftFullCache::kCompactBatchLimit};
 +    DraftFullCache dspark_full_graphs_{{}, DraftFullCache::kCompactCapacity,
-+        ds41::v8m256::draft_immediate_through(DraftFullCache::kCompactBatchLimit)};  // v8m256:b16
++        ds41::v8m256::draft_immediate_through(DraftFullCache::kCompactBatchLimit)};  // DS41_V8_M256_MASK
      uint64_t         dspark_scratch_gen_    = 1u;
      // Pass 15D: DSpark 3L Body Opt (Noise-Row Dedup + Split-8 mHC + Fused Shared/MoE) scratch
      float*           d_dspark_mhc_split_    = nullptr; // [128, 24, 8] FP32
@@ -4384,7 +4384,7 @@ index 4b6c826..1188c5c 100644
      bool                           vision_enabled_ = false;
      ds41::vision::VisionInjectDesc pending_vision_inject_{};
      bool                           pending_vision_class_ = false;
-+    bool                           pending_pf_fast_ = false;  // tools_v8 W25 (v8pfs:H2)
++    bool                           pending_pf_fast_ = false;  // SparkFlash v8
      uint32_t* d_vis_chunk_rows_ = nullptr;
      uint32_t* d_vis_embed_idx_  = nullptr;
      uint8_t*  d_vis_row_mask_   = nullptr;
@@ -4447,12 +4447,12 @@ index 0000000..5a15f5e
 +}  // namespace ds41::v7_cliffs
 diff --git a/include/ds41_v8_ar_m256.hpp b/include/ds41_v8_ar_m256.hpp
 new file mode 100644
-index 0000000..e01c205
+index 0000000..8090f5f
 --- /dev/null
 +++ b/include/ds41_v8_ar_m256.hpp
 @@ -0,0 +1,183 @@
 +#pragma once
-+// tools_v8 W19: decode RS+AG AllReduce at M = 112..256 (DS41_V8_AR_M256, default 0 = off, byte-identical).
++// SparkFlash v8: decode RS+AG AllReduce at M = 112..256 (DS41_V8_AR_M256, default 0 = off, byte-identical).
 +//
 +// Policy + host/device geometry shared by three places:
 +//   src/gpu_direct_ring.cpp        proxy row-wave branch (plain host C++, no CUDA)
@@ -4469,8 +4469,8 @@ index 0000000..e01c205
 +//   0x4  P38A proxy split (post / recv1 / reduce / post2) sampled up to M = 256 (only with DS41_P38A_PROF=1).
 +// DS41_V8_AR_M256_MIN_M (default 112, 16..256), _MAX_M (default 256, MIN_M..256), _WAVES (default 4, 2..8;
 +// clamped to M / 4 so every wave has a row). Waves 0..3 use the stock Pass 15Q wave flag lines, waves 4..7 the
-+// W19 lines the patcher appends to GpuDirectRingSlot (v8w19_*). K = 16 is not offered: 4 K WQEs per op per QP,
-+// times 3 slots in flight, would be 192 > max_send_wr 128 (internal study).
++// Row-wave lines added to GpuDirectRingSlot (v8w19_*). K = 16 is not offered: 4 K WQEs per op per QP,
++// times 3 slots in flight, would be 192 > max_send_wr 128.
 +// Eligible AR: one chunk of [M, 5120] FP32 with M % 4 == 0 (every quarter = M / 4 whole rows).
 +#include <cstdint>
 +#include <cstdio>
@@ -4490,7 +4490,7 @@ index 0000000..e01c205
 +inline constexpr uint32_t kBitProxyProf = 0x4u;
 +inline constexpr uint32_t kBitsAll      = 0x7u;
 +inline constexpr uint32_t kHidden       = 5120u;
-+inline constexpr uint32_t kMaxWaves     = 8u;  // 4 stock wave lines + 4 W19 lines per slot
++inline constexpr uint32_t kMaxWaves     = 8u;  // 4 stock wave lines + 4 row-wave lines per slot
 +inline constexpr uint32_t kStockWaves   = 4u;  // == kRingWormholeNumWaves
 +inline constexpr int kMinMDefault = 112;
 +inline constexpr int kMaxMDefault = 256;
@@ -4636,12 +4636,12 @@ index 0000000..e01c205
 +}  // namespace ds41::v8_ar_m256
 diff --git a/include/ds41_v8_ar_m256_dev.cuh b/include/ds41_v8_ar_m256_dev.cuh
 new file mode 100644
-index 0000000..01165aa
+index 0000000..01c5d56
 --- /dev/null
 +++ b/include/ds41_v8_ar_m256_dev.cuh
 @@ -0,0 +1,174 @@
 +#pragma once
-+// tools_v8 W19 device half (DS41_V8_AR_M256 bit 0x1). Included by ds41_pdl_fused_epilogue.cuh right after
++// SparkFlash v8 device half (DS41_V8_AR_M256 bit 0x1). Included by ds41_pdl_fused_epilogue.cuh right after
 +// ds41_gpu_direct_ring.hpp, so the fused epilogue kernel template (V8_ROW_WAIT = true) can call it.
 +//
 +// Per-row consumers of the RS_F32_AG_BF16_2ROUND result, for one chunk of [M, 5120] with M % 4 == 0:
@@ -4816,14 +4816,14 @@ index 0000000..01165aa
 +#endif  // __CUDACC__
 diff --git a/include/ds41_v8_dspark_fast.hpp b/include/ds41_v8_dspark_fast.hpp
 new file mode 100644
-index 0000000..57b252f
+index 0000000..e90ea8c
 --- /dev/null
 +++ b/include/ds41_v8_dspark_fast.hpp
 @@ -0,0 +1,131 @@
-+// include/ds41_v8_dspark_fast.hpp - tools_v8 W24: DSpark draft MoE W1W3 on the target's hybrid kernels.
-+// Byte copy of ds41_v8_dspark_fast.hpp, installed by patch_ds41_v8_dspark_fast.py. Host only.
++// include/ds41_v8_dspark_fast.hpp - SparkFlash v8: DSpark draft MoE W1W3 on the target's hybrid kernels.
++// Part of the SparkFlash v8 patch. Host only.
 +//
-+// Root cause (internal study, A3): at M_d >= 49 the draft launches pure
++// Root cause: at M_d >= 49 the draft launches pure
 +// rt_moe_decode_w1w3_p13c_k32pp_kernel<16> for every active expert. DS41_DRAFT_OEA_CAP=32 fires (U = 32), so at
 +// C32/C64 (M_d ~158/190, 474/570 pairs) an expert holds ~15-18 rows on average and the hot ones need two 16-row
 +// M-tiles: their W1/W3 weights are streamed twice. The target fixed the same shape with the Pass 16H hybrid.
@@ -4831,18 +4831,18 @@ index 0000000..57b252f
 +//   bit 1  hybrid: rt_moe_split_sparse_dense_w1w3_kernel, then p13c<16> on experts with <= 16 rows and
 +//          rt_prefill_moe_w1w3_a4_opt_kernel<128> (one weight read) on the rest. Same kernels, same buffers and
 +//          the same launch geometry as the target decode path (26_moe.cuh use_p16h_hybrid_p13c), kTopK -> 3.
-+//   bit 2  concurrent: the sparse p13c side on s_moe_conc_ (W17 fork/join protocol). Needs bit 1, and
++//   bit 2  concurrent: the sparse p13c side on s_moe_conc_ (the DS41_V8_W1W3_CONC fork/join protocol). Needs bit 1, and
 +//          DS41_V8_W1W3_CONC=1 so that s_moe_conc_ exists; without the stream it runs as bit 1.
 +//
 +// Env: DS41_V8_DSPARK_FAST_MASK (strtoul base 0, whole string; valid 0, 0x1, 0x3; anything else -> 0 + WARNING).
 +//      DS41_V8_DSPARK_FAST_HYB_MIN_M (base 10, 49..256, default 96; else default + WARNING). 96 draft rows give
 +//      288 pairs, the same pair count as the target's OEA hybrid threshold (M >= 48, top-6).
-+// Read once (static), so a captured graph never flips. Default 0: every v8-rc2 code path unchanged.
++// Read once (static), so a captured graph never flips. Default 0: every default code path unchanged.
 +// Startup digest: folded only when the mask is non-zero (0 = unchanged), so ranks that disagree fail closed.
 +//
 +// 0-ULP (static argument, draft-shaped GPU parity unrun): the sparse side is the same p13c_k32pp<16, false>
 +// instantiation the draft already runs, with a sparse expert map. a4_opt<128> matched pure p13c<16> byte for byte
-+// on silicon at the target layout (internal benchmark log, PARITY ALL 0-ULP OK). The split
++// on silicon at the target layout (standalone GB10 microbenchmark, PARITY ALL 0-ULP OK). The split
 +// gives each expert to exactly one side; each side writes only its experts' CSR rows of d_moe_act_*.
 +
 +#ifndef DS41_V8_DSPARK_FAST_HPP
@@ -4953,16 +4953,16 @@ index 0000000..57b252f
 +#endif  // DS41_V8_DSPARK_FAST_HPP
 diff --git a/include/ds41_v8_dspark_turbo.hpp b/include/ds41_v8_dspark_turbo.hpp
 new file mode 100644
-index 0000000..9c0bbec
+index 0000000..b78d0ed
 --- /dev/null
 +++ b/include/ds41_v8_dspark_turbo.hpp
 @@ -0,0 +1,102 @@
-+// include/ds41_v8_dspark_turbo.hpp - tools_v8 W21: DSpark SWA window commit off the decode critical path.
-+// Byte copy of ds41_v8_dspark_turbo.hpp, installed by patch_ds41_v8_dspark_turbo.py. Host only.
++// include/ds41_v8_dspark_turbo.hpp - SparkFlash v8: DSpark SWA window commit off the decode critical path.
++// Part of the SparkFlash v8 patch. Host only.
 +//
-+// Root cause (internal study, section B): has_pending_dspark_seed() counts the deferred
++// Root cause: has_pending_dspark_seed() counts the deferred
 +// verify-row window commit (pending_batch_win_commit_), so the top of draft_dspark_block always flushes it eagerly
-+// and the Pass 17F.2 graphed prologue never runs (P38A prep: bucket=0 in 271/271 v8-rc1 lines). Commits of more
++// and the Pass 17F.2 graphed prologue never runs (P38A prep: bucket=0 in 271/271 profiled steps). Commits of more
 +// than 128 rows are never deferred at all and run eagerly in the step tail.
 +//
 +//   bit 1  prologue commit: keep a pending commit (<= 128 rows) at the top of draft_dspark_block (B >= 2, not
@@ -4971,7 +4971,7 @@ index 0000000..9c0bbec
 +//          Without bit 1 the deferred part is flushed at the draft top (a control arm, no gain expected).
 +//
 +// Env: DS41_V8_DSPARK_TURBO_MASK (strtoul base 0, whole string, bits outside 0x3 -> rejected -> 0 + WARNING).
-+// Read once (static), so a captured graph never flips. Default 0: every v8-rc1 code path unchanged.
++// Read once (static), so a captured graph never flips. Default 0: every default code path unchanged.
 +// Startup digest: folded only when the mask is non-zero (0 = unchanged), so ranks that disagree fail closed.
 +//
 +// 0-ULP (static argument, GPU parity unrun): the prologue uses the same quant math (Gather template), the same
@@ -5061,12 +5061,12 @@ index 0000000..9c0bbec
 +#endif  // DS41_V8_DSPARK_TURBO_HPP
 diff --git a/include/ds41_v8_m256.hpp b/include/ds41_v8_m256.hpp
 new file mode 100644
-index 0000000..2232aec
+index 0000000..bb7be5f
 --- /dev/null
 +++ b/include/ds41_v8_m256.hpp
 @@ -0,0 +1,157 @@
 +#pragma once
-+// ds41_v8_m256.hpp - v8 W2 decode switches for M = 129..256 (DS41_V8_M256_MASK).
++// ds41_v8_m256.hpp - v8 decode switches for M = 129..256 (DS41_V8_M256_MASK).
 +// Host-only C++17. Read once per process, cached. mask 0 (default) keeps every v0.8.0 code path.
 +//
 +//   bit  1 (3A) sharded replicated reads (Engram wkv, wq_a+wkv) up to max_m        0-ULP (BINV)
@@ -5105,7 +5105,7 @@ index 0000000..2232aec
 +inline constexpr unsigned kDraftRsChunked = 1u, kDraftRsFusedMhc = 2u;
 +
 +inline constexpr int kBaseMaxM = 128;  // every v0.8.0 decode ceiling this header lifts
-+inline constexpr int kHardMaxM = 256;  // kMaxTurboRows, kDecodeGraphMaxM after the W1 rebase
++inline constexpr int kHardMaxM = 256;  // kMaxTurboRows, kDecodeGraphMaxM in v8
 +
 +struct Config {
 +    unsigned mask = 0u;
@@ -5224,17 +5224,17 @@ index 0000000..2232aec
 +}  // namespace ds41::v8m256
 diff --git a/include/ds41_v8_mhc_n24.cuh b/include/ds41_v8_mhc_n24.cuh
 new file mode 100644
-index 0000000..5728af8
+index 0000000..df299d1
 --- /dev/null
 +++ b/include/ds41_v8_mhc_n24.cuh
 @@ -0,0 +1,377 @@
 +#pragma once
 +// ============================================================================
-+// include/ds41_v8_mhc_n24.cuh - v8 W7: fused N=24 split-40 mHC projection (DS41_V8_MHC_N24)
++// include/ds41_v8_mhc_n24.cuh - v8: fused N=24 split-40 mHC projection (DS41_V8_MHC_N24)
 +//
 +// Source of truth: ds41_v8_mhc_n24.cuh. The bench
-+// (bench_mhc_split40_n24.cu) includes this file; the patcher
-+// (patch_ds41_v8_mhc_n24.py) copies it to include/ unchanged.
++// (a standalone GB10 microbenchmark) includes this file; the engine
++// includes it from include/ unchanged.
 +//
 +// Baseline (`rt_mhc_project_hilo_tc_split40_kernel`, ds41_mhc_split40.cuh) launches grid(3, 1, 40):
 +// one CTA per (8 output cols, K-slice), so every h4 byte is read by 3 CTAs, M > 128 runs as two
@@ -5288,7 +5288,7 @@ index 0000000..5728af8
 +inline int min_m()   { static const int v = min_m_from_env();   return v; }
 +inline int rt_env()  { static const int v = rt_from_env();      return v; }
 +
-+// Measured per-M winners on GB10 (benchmark host bench_mhc_split40_n24, v2 sep-sinkhorn):
++// Measured per-M winners on GB10 (GB10 microbenchmark, v2 sep-sinkhorn):
 +// rt=2 wins M=16..192; rt=4 wins M=224..256.
 +inline int pick_rt(int rows) { return rows <= 192 ? 2 : 4; }
 +inline int m_tiles(int rows, int rt) { return (rows + 16 * rt - 1) / (16 * rt); }
@@ -5607,13 +5607,13 @@ index 0000000..5728af8
 +#endif // __CUDACC__
 diff --git a/include/ds41_v8_midm_cliffs.hpp b/include/ds41_v8_midm_cliffs.hpp
 new file mode 100644
-index 0000000..b298490
+index 0000000..7d23ebb
 --- /dev/null
 +++ b/include/ds41_v8_midm_cliffs.hpp
 @@ -0,0 +1,141 @@
-+// include/ds41_v8_midm_cliffs.hpp - tools_v8 W20: A/B levers for the mid-M decode cliffs of the R3 X-ray
-+// (internal benchmark log). Byte copy of ds41_v8_midm_cliffs.hpp, installed by
-+// patch_ds41_v8_midm_cliffs.py. Host only. Root causes and projections: internal study.
++// include/ds41_v8_midm_cliffs.hpp - SparkFlash v8: A/B levers for the mid-M decode cliffs seen in the GB10 decode profile
++// Host only.
++// Root causes and projections: measured on GB10.
 +//
 +// Env (read once, cached; graph capture and replay always see the same values):
 +//   DS41_V8_MIDM_CLIFFS_MASK=N   (default 0 = off; decimal or 0x hex; any bit outside 0x7 or garbage -> 0 + WARNING)
@@ -5623,8 +5623,8 @@ index 0000000..b298490
 +//     bit 0x4 GATE_PF : attention-AR wait L2 prefetch of the bf16 router gate (3.93 MB) also at
 +//                       42 < M <= DS41_V8_MIDM_GATE_PF_MAX_M (needs DS41_L2PF_WINDOWS bit 2, the base default)
 +//   DS41_V8_MIDM_MOE_WH_MAX_M=N  (default 32; valid 32..256). 32 = no 4-wave Wormhole above M=32 on OEA steps (M=33..96
-+//                                 move to the plain ring): the open KB lever, split per site. Above 96 = the raise
-+//                                 the KB killed on v7 (an internal study).
++//                                 move to the plain ring): an open lever, split per site. Above 96 = the raise
++//                                 that measured slower on v7.
 +//   DS41_V8_MIDM_WOB_WH_MAX_M=N  (default 32; valid 32..256; wo_b Wormhole also needs p12_wob_ok, M <= 128 unless
 +//                                 DS41_V8_M256_MASK bit 2)
 +//   DS41_V8_MIDM_GATE_PF_MAX_M=N (default 128; valid 43..256)
@@ -5633,7 +5633,7 @@ index 0000000..b298490
 +//
 +// Numerics: GATE_PF only adds an L2 hint (0-ULP). WH_MOE / WH_WOB move M ranges between two existing deterministic
 +// AR paths that differ in arithmetic on Turbo: Wormhole = FP32 RS + BF16 AG; plain ring on a multi-slot Turbo step
-+// with M >= 33 and DS41_TURBO_BF16_RS=1 (R3 runs it) = BF16 RS round 1 (06_cluster_mesh.cuh turbo_bf16_rs_step_eligible).
++// with M >= 33 and DS41_TURBO_BF16_RS=1 = BF16 RS round 1 (06_cluster_mesh.cuh turbo_bf16_rs_step_eligible).
 +// So both bits are KL-gated Turbo changes, not 0-ULP. C1 and Lossless are untouched.
 +
 +#ifndef DS41_V8_MIDM_CLIFFS_HPP
@@ -5649,7 +5649,7 @@ index 0000000..b298490
 +enum Bits : unsigned { kWhMoe = 1u, kWhWob = 2u, kGatePf = 4u, kAll = 7u };
 +inline constexpr int kWhCapDefault = 32;  // the open lever: Wormhole high-M off at M = 33..96 (OEA steps)
 +inline constexpr int kWhCapLo = 32;       // M <= 32: LPT 2-wave owns MoE (Auto); keep wo_b as today
-+inline constexpr int kWhCapHi = 96;       // Critic-Wave4 MEDIUM-2: never raise Wormhole past 96 (killed in KB)
++inline constexpr int kWhCapHi = 96;       // never raise Wormhole past 96 (measured slower on v7)
 +inline constexpr int kGatePfLo = 43;      // base prefetch window ends at l2pf_windows::kAttnArMaxM = 42
 +inline constexpr int kGatePfCapHi = 256;  // gate L2PF ceiling (separate from Wormhole cap)
 +inline constexpr int kGatePfDefault = 128;
@@ -5701,18 +5701,18 @@ index 0000000..b298490
 +    return (m & kGatePf) != 0u && l2pf_gate_bit && M >= kGatePfLo && M <= max_m;
 +}
 +
-+// 26_moe.cuh use_wormhole_w2 (v8w20:E3) and 25_attention.cuh use_wormhole_wob (v8w20:E4).
++// 26_moe.cuh use_wormhole_w2 and 25_attention.cuh use_wormhole_wob.
 +inline int moe_wh_cap(bool oea_step, int base) noexcept {
 +    return wh_cap_values(mask(), kWhMoe, oea_step, moe_wh_max_m(), base);
 +}
 +inline int wob_wh_cap(bool oea_step, int base) noexcept {
 +    return wh_cap_values(mask(), kWhWob, oea_step, wob_wh_max_m(), base);
 +}
-+// 06_cluster_mesh.cuh ring_wormhole_begin_op (v8w20:E6): the host bound must admit every device-side cap.
++// 06_cluster_mesh.cuh ring_wormhole_begin_op: the host bound must admit every device-side cap.
 +inline int wh_host_max_m(int base) noexcept {
 +    return wh_host_max_m_values(mask(), moe_wh_max_m(), wob_wh_max_m(), base);
 +}
-+// 25_attention.cuh attention-AR wait prefetch (v8w20:E5).
++// 25_attention.cuh attention-AR wait prefetch.
 +inline bool gate_pf(int M, bool l2pf_gate_bit) noexcept {
 +    return gate_pf_values(mask(), l2pf_gate_bit, gate_pf_max_m(), M);
 +}
@@ -5754,12 +5754,12 @@ index 0000000..b298490
 +#endif  // DS41_V8_MIDM_CLIFFS_HPP
 diff --git a/include/ds41_v8_pf_small_batch.hpp b/include/ds41_v8_pf_small_batch.hpp
 new file mode 100644
-index 0000000..0f5309b
+index 0000000..7be2136
 --- /dev/null
 +++ b/include/ds41_v8_pf_small_batch.hpp
 @@ -0,0 +1,97 @@
 +#pragma once
-+// tools_v8 W25 PF-FAST (patch_ds41_v8_pf_small_batch.py). DS41_V8_PF_FAST_MIN_M, default 0 = off (v8-rc2).
++// SparkFlash v8 PF-FAST. DS41_V8_PF_FAST_MIN_M, default 0 = off.
 +//
 +// Under DS41_BATCH_INVARIANT_EXACT=1 every forward with M <= 1024 runs the batch-invariant small-M regime
 +// (MMA-tiled linears, decode-class router / shared expert, 384-row sliced BINV flash, binv mHC). A value
@@ -5807,7 +5807,7 @@ index 0000000..0f5309b
 +    return min_m > 0 && requested && binv && !vision_chunk && M >= min_m && M <= kBinvSmallMaxM;
 +}
 +
-+// One line per process the first time PF-FAST arms, so a receipt shows it fired.
++// One line per process the first time PF-FAST arms, so the log shows it fired.
 +inline void log_first(int M, int ceiling) noexcept {
 +    static bool done = false;
 +    if (done) return;
@@ -5857,12 +5857,12 @@ index 0000000..0f5309b
 +}  // namespace ds41::v8_pf_small_batch
 diff --git a/include/ds41_v8_prefill_v2.hpp b/include/ds41_v8_prefill_v2.hpp
 new file mode 100644
-index 0000000..b83bf0c
+index 0000000..92beb4e
 --- /dev/null
 +++ b/include/ds41_v8_prefill_v2.hpp
 @@ -0,0 +1,73 @@
 +#pragma once
-+// tools_v8 W22 prefill v2 (patch_ds41_v8_prefill_v2.py). DS41_V8_PREFILL_V2_MASK, default 0 = v8-rc1.
++// SparkFlash v8 prefill v2. DS41_V8_PREFILL_V2_MASK, default 0 = off.
 +//   bit 1 TP-1M (engine, Turbo, lossy): TP-1 BF16 W2 RS quarters in the non-PP SP Direct-MR P24A
 +//         single-batch W2 (src/runtime/26_moe.cuh): batched prefill groups and 1025..7167-row chunks.
 +//   bit 2 burst slide (front/src/main.rs only, lossless): not part of the engine digest.
@@ -5891,7 +5891,7 @@ index 0000000..b83bf0c
 +    return v;
 +}
 +
-+// W3 TP-1 preconditions plus this path's: the P24A single-batch kernel is the W2 that launches (not
++// TP-1 preconditions plus this path's: the P24A single-batch kernel is the W2 that launches (not
 +// P24B / P18B / P16B / TMA), Block-SP (no Cyclic-4 trim), no early reserve (its ahead slots keep FP32
 +// counts), the bf16q hook is wired, and the halved message still takes the pairwise ring phases.
 +inline bool tp1m_ok(unsigned mask, bool p24a_sb_launches, int c4_trim_off, bool early_reserve,
@@ -5925,7 +5925,7 @@ index 0000000..b83bf0c
 +    }
 +}
 +
-+// One line per process the first time TP-1M arms, so a receipt shows it fired.
++// One line per process the first time TP-1M arms, so the log shows it fired.
 +inline void log_first_tp1m(bool armed, int M, int bands, size_t q_elems) noexcept {
 +    static bool done = false;
 +    if (!armed || done) return;
@@ -5936,19 +5936,19 @@ index 0000000..b83bf0c
 +}  // namespace ds41::v8_prefill_v2
 diff --git a/include/ds41_v8_router_wide.cuh b/include/ds41_v8_router_wide.cuh
 new file mode 100644
-index 0000000..4b5ae94
+index 0000000..f00f7e1
 --- /dev/null
 +++ b/include/ds41_v8_router_wide.cuh
 @@ -0,0 +1,270 @@
-+// include/ds41_v8_router_wide.cuh - tools_v8 W9: wide-grid BF16 router GEMM + BINV decode flash slicing.
-+// Byte copy of ds41_v8_router_wide.cuh, installed by patch_ds41_v8_flash_router.py.
++// include/ds41_v8_router_wide.cuh - SparkFlash v8: wide-grid BF16 router GEMM + BINV decode flash slicing.
++// Part of the SparkFlash v8 patch.
 +//
 +// Both features are 0-ULP vs base on GB10 (benchmark host, nvcc 13.0.88, 2200 MHz, 0 odd-UR SASS):
 +//   DS41_V8_ROUTER_WIDE=1        router GEMM (384 x 5120 BF16, sqrt(softplus) epilogue) at M=33..256 on the
-+//                                w8 wide-grid tiles from bench_router_oea_m256.cu instead of the 3..12-CTA
++//                                w8 wide-grid tiles from a standalone router microbenchmark instead of the 3..12-CTA
 +//                                64x128 opt kernel. 40-layer: M=36 2.95->1.07 ms, M=144 5.08->1.56, M=256 2.95->1.64.
 +//   DS41_V8_FLASH_SLICE=64       BINV flash decode sliced in 64-row launches when M_q >= DS41_V8_FLASH_SLICE_MIN_M
-+//   DS41_V8_FLASH_SLICE_MIN_M    (default 176). bench_flash_dec_m256.cu: M=256 14.12->10.40 ms at pos 2048;
++//   DS41_V8_FLASH_SLICE_MIN_M    (default 176). GB10 microbenchmark: M=256 14.12->10.40 ms at pos 2048;
 +//                                M<=144 regresses (4.52->5.96 at M=144), hence the floor. Kept to M_q <= 256 (bench grid).
 +// Unset / 0 (default): no kernel launched, no attribute set, slice cap unchanged, startup digest unchanged.
 +//
@@ -6055,7 +6055,7 @@ index 0000000..4b5ae94
 +
 +// Same per-output math as rt_prefill_bf16_64x128_k64_opt_kernel<false,2>: one FP32 accumulator, mma.m16n8k16 over
 +// k16 ascending, pa_dense_bf16_epilogue<2>. Tile MT=16*MW rows x BN cols, KS k16 steps per stage, ST-stage ring.
-+// Ported unchanged from bench_router_oea_m256.cu (the binary that passed 0-ULP on GB10).
++// Ported unchanged from the standalone microbenchmark that passed 0-ULP on GB10.
 +template <int MW, int BN, int KS, int ST>
 +__global__ void __launch_bounds__((MW < 4 ? 4 : MW) * 32)
 +w8_router_mma_kernel(const __nv_bfloat16* __restrict__ X, const __nv_bfloat16* __restrict__ W, float* __restrict__ Y,
@@ -6212,21 +6212,21 @@ index 0000000..4b5ae94
 +#endif  // DS41_V8_ROUTER_WIDE_KERNELS
 diff --git a/include/ds41_v8_rsqrt_cert.cuh b/include/ds41_v8_rsqrt_cert.cuh
 new file mode 100644
-index 0000000..dff6c84
+index 0000000..a99699a
 --- /dev/null
 +++ b/include/ds41_v8_rsqrt_cert.cuh
 @@ -0,0 +1,438 @@
-+// ds41_v8_rsqrt_cert.cuh - v8 W14b: 0-ULP certified sum-of-squares rsqrt (DS41_V8_RSQRT_CERT_MASK, default 0)
++// ds41_v8_rsqrt_cert.cuh - v8: 0-ULP certified sum-of-squares rsqrt (DS41_V8_RSQRT_CERT_MASK, default 0)
 +//
-+// Replaces the GB10 1/64-rate FP64 `sum(bf16^2)` of the decode mHC/RMSNorm rsqrt with W11's Class A FF cert
-+// (internal study, bench_fp64_rsqrt_killer.cu, Critic-W14 MEDIUM-1): every BF16
++// Replaces the GB10 1/64-rate FP64 `sum(bf16^2)` of the decode mHC/RMSNorm rsqrt with a Class A FF cert:
++// every BF16
 +// square is exact in FP32 (ff_bad rejects the rest), each lane sums its n squares in double-single (hi, lo),
 +// warps merge the pairs, and the row gets an estimate S with a rigorous bound E >= |S - exact|. Every engine
 +// FP64 order has <= 96 roundings on a leaf-root path, so if f(S - R) == f(S + R) bitwise (f(t) =
 +// float(1.0 / sqrt(t / N + eps)), monotone) that float IS the engine's output for any order. Otherwise warp 0
 +// replays the verbatim FP64 order of the kernel it replaces (fb_rsq, O_RSQ: rt_mhc_rsqrt /
 +// rt_glp_rsqrt_part+final / premix / boundary phase 3). Output == reference on every row.
-+// W11 GB10 receipt (internal benchmark log): k_rsqrt_cand<h4,1,ff> 40 regs (INT: 127),
++// GB10 microbenchmark: k_rsqrt_cand<h4,1,ff> 40 regs (INT: 127),
 +// A diff=0 and forced-fb diff=0 on every suite, 100% fallback on adv_tie and guard rows.
 +//
 +//   bit 1 (0x1) GLP boundary: rt_glp_ffn_post_fold_premix_{,masked_}cert_kernel also writes Layer L+1's
@@ -6234,10 +6234,10 @@ index 0000000..dff6c84
 +//               Layer L+1's deferred attention mHC then skips its rsqrt launch.
 +//   bit 2 (0x2) standalone C1: deferred-task rsqrt (L0, L1, L14, L37, L38) -> rt_v8rc_h4_rsqrt_cert_kernel
 +//               (one 256-thread CTA per row: no scratch, no counter, no cp.async).
-+//   bit 4 (0x4) epilogue FF cert (p12 256t / ring 1-CTA / mcta / p15i): DEFERRED, masked off. The W11
-+//               receipt's only FAIL is this path's host-order emulation (Critic-W14 MEDIUM-3).
++//   bit 4 (0x4) epilogue FF cert (p12 256t / ring 1-CTA / mcta / p15i): DEFERRED, masked off. The GB10
++//               microbenchmark's only FAIL is this path's host-order emulation.
 +//   bit 8 (0x8) standalone C3: deferred-branch pre-mix RMSNorm+MXFP8 -> rt_v8rc_pre_mix_rmsnorm_mxfp8_cert_kernel.
-+//               Own bit because W11 measured C3 slower cold at M=96 and 224 (Critic-W14 MEDIUM-4): A/B 0x3 vs 0xb.
++//               Own bit because C3 measured slower cold at M=96 and 224: A/B 0x3 vs 0xb.
 +//
 +// Two sections:
 +//   * policy (host C++, namespace ds41::v8_rsqrt_cert): env mask (read once), startup digest, banner.
@@ -6247,8 +6247,8 @@ index 0000000..dff6c84
 +//     includes it inside ds41::runtime's anonymous namespace (after 01..05). Needs <cmath>, <cstdint>,
 +//     <cstring> already included and opens no `ds41` namespace (it may sit inside one).
 +// V8RC_TEST_FORCE_FB: defined ONLY by tests/test_v8_rsqrt_cert_gpu.cu (forced fallback + fallback counter).
-+// Host checks: patch_ds41_v8_rsqrt_cert.py --self-test. GPU parity: tests/test_v8_rsqrt_cert_gpu.cu (installed
-+// by the patcher). Registers, spills and timings of these engine kernels are unverified until built with
++// GPU parity: tests/test_v8_rsqrt_cert_gpu.cu.
++// Registers, spills and timings of these engine kernels are unverified until built with
 +// nvcc on GB10 (the 40-reg figure is the bench kernel's).
 +
 +// ===================================================================================================== policy
@@ -6327,7 +6327,7 @@ index 0000000..dff6c84
 +
 +namespace v8rc {
 +
-+// ---- bench_fp64_rsqrt_killer.cu namespace fk, verbatim (FK_HD -> DS41_V8RC_HD, FK_ADD -> DS41_V8RC_ADD, ...;
++// ---- standalone microbenchmark namespace fk, verbatim (FK_HD -> DS41_V8RC_HD, FK_ADD -> DS41_V8RC_ADD, ...;
 +// f_out takes eps) ----
 +constexpr int   kRefDepth = 96;            // >= roundings on any leaf->root path of any engine FP64 order
 +constexpr double kU       = 1.1102230246251565e-16;  // 2^-53
@@ -6398,7 +6398,7 @@ index 0000000..dff6c84
 +
 +#if defined(V8RC_TEST_FORCE_FB)
 +// Test binary only (tests/test_v8_rsqrt_cert_gpu.cu): g_test_force_fb != 0 sends every row to the fallback;
-+// g_test_fb_count counts fallbacks. Engine TUs never define V8RC_TEST_FORCE_FB (the patcher self-test checks).
++// g_test_fb_count counts fallbacks. Engine TUs never define V8RC_TEST_FORCE_FB.
 +__device__ int g_test_force_fb = 0;
 +__device__ unsigned g_test_fb_count = 0u;
 +#endif
@@ -6544,7 +6544,7 @@ index 0000000..dff6c84
 +
 +// ---- C1 (bit 2): certified twin of rt_mhc_rsqrt_kernel / rt_glp_rsqrt_part+final (bench k_rsqrt_cand<kH4, 1,
 +// kFF>). grid M x 256, one CTA per row, 10 uint4 per thread in registers, fallback = O_RSQ on the input row.
-+// (256, 2): W11 measured 40 regs; the bound keeps ptxas from ever drifting past 128.
++// (256, 2): measured 40 regs on GB10; the bound keeps ptxas from ever drifting past 128.
 +__global__ __launch_bounds__(256, 2) void rt_v8rc_h4_rsqrt_cert_kernel(
 +    const __nv_bfloat16* __restrict__ h4,  // [M, kHcMult * kHiddenSize]
 +    float* __restrict__ out_rsqrt,         // [M]
@@ -6656,16 +6656,16 @@ index 0000000..dff6c84
 +#endif  // cert
 diff --git a/include/ds41_v8_w1w3_conc.hpp b/include/ds41_v8_w1w3_conc.hpp
 new file mode 100644
-index 0000000..ea335ef
+index 0000000..1caf1b9
 --- /dev/null
 +++ b/include/ds41_v8_w1w3_conc.hpp
 @@ -0,0 +1,112 @@
-+// include/ds41_v8_w1w3_conc.hpp - tools_v8 W17: decode hybrid W1W3 with the sparse half (p13c_k32pp<16>) on a
++// include/ds41_v8_w1w3_conc.hpp - SparkFlash v8: decode hybrid W1W3 with the sparse half (p13c_k32pp<16>) on a
 +// side stream, concurrent with the dense half (a4_opt) on stream_. Fork after split_sparse_dense, join before W2.
-+// Byte copy of ds41_v8_w1w3_conc.hpp, installed by patch_ds41_v8_w1w3_conc.py. Host only.
++// Part of the SparkFlash v8 patch. Host only.
 +//
-+// Silicon (GB10 benchmark host, 2200 MHz, bench_oea_moe_roof_breaker.cu "hyb16_a4m128_conc" vs prod
-+// "hyb16_a4m128", internal benchmark log, PARITY: ALL 0-ULP OK, 40-layer ms/step):
++// Silicon (GB10 benchmark host, 2200 MHz, microbenchmark "hyb16_a4m128_conc" vs prod
++// "hyb16_a4m128", PARITY: ALL 0-ULP OK, 40-layer ms/step):
 +//   OEA  M=48..96  U=29: -1.28 -1.61 -1.40 -2.83 -2.91 -3.28 -2.95 (M=48,56,64,72,80,88,96); M=95 U=32: -2.38
 +//   OEA  M=104..160 U=23: -1.03 -1.36 -1.19 -3.16 -0.99 -3.04 -0.94 -1.24 (step 8); M=144 main run: -1.19
 +//   OEA  M=192/224/256 U=19..20: -0.15 / -0.03..+0.02 / +0.01 (neutral)      Lossless M=224 U=304: -1.68
@@ -6774,21 +6774,21 @@ index 0000000..ea335ef
 +#endif  // DS41_V8_W1W3_CONC_HPP
 diff --git a/include/ds41_v8_w2_super.cuh b/include/ds41_v8_w2_super.cuh
 new file mode 100644
-index 0000000..ec63a98
+index 0000000..4ea1d2b
 --- /dev/null
 +++ b/include/ds41_v8_w2_super.cuh
 @@ -0,0 +1,636 @@
-+// include/ds41_v8_w2_super.cuh - tools_v8 W18: OEA routed-MoE decode W2 "super" kernel (BM=64, N=128, nt-major).
-+// Byte copy of ds41_v8_w2_super.cuh, installed by patch_ds41_v8_w2_super.py.
++// include/ds41_v8_w2_super.cuh - SparkFlash v8: OEA routed-MoE decode W2 "super" kernel (BM=64, N=128, nt-major).
++// Part of the SparkFlash v8 patch.
 +//
-+// Kernel w2_super_kernel<N_LOOPS, LAST_ARR, PF> = W13 w2_wide_kernel<2, N_LOOPS> body (W2 tile in registers,
++// Kernel w2_super_kernel<N_LOOPS, LAST_ARR, PF> = w2_wide_kernel<2, N_LOOPS> body (W2 tile in registers,
 +// A tile by plain __ldg into the swizzled smA, column-scale decode before the first pass, same MMA chain) with:
-+//   - nt-major task order (nt = task / n_act), from W15: the 6 slots of (tok, nt) are claimed close together;
-+//   - LAST_ARR = false: W13 ticket combine (prod canonical slot order, RMW into moe_out);
-+//     LAST_ARR = true : W15 zero-spin last-arriver (exact FP32 tile -> pair_out[tok*6 + slot], acq_rel arrive on
++//   - nt-major task order (nt = task / n_act): the 6 slots of (tok, nt) are claimed close together;
++//   - LAST_ARR = false: ticket combine (prod canonical slot order, RMW into moe_out);
++//     LAST_ARR = true : zero-spin last-arriver (exact FP32 tile -> pair_out[tok*6 + slot], acq_rel arrive on
 +//                       the ticket word, the 6th arriver sums shared + slot 0..5 in slot order, discard.global.L2);
-+//   - PF: W15 claim-ahead (tid 0 holds one claimed task; warp 7 prefetches its W2 tile + scale lines to L2).
-+// Silicon status: verified on GB10 (internal benchmark logs):
++//   - PF: claim-ahead (tid 0 holds one claimed task; warp 7 prefetches its W2 tile + scale lines to L2).
++// Silicon status: verified on GB10 (standalone microbenchmarks):
 +// mode=2 pf=0 (la_b64n128_nt_d_rega) = 124 regs, 0 spills, 2 CTAs/SM, 0-ULP OK, -1.38..-2.66 ms cold at live U=46..49
 +// (M=160..256) and -3.03..-3.24 ms live on 4-Spark ring at M=224..256. Mode 1 & PF=1 lost on silicon; default PF=0, MIN_M=160.
 +//
@@ -6799,7 +6799,7 @@ index 0000000..ec63a98
 +//
 +// Eligible: mode != 0, init succeeded, K == 576, N % 128 == 0, MIN_M <= M <= 256, no PDL, work counter / ticket /
 +// CSR rows / pair slots non-null; mode 2 also needs pair_out non-null with >= 6 * M rows. Anything else returns false
-+// and the caller runs its existing branch (W13 wrapper or prod p13c) unchanged. Contract shared with prod p13c:
++// and the caller runs its existing branch (w2_wide wrapper or prod p13c) unchanged. Contract shared with prod p13c:
 +//   - ticket buffer = prod d_moe_ticket_, index tok * ceil(N / 128) + nt (40 words per token at N = 5120, inside the
 +//     M * ceil(N / 64) words prod already zeroes); all-zero before and after every launch (slot 5 / 6th arrival -> 0);
 +//   - work counter: atomicAdd only, the caller zeroes it before W1W3. PF claims one extra task per CTA;
@@ -6820,12 +6820,12 @@ index 0000000..ec63a98
 +
 +namespace ds41::v8_w2_super {
 +
-+inline constexpr int kMinMDefault = 160;  // live-U receipt: la_b64n128_nt_d beats prod cold from M=160 up (loses at M=144 U=40)
++inline constexpr int kMinMDefault = 160;  // GB10 at live U: la_b64n128_nt_d beats prod cold from M=160 up (loses at M=144 U=40)
 +inline constexpr int kMaxM = 256;         // measured range
 +inline constexpr int kK = 576;            // I_rank (TP4): the kernel's K loop is 18 fixed blocks
 +inline constexpr int kNCta = 128;         // output columns per task (N_LOOPS = 4)
 +inline constexpr int kTopK = 6;
-+inline constexpr int kPfDefault = 0;      // Critic-Wave3 MEDIUM-1: PF=0 beats PF=1 by 0.7..1.8 ms/step on GB10
++inline constexpr int kPfDefault = 0;      // PF=0 beats PF=1 by 0.7..1.8 ms/step on GB10
 +
 +// Strict decimal: unset, empty or trailing garbage -> fallback.
 +inline int env_int(const char* name, int fallback) noexcept {
@@ -6898,7 +6898,7 @@ index 0000000..ec63a98
 +
 +namespace ds41::v8_w2_super {
 +
-+// ---- byte copy of the W13 helpers (ds41_v8_w2_wide.cuh), checked by the patcher self-test ----
++// ---- byte copy of the w2_wide helpers (ds41_v8_w2_wide.cuh) ----
 +__device__ __forceinline__ float2 ld_f2_cg_pol(const float2* ptr, uint64_t pol) {
 +#if defined(__CUDA_ARCH__) && (__CUDA_ARCH__ >= 900)
 +    float2 v;
@@ -6931,7 +6931,7 @@ index 0000000..ec63a98
 +    (f(std::integral_constant<int, I>{}), ...);
 +}
 +
-+// ---- byte copy of the W15 helpers (bench_oea_moe_roof_breaker.cu), checked by the patcher self-test ----
++// ---- byte copy of the claim-ahead / last-arriver helpers from the MoE microbenchmark ----
 +__device__ __forceinline__ uint32_t atom_add_acq_rel_gpu(uint32_t* p, uint32_t v) {
 +#if defined(__CUDA_ARCH__) && (__CUDA_ARCH__ >= 700)
 +    uint32_t old;
@@ -6959,14 +6959,14 @@ index 0000000..ec63a98
 +}
 +
 +// ----------------------------------------------------------------------------
-+// W18 W2 kernel (K = 576, canonical combine into moe_out).
++// W2 super kernel (K = 576, canonical combine into moe_out).
 +//   256 threads = 8 warps = 4 column groups (8 cols of each 32-col slice) x 2 row groups (2 m16 subtiles each).
 +//   One pass covers BM = 64 rows. Task = (nt, ei), nt-major from one atomic counter.
-+//   Every block that the patcher self-test lists as "W13 verbatim" or "W15 verbatim" is that kernel's text
++//   Every block copied from w2_wide or the claim-ahead microbenchmark is that kernel's text
 +//   (leading whitespace aside). The only new code is the compile-time selection between them and the claim-ahead
-+//   slot, which lives in shared memory (sm_next) instead of W15's per-thread register.
++//   slot, which lives in shared memory (sm_next) instead of the microbenchmark's per-thread register.
 +// 0-ULP argument:
-+//   * every (row, col) is one MMA chain over kb = 0..17 in order (W13 chain, silicon 0-ULP vs prod p13c);
++//   * every (row, col) is one MMA chain over kb = 0..17 in order (w2_wide chain, silicon 0-ULP vs prod p13c);
 +//   * ticket: out = fadd(...fadd(fadd(shared, p_slot0), p_slot1)..., p_slot5) with __fadd_rn, slot order enforced by
 +//     the prod ticket protocol (acquire spin before the first slice, fence + release after the last slice);
 +//   * last-arriver: pair_out holds each d_s bit-exact; the 6th arriver evaluates the same expression in the same slot
@@ -7010,7 +7010,7 @@ index 0000000..ec63a98
 +    constexpr int W_U4        = 32 * K_BLKS;    // 576 uint4 per 32-col slice
 +    constexpr int W_IT        = (W_U4 + NT - 1) / NT;  // 3
 +    constexpr int SB          = K_BLKS + 1;     // 19, prod stride (0 bank conflicts)
-+    constexpr bool do_discard = true;           // W15 la_*_d: consumed pair_out lines are never written back
++    constexpr bool do_discard = true;           // la_*_d: consumed pair_out lines are never written back
 +    constexpr bool pf         = PF;
 +
 +    extern __shared__ __align__(16) uint4 w18_w2_smA[];   // [BM][36], swizzled
@@ -7383,7 +7383,7 @@ index 0000000..ec63a98
 +                 *why ? " WARNING: init failed, W2 stays on the existing launcher: " : "", why);
 +}
 +
-+// Launches W18 W2 and returns true when eligible; returns false (no launch, no side effect) otherwise, and the caller
++// Launches the W2 super kernel and returns true when eligible; returns false (no launch, no side effect) otherwise, and the caller
 +// runs its existing W2 launcher with the same arguments. Launch errors surface at the caller's cudaGetLastError().
 +inline bool launch_decode_w2_super(
 +    const uint8_t* d_act_fp8, const uint8_t* d_act_scale,
@@ -7415,16 +7415,16 @@ index 0000000..ec63a98
 +
 +#endif  // DS41_V8_W2_SUPER_KERNELS
 diff --git a/src/ds41_engine.cu b/src/ds41_engine.cu
-index de5e418..8c90e4f 100644
+index de5e418..dc885ff 100644
 --- a/src/ds41_engine.cu
 +++ b/src/ds41_engine.cu
 @@ -44,7 +44,9 @@
  #include "ds41_sched.hpp"
  #include "ds41_sharded_embed.hpp"
  #include "ds41_sharded_reads.cuh"
-+#include "ds41_v8_router_wide.cuh"  // tools_v8 W9 (v8w9:E2): policy half only (startup digest)
++#include "ds41_v8_router_wide.cuh"  // SparkFlash v8: policy half only (startup digest)
  #include "ds41_c1_dinkelbach.hpp"
-+#include "ds41_v8_rsqrt_cert.cuh"  // tools_v8 W14 (v8w14:E1): policy half only (startup digest)
++#include "ds41_v8_rsqrt_cert.cuh"  // SparkFlash v8: policy half only (startup digest)
  #include "ds41_c1_routing_tree.hpp"
  #include "ds41_spec.hpp"
  #include "ds41_prefix_resume.hpp"
@@ -7432,23 +7432,23 @@ index de5e418..8c90e4f 100644
  #include "ds41_decode_stage_telemetry.hpp"
  #include "ds41_spec_tree_budget.hpp"
  #include "ds41_nvme_kv_tier.hpp"
-+#include "ds41_v8_prefill_v2.hpp"  // tools_v8 W22 (v8pv2:E2)
-+#include "ds41_v8_pf_small_batch.hpp"  // tools_v8 W25 (v8pfs:E2)
++#include "ds41_v8_prefill_v2.hpp"  // SparkFlash v8
++#include "ds41_v8_pf_small_batch.hpp"  // SparkFlash v8
  #include "ds41_startup_agree.hpp"
-+#include "ds41_v8_w1w3_conc.hpp"  // tools_v8 W17 (v8w17:E2): startup digest + banner
-+#include "ds41_v8_w2_super.cuh"  // tools_v8 W18 (v8w18:E2): policy half only (startup digest)
++#include "ds41_v8_w1w3_conc.hpp"  // SparkFlash v8: startup digest + banner
++#include "ds41_v8_w2_super.cuh"  // SparkFlash v8: policy half only (startup digest)
  #include "ds41_prefill_slice.hpp"
-+#include "ds41_v8_ar_m256.hpp"  // tools_v8 W19 (v8w19:D0): policy half only (startup digest)
++#include "ds41_v8_ar_m256.hpp"  // SparkFlash v8: policy half only (startup digest)
  #include "ds41_tp4_runtime.hpp"
 +#include "ds41_oea_cap.h"
  #include "ds41_vmm_loader.hpp"
-+#include "ds41_v8_midm_cliffs.hpp"  // tools_v8 W20 (v8w20:E2): host Wormhole bound + startup digest
++#include "ds41_v8_midm_cliffs.hpp"  // SparkFlash v8: host Wormhole bound + startup digest
  
  #include "kernels/ds41_mxfp4_moe.cu"
  #include "kernels/ds41_mxfp4_blackwell_mma.cu"
 diff --git a/src/ds41_oea_cap.cu b/src/ds41_oea_cap.cu
 new file mode 100644
-index 0000000..82169ba
+index 0000000..cc34702
 --- /dev/null
 +++ b/src/ds41_oea_cap.cu
 @@ -0,0 +1,1218 @@
@@ -7481,7 +7481,7 @@ index 0000000..82169ba
 +constexpr int   kDraftMaxE  = 128;
 +constexpr int   kDraftTopK  = 3;
 +
-+// Zero-initialized static device scratch (~15 KB, stays L2-resident across all 40 layers).
++// Zero-initialized static device scratch (~15 kB, stays L2-resident across all 40 layers).
 +// Every field is either overwritten unconditionally or self-reset to 0 before the next layer!
 +struct OeaDeviceScratch {
 +    uint32_t votes[kTargetE];
@@ -8671,7 +8671,7 @@ index 0000000..82169ba
 +
 +} // namespace ds41::oea_cap
 diff --git a/src/ds41_tp4_runtime.cu b/src/ds41_tp4_runtime.cu
-index 3fdd4c5..25367be 100644
+index 3fdd4c5..0ab3364 100644
 --- a/src/ds41_tp4_runtime.cu
 +++ b/src/ds41_tp4_runtime.cu
 @@ -11,19 +11,26 @@
@@ -8685,19 +8685,19 @@ index 3fdd4c5..25367be 100644
  #include "ds41_csa2_prefill_prune.cuh"
  #include "ds41_decode_fused.cuh"
  #include "ds41_decode_moe_opt.cuh"
-+#define DS41_V8_W2_SUPER_KERNELS 1  // tools_v8 W18 (v8w18:E1): w2_super kernel lives in this TU
++#define DS41_V8_W2_SUPER_KERNELS 1  // SparkFlash v8: w2_super kernel lives in this TU
 +#include "ds41_v8_w2_super.cuh"
  #include "ds41_decode_moe_lpt.cuh"
  #include "ds41_c1_decode.hpp"
-+#include "ds41_v8_rsqrt_cert.cuh"  // tools_v8 W14 (v8w14:R1): policy half (DS41_V8_RSQRT_CERT_MASK); cert half via 05b
++#include "ds41_v8_rsqrt_cert.cuh"  // SparkFlash v8: policy half (DS41_V8_RSQRT_CERT_MASK); cert half via 05b
  #include "ds41_prefill_cdfp16_gate.hpp"
-+#include "ds41_v8_w1w3_conc.hpp"  // tools_v8 W17 (v8w17:E1): concurrent hybrid W1W3 policy
++#include "ds41_v8_w1w3_conc.hpp"  // SparkFlash v8: concurrent hybrid W1W3 policy
  #include "ds41_decode_stage_telemetry.hpp"
  #include "ds41_decode_ar_overlap.hpp"
  #include "ds41_dspark_body_opt.cuh"
  #include "ds41_dspark_int8_head.cuh"
 +#include "ds41_v7_cliffs.hpp"
-+#include "ds41_v8_midm_cliffs.hpp"  // tools_v8 W20 (v8w20:E1): mid-M cliff levers (Wormhole caps, gate L2PF)
++#include "ds41_v8_midm_cliffs.hpp"  // SparkFlash v8: mid-M cliff levers (Wormhole caps, gate L2PF)
  #include "ds41_cert_head_tc_cuda.cuh"
  #include "ds41_numeric_guard.hpp"
  #include "ds41_glp.hpp"
@@ -8705,7 +8705,7 @@ index 3fdd4c5..25367be 100644
  #include "ds41_predraft_compact.hpp"
  #include "ds41_hybrid_toprace.hpp"
  #include "ds41_prefill_attn_opt.cuh"
-+#define DS41_V8_ROUTER_WIDE_KERNELS 1  // tools_v8 W9 (v8w9:E1): router-wide kernels live in this TU
++#define DS41_V8_ROUTER_WIDE_KERNELS 1  // SparkFlash v8: router-wide kernels live in this TU
 +#include "ds41_v8_router_wide.cuh"
  #include "ds41_prefill_sp_a2a_kernels.cuh"
  #include "ds41_prefill_cqsp64_enc.cuh"
@@ -8714,9 +8714,9 @@ index 3fdd4c5..25367be 100644
  #include "ds41_engram_dedup.hpp"
  #include "ds41_prefill_mhc_direct_ag.cuh"
  #include "ds41_prefill_w2_direct_mr_plan.hpp"
-+#include "ds41_v8_prefill_v2.hpp"  // tools_v8 W22 (v8pv2:E1)
++#include "ds41_v8_prefill_v2.hpp"  // SparkFlash v8
  #include "ds41_prefill_w2_l2reuse_plan.hpp"
-+#include "ds41_v8_pf_small_batch.hpp"  // tools_v8 W25 (v8pfs:E1)
++#include "ds41_v8_pf_small_batch.hpp"  // SparkFlash v8
  #include "ds41_prefill_w2_resw2.cuh"
  #include "ds41_prefill_w2_cdfp16_cuda.cuh"
  #include "ds41_prefill_wob_canon4.cuh"
@@ -8740,7 +8740,7 @@ index 44f67c6..35d0e2f 100644
      ds41::prefix_image::Marks images;
      bool                  vision_no_park = false; // image request with DS41_PREFIX_XMODAL=0
 diff --git a/src/engine/05_ctrl_protocol.cuh b/src/engine/05_ctrl_protocol.cuh
-index 3138b3f..4c3c74b 100644
+index 3138b3f..9dc231c 100644
 --- a/src/engine/05_ctrl_protocol.cuh
 +++ b/src/engine/05_ctrl_protocol.cuh
 @@ -79,8 +79,11 @@ constexpr uint32_t kFwdFlagHasVisionChunk        = 1u << 20;
@@ -8749,7 +8749,7 @@ index 3138b3f..4c3c74b 100644
  constexpr uint32_t kFwdFlagPrefillSlice          = 1u << 22;
 -static_assert((kFwdFlagHasVisionChunk & (kFwdFlagVisionClass | kFwdFlagPrefillSlice)) == 0u &&
 -              (kFwdFlagVisionClass & kFwdFlagPrefillSlice) == 0u);
-+// tools_v8 Critic-W1 HIGH-1 (v8cf:F1): explicit prefill marker so workers never guess from M >= 128.
++// SparkFlash v8: explicit prefill marker so workers never guess from M >= 128.
 +constexpr uint32_t kFwdFlagIsPrefill             = 1u << 23;
 +static_assert((kFwdFlagHasVisionChunk & (kFwdFlagVisionClass | kFwdFlagPrefillSlice | kFwdFlagIsPrefill)) == 0u &&
 +              (kFwdFlagVisionClass & (kFwdFlagPrefillSlice | kFwdFlagIsPrefill)) == 0u &&
@@ -8758,7 +8758,7 @@ index 3138b3f..4c3c74b 100644
  constexpr uint32_t kDraftFlagInlineTruncate      = 0x20000000u;
  
 diff --git a/src/engine/06_cluster_mesh.cuh b/src/engine/06_cluster_mesh.cuh
-index 1adc9cf..387523b 100644
+index 1adc9cf..89e3eb5 100644
 --- a/src/engine/06_cluster_mesh.cuh
 +++ b/src/engine/06_cluster_mesh.cuh
 @@ -2,6 +2,109 @@
@@ -8790,7 +8790,7 @@ index 1adc9cf..387523b 100644
 +    return false;
 +}
 +
-+// tools_v8 W2 bit 8 (v8m256:b8g): DS41_V8_M256_MASK & 8 -> BF16 reduce-scatter round 1 for multi-slot
++// SparkFlash v8 M256 bit 8: DS41_V8_M256_MASK & 8 -> BF16 reduce-scatter round 1 for multi-slot
 +// DSpark drafts (Turbo only). Built as a temporary inside the draft call's `if` condition, so it covers
 +// exactly that call. Inputs are startup config (digest-checked) and the broadcast B: all ranks agree.
 +// Part 1: the chunked AR hook (`g_turbo_bf16_rs_step`, legacy body, M_d > 128).
@@ -8875,7 +8875,7 @@ index 1adc9cf..387523b 100644
                              d_local_q_f32, d_out_bf16, d_out_bf16_b, q_elems,
                              dst_row_stride, band_cols, band_col_base, split_ma_sp, stream, seq_lag);
                      };
-+                    hooks.w2_direct_mr_wait_reduce_bf16q = [this](  // tools_v8 W3 TP-1
++                    hooks.w2_direct_mr_wait_reduce_bf16q = [this](  // SparkFlash v8 TP-1
 +                        const float* d_local_q_f32, uint16_t* d_out_bf16, uint16_t* d_out_bf16_b,
 +                        size_t q_elems, int dst_row_stride, int band_cols, int band_col_base,
 +                        int split_ma_sp, cudaStream_t stream, uint64_t seq_lag
@@ -8891,7 +8891,7 @@ index 1adc9cf..387523b 100644
              const void*  c_pf1 = attach_pf ? pf_ptr1   : nullptr;
              const size_t c_pb1 = attach_pf ? pf_bytes1 : 0u;
              const bool chunk_rsag = use_rsag_bf16 && (cnt >= 16u);
-+            // tools_v8 W19 (v8w19:M1): DS41_V8_AR_M256 per-row consumer (+ proxy row waves when v8_k >= 2) for a
++            // SparkFlash v8: DS41_V8_AR_M256 per-row consumer (+ proxy row waves when v8_k >= 2) for a
 +            // one-chunk [M, 5120] RS+AG, M % 4 == 0, MIN_M <= M <= MAX_M, no L2PF hint. v8_k == 0: stock path.
 +            const uint32_t v8_k = (chunk_rsag && d_ds && off == 0u && cnt == num_elems && cnt > 15360u &&
 +                                   !attach_pf && (reinterpret_cast<uintptr_t>(d_buf) & 15u) == 0u)
@@ -8916,12 +8916,12 @@ index 1adc9cf..387523b 100644
 +                    ds41_ring_stage_tx_f32_to_bf16_kernel<<<stage_blocks, 256, 0, stream>>>(
 +                        d_ctrl, d_buf + off, static_cast<uint64_t>(cnt), d_ds);
 +                    ds41::comm::ds41_ring_signal_ready_kernel<<<1, 1, 0, stream>>>(
-+                        d_ctrl, op, static_cast<uint64_t>(cnt), static_cast<uint32_t>(sizeof(uint16_t)), v8_flags, d_ds);  // v8w19:M2
++                        d_ctrl, op, static_cast<uint64_t>(cnt), static_cast<uint32_t>(sizeof(uint16_t)), v8_flags, d_ds);  // DS41_V8_AR_M256
 +                } else {
 +                    ds41::comm::ds41_ring_stage_tx_f32_kernel<<<stage_blocks, 256, 0, stream>>>(
 +                        d_ctrl, d_buf + off, static_cast<uint64_t>(cnt), d_ds);
 +                    ds41::comm::ds41_ring_signal_ready_kernel<<<1, 1, 0, stream>>>(
-+                        d_ctrl, op, static_cast<uint64_t>(cnt), static_cast<uint32_t>(sizeof(float)), v8_flags, d_ds);  // v8w19:M3
++                        d_ctrl, op, static_cast<uint64_t>(cnt), static_cast<uint32_t>(sizeof(float)), v8_flags, d_ds);  // DS41_V8_AR_M256
 +                }
              }
  
@@ -8932,7 +8932,7 @@ index 1adc9cf..387523b 100644
  
 -            if (chunk_rsag) {
 +            if (chunk_rsag && v8_k != 0u) {
-+                // tools_v8 W19 (v8w19:M4): no 1-thread wait kernel; each CTA waits for its row's quarter(-wave).
++                // SparkFlash v8: no 1-thread wait kernel; each CTA waits for its row's quarter(-wave).
 +                ds41::v8_ar_m256::launch_row_wait_unpack(d_ctrl, d_ds, d_buf, cnt, stream);
 +            } else if (chunk_rsag) {
                  const unsigned int wait_blocks = static_cast<unsigned int>(
@@ -8942,7 +8942,7 @@ index 1adc9cf..387523b 100644
  
          if (out_executed) *out_executed = true;
          std::function<void(cudaStream_t)> ar_overlap_fn = std::move(next_ar_overlap_fn_);
-+        // tools_v8 W19 (v8w19:M5): the ring_allreduce_f32 gate, for the fused mHC epilogue (H == 5120 checked above).
++        // SparkFlash v8: the ring_allreduce_f32 gate, for the fused mHC epilogue (H == 5120 checked above).
 +        const uint32_t v8_k = (use_rsag && d_ds && num_elems > 15360u && !attach_pf)
 +            ? ds41::v8_ar_m256::ar_waves_for(num_elems) : 0u;
 +        const uint32_t v8_flags = flags | ds41::v8_ar_m256::slot_wave_bits(v8_k);
@@ -8965,12 +8965,12 @@ index 1adc9cf..387523b 100644
 +                ds41_ring_stage_tx_f32_to_bf16_kernel<<<stage_blocks, 256, 0, stream>>>(
 +                    d_ctrl, d_self_f32, static_cast<uint64_t>(num_elems), d_ds);
 +                ds41::comm::ds41_ring_signal_ready_kernel<<<1, 1, 0, stream>>>(
-+                    d_ctrl, op, static_cast<uint64_t>(num_elems), static_cast<uint32_t>(sizeof(uint16_t)), v8_flags, d_ds);  // v8w19:M6
++                    d_ctrl, op, static_cast<uint64_t>(num_elems), static_cast<uint32_t>(sizeof(uint16_t)), v8_flags, d_ds);  // DS41_V8_AR_M256
 +            } else {
 +                ds41::comm::ds41_ring_stage_tx_f32_kernel<<<stage_blocks, 256, 0, stream>>>(
 +                    d_ctrl, d_self_f32, static_cast<uint64_t>(num_elems), d_ds);
 +                ds41::comm::ds41_ring_signal_ready_kernel<<<1, 1, 0, stream>>>(
-+                    d_ctrl, op, static_cast<uint64_t>(num_elems), static_cast<uint32_t>(sizeof(float)), v8_flags, d_ds);  // v8w19:M7
++                    d_ctrl, op, static_cast<uint64_t>(num_elems), static_cast<uint32_t>(sizeof(float)), v8_flags, d_ds);  // DS41_V8_AR_M256
 +            }
          }
  
@@ -8981,7 +8981,7 @@ index 1adc9cf..387523b 100644
          cudaError_t ep_err = cudaSuccess;
 -        if (use_rsag) {
 +        if (use_rsag && v8_k != 0u) {
-+            // tools_v8 W19 (v8w19:M8): no 1-thread wait kernel. One CTA per row as the stock M > 28 launch, wave-major
++            // SparkFlash v8: no 1-thread wait kernel. One CTA per row as the stock M > 28 launch, wave-major
 +            // row order, each CTA waits for its own row's quarter(-wave), then the unchanged fused epilogue body.
 +            ds41::v8_ar_m256::launch_p38a_stamp(d_ds, stream);
 +            ep_err = ds41::pdl_epilogue::launch_pdl_kernel<false>(
@@ -9001,7 +9001,7 @@ index 1adc9cf..387523b 100644
 -                    d_ctrl, p.d_self_f32, static_cast<uint64_t>(num_elems), d_ds);
 -                ds41::comm::ds41_ring_signal_ready_kernel<<<1, 1, 0, stream>>>(
 -                    d_ctrl, op, static_cast<uint64_t>(num_elems), static_cast<uint32_t>(sizeof(float)), flags, d_ds);
-+                // tools_v8 W2 bit 8 part 2 (v8m256:b8f): same BF16 staging as the v7.1 target hooks.
++                // SparkFlash v8 M256 bit 8 part 2: same BF16 staging as the v7.1 target hooks.
 +                const bool v8_draft_bf16_rs =
 +                    g_v8_draft_rs_fused_mhc && use_rsag &&
 +                    ds41::oea_cap::bf16_rs_enabled_for_elems(num_elems, false) &&
@@ -9025,7 +9025,7 @@ index 1adc9cf..387523b 100644
      // Pass 15Q: Native 4-Wave Cut-Through Wormhole RoCE Begin/Finish Hooks (0-ULP, CUDA-Graph safe!).
      bool ring_wormhole_begin_op(int M, bool high_m_rsag, bool use_pdl, cudaStream_t stream) {
 -        if (world_size_ != 4 || M <= 0 || M > ds41::wormhole::kWormholeHighMMaxM) return false;
-+        if (world_size_ != 4 || M <= 0 || M > ds41::v8_midm::wh_host_max_m(ds41::wormhole::kWormholeHighMMaxM)) return false;  // v8w20:E6
++        if (world_size_ != 4 || M <= 0 || M > ds41::v8_midm::wh_host_max_m(ds41::wormhole::kWormholeHighMMaxM)) return false;  // DS41_V8_MIDM_CLIFFS_MASK
          if (static_cast<size_t>(M) * ds41::wormhole::kWormholeHiddenSize > ring_max_elems_) return false;
          if (poisoned_ || !ring_direct_active() || !ring_proxy_.direct_mr_active() || !wormhole_roce_enabled_) {
              return false;
@@ -9033,7 +9033,7 @@ index 1adc9cf..387523b 100644
          return cudaGetLastError() == cudaSuccess;
      }
  
-+    // tools_v8 W3 TP-1 (DS41_TURBO_PREFILL bit 1): BF16 quarters. The producer reserved and
++    // SparkFlash v8 TP-1 (DS41_TURBO_PREFILL bit 1): BF16 quarters. The producer reserved and
 +    // signalled q_elems/2 FP32-sized ring elements (same bytes), so wait on that count, then reduce
 +    // q_elems BF16 elements per quarter.
 +    bool ring_w2_direct_mr_wait_reduce_bf16q(
@@ -9074,7 +9074,7 @@ index 1adc9cf..387523b 100644
      bool ring_w2_direct_mr_cdfp16_reserve_tx(
          int band_idx, int num_bands, size_t q_elems, size_t max_slice_bytes, size_t r1_codes_bytes,
 diff --git a/src/engine/09_engine_state.cuh b/src/engine/09_engine_state.cuh
-index 21bafed..f9a6af3 100644
+index 21bafed..59c4558 100644
 --- a/src/engine/09_engine_state.cuh
 +++ b/src/engine/09_engine_state.cuh
 @@ -68,6 +68,7 @@ struct ds41_engine_t {
@@ -9090,7 +9090,7 @@ index 21bafed..f9a6af3 100644
      bool copy_draft_enabled = true;  // Pass 5C Task C1: DS41_COPY_DRAFT (default 1)
      int copy_draft_min_len = 2;      // Pass 5C Task C1: DS41_COPY_DRAFT_MIN_LEN (default 2)
 +    int copy_max_k = 8;              // v6 D.1: DS41_COPY_MAX (default 8, clamped [kMaxSpecK, kMaxWideCopyK]); greedy C1 only
-+    bool copy_wide_t1 = false;       // v8 W12: DS41_V8_WIDE_COPY_T1=1, C1 Shared-Gumbel copy at T > 0 may also use copy_max_k
++    bool copy_wide_t1 = false;       // v8: DS41_V8_WIDE_COPY_T1=1, C1 Shared-Gumbel copy at T > 0 may also use copy_max_k
 +    bool copy_skip_accept_tracker = false; // v6 D.1: DS41_COPY_SKIP_ACCEPT_TRACKER=1 keeps K > 8 copies out of accept_tracker/ew_estimator
 +    bool skeleton_sam_enabled = true; // v6 D.1.4: DS41_SKELETON_SAM (default 1); 0 skips the empty-literal skeleton fallback
 +    bool dspark_bcast_first = false;  // v6 D.2b K2: DS41_DSPARK_BCAST_FIRST=1, rank 0 broadcasts the draft before its Engram prefetch
@@ -9233,7 +9233,7 @@ index a6cd83e..6e0590c 100644
                                        /*allow_without_checkpoint=*/true)) {
          return reset_slot_lockstep_locked(engine, slot);
 diff --git a/src/engine/11_worker_step.cuh b/src/engine/11_worker_step.cuh
-index c32b80f..8b921c7 100644
+index c32b80f..e75aa93 100644
 --- a/src/engine/11_worker_step.cuh
 +++ b/src/engine/11_worker_step.cuh
 @@ -2,6 +2,259 @@
@@ -9501,7 +9501,7 @@ index c32b80f..8b921c7 100644
                  engine->tp4_runtime.dspark_stream_mailbox());
              ExternalEngramStore::DraftPrefetchScopeGuard dpf_guard{&engine->engram_store};
 -            if (!engine->tp4_runtime.draft_dspark_block(
-+            // tools_v8 W2 bit 8 (v8m256:b8r1): same guard as rank 0 with the same broadcast B.
++            // SparkFlash v8 M256 bit 8: same guard as rank 0 with the same broadcast B.
 +            if (V8DraftRsGuard{B} && !engine->tp4_runtime.draft_dspark_block(
                      slot_ids.data(),
                      token_ids.data(),
@@ -9512,7 +9512,7 @@ index c32b80f..8b921c7 100644
              const bool prof_enabled = engine->prefill_prof.enabled;
 -            const bool is_prefill = prompt_total_len != 0u || M >= 128 ||
 -                (fwd_flags & (2u | 4u | kFwdFlagLmHeadSliceTails)) != 0u;
-+            // tools_v8 Critic-W1 HIGH-1 (v8cf:F3): explicit prefill flags only (no row-count heuristic).
++            // SparkFlash v8: explicit prefill flags only (no row-count heuristic).
 +            const bool is_prefill = prompt_total_len != 0u ||
 +                (fwd_flags & (2u | 4u | kFwdFlagLmHeadSliceTails | kFwdFlagIsPrefill)) != 0u;
              StepProfileStats* active_prof = prof_enabled
@@ -9559,7 +9559,7 @@ index c32b80f..8b921c7 100644
 +                    engine->runtime_op_prof.reset();
 +                    engine->tp4_runtime.set_op_profiler(&engine->runtime_op_prof);
 +                }
-+                // tools_v8 W25 (v8pfs:S3): rank 0 arms PF-FAST exactly for the forwards it sends with
++                // SparkFlash v8: rank 0 arms PF-FAST exactly for the forwards it sends with
 +                // kFwdFlagIsPrefill. Prefill slices returned above and never reach this call.
 +                engine->tp4_runtime.set_next_pf_fast((fwd_flags & kFwdFlagIsPrefill) != 0u);
                  if (!engine->tp4_runtime.forward_tokens(
@@ -9580,7 +9580,7 @@ index c32b80f..8b921c7 100644
                      pf_guard.store = nullptr; // The next draft already owns the caches.
                  pf_guard.mark_success_preserve_lookahead();
 diff --git a/src/engine/12_step_tp4.cuh b/src/engine/12_step_tp4.cuh
-index 86550b1..f4cc057 100644
+index 86550b1..1595aa5 100644
 --- a/src/engine/12_step_tp4.cuh
 +++ b/src/engine/12_step_tp4.cuh
 @@ -210,6 +210,124 @@ inline bool check_sampled_row(ActiveReq& r, uint64_t id, const ds41::runtime::To
@@ -9737,7 +9737,7 @@ index 86550b1..f4cc057 100644
 -        ? std::min(2048, dspark_batch_tap_row_cap(engine))
 -        : 2048;
 +        ? std::min(ds41::runtime::env_pf_batch_cap(), dspark_batch_tap_row_cap(engine))
-+        : ds41::runtime::env_pf_batch_cap();  // tools_v8 W3 (was 2048)
++        : ds41::runtime::env_pf_batch_cap();  // SparkFlash v8 (was 2048)
      bool any_vl_prefill = false;
      if (engine->vision_enabled) {
          for (const auto& sl : pf_plan) {
@@ -9851,7 +9851,7 @@ index 86550b1..f4cc057 100644
                  engine->runtime_op_prof.reset();
                  engine->tp4_runtime.set_op_profiler(&engine->runtime_op_prof);
              }
-+            engine->tp4_runtime.set_next_pf_fast(true);  // tools_v8 W25 (v8pfs:S1): unsliced prefill chunk
++            engine->tp4_runtime.set_next_pf_fast(true);  // SparkFlash v8: unsliced prefill chunk
              if (!engine->tp4_runtime.forward_tokens(
                      slot_ids.data(), token_ids.data(), positions.data(), chunk,
                      sps.data(), &fout, nullptr, nullptr, &ferr, prompt_total_len)) {
@@ -9911,7 +9911,7 @@ index 86550b1..f4cc057 100644
 +        if (mixed_glp && !start_prefetch()) return DS41_ERR_INTERNAL;
          std::string ferr;
          auto tf = pf_prof ? std::chrono::steady_clock::now() : std::chrono::steady_clock::time_point{};
-+        engine->tp4_runtime.set_next_pf_fast(true);  // tools_v8 W25 (v8pfs:S2): batched prefill group
++        engine->tp4_runtime.set_next_pf_fast(true);  // SparkFlash v8: batched prefill group
          if (!engine->tp4_runtime.forward_tokens(
                  slot_ids.data(), token_ids.data(), positions.data(), total_M,
                  sps.data(), &fout, nullptr, nullptr, &ferr, prompt_total_len)) {
@@ -10031,7 +10031,7 @@ index 86550b1..f4cc057 100644
  
              // Task C1 + Pass 15B/15M/19A AdaptiveWideCopyPolicy: Query zero-cost CopyPredictionDrafter BEFORE neural drafter!
              if (k_slot > 0 && engine->copy_draft_enabled && allow_copy_slot) {
-+                // v8 W12 (DS41_V8_WIDE_COPY_T1=1): a C1 copy slot at T > 0 may go wide when it is verified by the
++                // v8 (DS41_V8_WIDE_COPY_T1=1): a C1 copy slot at T > 0 may go wide when it is verified by the
 +                // Shared-Gumbel accept loop: each row's target draw is keyed by (seed, absolute position) and only
 +                // target samples are emitted, and BINV=1 keeps row logits independent of the verify M. That is the
 +                // T <= 0 wide-copy path with a different temperature. Block/Token verify (sam_specs[kMaxSpecK]),
@@ -10045,7 +10045,7 @@ index 86550b1..f4cc057 100644
                      ? std::min(std::min(max_k_pos, max_k_gen),
 -                               std::min(ds41::runtime::kMaxSpecK, engine->max_prefill_chunk - total_verify_rows - 1))
 +                               std::min(((active_decode == 1 && r.params.temperature <= 0.0f) || v8_wide_t1)
-+                                            ? engine->copy_max_k  // v6 D.1: wide copy, greedy C1 (+ v8 W12 T > 0)
++                                            ? engine->copy_max_k  // v6 D.1: wide copy, greedy C1 (+ v8 DS41_V8_WIDE_COPY_T1 at T > 0)
 +                                            : ds41::runtime::kMaxSpecK,
 +                                        engine->max_prefill_chunk - total_verify_rows - 1))
                      : k_slot;
@@ -10089,7 +10089,7 @@ index 86550b1..f4cc057 100644
 +                    if (!reused && bcast_first) arm_draft_prefetch();  // v6 D.2b K2
                      auto tdraft = dp ? std::chrono::steady_clock::now() : std::chrono::steady_clock::time_point{};
 -                    if (!reused && !engine->tp4_runtime.draft_dspark_block(
-+                    // tools_v8 W2 bit 8 (v8m256:b8r0): temporary guard, lives for this condition only.
++                    // SparkFlash v8 M256 bit 8: temporary guard, lives for this condition only.
 +                    if (!reused && V8DraftRsGuard{B_sp} && !engine->tp4_runtime.draft_dspark_block(
                              neural_slot_ids.data(), neural_in_tokens.data(), neural_anchor_pos.data(),
                              B_sp, max_k_neural, neural_sps.data(), engine->spec_gcouple,
@@ -10289,7 +10289,7 @@ index 86550b1..f4cc057 100644
      for (uint64_t id : finished_ids) {
          if (finish_request_tp4_locked(engine, id) != DS41_OK) {
 diff --git a/src/engine/14_c_api.cuh b/src/engine/14_c_api.cuh
-index 86f4f2d..a0fb227 100644
+index 86f4f2d..549ab60 100644
 --- a/src/engine/14_c_api.cuh
 +++ b/src/engine/14_c_api.cuh
 @@ -87,6 +87,38 @@ ds41_status_t ds41_engine_create(const ds41_init_cfg_t* cfg, ds41_engine_t** out
@@ -10300,7 +10300,7 @@ index 86f4f2d..a0fb227 100644
 +        if (const char* cmx = std::getenv("DS41_COPY_MAX")) {
 +            eng->copy_max_k = std::clamp(std::atoi(cmx), ds41::runtime::kMaxSpecK, ds41::runtime::kMaxWideCopyK);
 +        }
-+        if (const char* cwt = std::getenv("DS41_V8_WIDE_COPY_T1")) {  // v8 W12, default off
++        if (const char* cwt = std::getenv("DS41_V8_WIDE_COPY_T1")) {  // v8, default off
 +            eng->copy_wide_t1 = (std::atoi(cwt) == 1);
 +        }
 +        if (cfg->rank == 0 && eng->copy_wide_t1) {
@@ -10335,10 +10335,10 @@ index 86f4f2d..a0fb227 100644
                      &eff_min_free_mib, sizeof(eff_min_free_mib));
                  local_agree.binary_digest_u64 = fnv1a_update(local_agree.binary_digest_u64,
                      &eng->c64_k0_min_slots, sizeof(eng->c64_k0_min_slots));
-+                // tools_v8 W17 (v8w17:E3): DS41_V8_W1W3_CONC (+ _MIN_M / _MAX_M); unchanged when off.
++                // SparkFlash v8: DS41_V8_W1W3_CONC (+ _MIN_M / _MAX_M); unchanged when off.
 +                local_agree.binary_digest_u64 = ds41::v8_w1w3_conc::fold_startup(local_agree.binary_digest_u64);
 +                ds41::v8_w1w3_conc::log_startup_banner(static_cast<int>(cfg->rank));
-+                // tools_v8 W20 (v8w20:E7): DS41_V8_MIDM_CLIFFS_MASK (+ caps); unchanged when the mask is 0.
++                // SparkFlash v8: DS41_V8_MIDM_CLIFFS_MASK (+ caps); unchanged when the mask is 0.
 +                local_agree.binary_digest_u64 = ds41::v8_midm::fold_startup(local_agree.binary_digest_u64);
 +                ds41::v8_midm::log_startup_banner(static_cast<int>(cfg->rank));
 +                local_agree.binary_digest_u64 = fnv1a_update(local_agree.binary_digest_u64,
@@ -10350,12 +10350,12 @@ index 86f4f2d..a0fb227 100644
 +                ds41::oea_cap::log_startup_banner(static_cast<int>(cfg->rank));
                  local_agree.binary_digest_u64 = ds41::runtime::prefill_w2_startup_digest(
                      local_agree.binary_digest_u64);
-+                // tools_v8 W9 (v8w9:E3): DS41_V8_ROUTER_WIDE / DS41_V8_FLASH_SLICE(_MIN_M); unchanged at defaults.
++                // SparkFlash v8: DS41_V8_ROUTER_WIDE / DS41_V8_FLASH_SLICE(_MIN_M); unchanged at defaults.
 +                local_agree.binary_digest_u64 = ds41::v8_flash_router::fold_startup(local_agree.binary_digest_u64);
                  if (const int32_t m = ds41::prefix_resume::class_min_override_from_env(); m > 0) {
                      local_agree.binary_digest_u64 = fnv1a_update(local_agree.binary_digest_u64, &m, sizeof(m));
                  }
-+                // tools_v8 W18 (v8w18:E3): DS41_V8_W2_SUPER / _MIN_M / _PF; unchanged at defaults.
++                // SparkFlash v8: DS41_V8_W2_SUPER / _MIN_M / _PF; unchanged at defaults.
 +                local_agree.binary_digest_u64 = ds41::v8_w2_super::fold_startup(local_agree.binary_digest_u64);
                  local_agree.binary_digest_u64 = fnv1a_update(local_agree.binary_digest_u64,
                      &ds41::prefill_slice::kProtocolTag, sizeof(ds41::prefill_slice::kProtocolTag));
@@ -10364,7 +10364,7 @@ index 86f4f2d..a0fb227 100644
                      local_agree.binary_digest_u64 = fnv1a_update(local_agree.binary_digest_u64,
                          &hurdle, sizeof(hurdle));
                  }
-+                // tools_v8 W24 (v8w24:E1): DS41_V8_DSPARK_FAST_MASK (+ _HYB_MIN_M) must match on all ranks (0 = unchanged).
++                // SparkFlash v8: DS41_V8_DSPARK_FAST_MASK (+ _HYB_MIN_M) must match on all ranks (0 = unchanged).
 +                local_agree.binary_digest_u64 = ds41::v8_dspark_fast::fold_startup(local_agree.binary_digest_u64);
 +                ds41::v8_dspark_fast::log_startup(static_cast<int>(cfg->rank));
                  // A queued draft adds collectives to CMD_FORWARD. Reject mixed
@@ -10374,27 +10374,27 @@ index 86f4f2d..a0fb227 100644
                  }
                  local_agree.binary_digest_u64 = ds41::fold_vision_startup_agreement(
                      local_agree.binary_digest_u64, eng->vision_enabled, eng->has_all_bias_vl);
-+                // tools_v8 W3: DS41_TURBO_PREFILL / DS41_PF_BATCH_CAP must match on all ranks.
++                // SparkFlash v8: DS41_TURBO_PREFILL / DS41_PF_BATCH_CAP must match on all ranks.
 +                local_agree.binary_digest_u64 = ds41::fold_v8_prefill_opt_startup_agreement(
 +                    local_agree.binary_digest_u64);
-+                // tools_v8 W2 (v8m256:agree): DS41_V8_M256_MASK + sub-flags must match on all ranks.
++                // SparkFlash v8: DS41_V8_M256_MASK + sub-flags must match on all ranks.
 +                local_agree.binary_digest_u64 = ds41::v8m256::fold_startup(local_agree.binary_digest_u64);
-+                // tools_v8 W22 (v8pv2:E3): DS41_V8_PREFILL_V2_MASK engine bits must match on all ranks (0 = unchanged).
++                // SparkFlash v8: DS41_V8_PREFILL_V2_MASK engine bits must match on all ranks (0 = unchanged).
 +                local_agree.binary_digest_u64 = ds41::v8_prefill_v2::fold_startup(local_agree.binary_digest_u64);
 +                ds41::v8_prefill_v2::log_startup(static_cast<int>(cfg->rank));
-+                // tools_v8 W25 (v8pfs:E3): DS41_V8_PF_FAST_MIN_M must match on all ranks (0 = unchanged).
++                // SparkFlash v8: DS41_V8_PF_FAST_MIN_M must match on all ranks (0 = unchanged).
 +                local_agree.binary_digest_u64 = ds41::v8_pf_small_batch::fold_startup(local_agree.binary_digest_u64);
 +                ds41::v8_pf_small_batch::log_startup(static_cast<int>(cfg->rank));
                  local_agree.engram_digest_u64 = eng->engram_store.config_digest_u64();
 -
-+                // tools_v8 W14 (v8w14:C1): DS41_V8_RSQRT_CERT_MASK must match on all ranks (unchanged at 0).
++                // SparkFlash v8: DS41_V8_RSQRT_CERT_MASK must match on all ranks (unchanged at 0).
 +                local_agree.binary_digest_u64 = ds41::v8_rsqrt_cert::fold_startup(local_agree.binary_digest_u64);
 +                ds41::v8_rsqrt_cert::log_startup(static_cast<int>(cfg->rank));
 +
-+                // tools_v8 W19 (v8w19:D1): DS41_V8_AR_M256 (+ _MIN_M / _MAX_M / _WAVES); unchanged when the mask is 0.
++                // SparkFlash v8: DS41_V8_AR_M256 (+ _MIN_M / _MAX_M / _WAVES); unchanged when the mask is 0.
 +                local_agree.binary_digest_u64 = ds41::v8_ar_m256::fold_startup(local_agree.binary_digest_u64);
 +                ds41::v8_ar_m256::log_startup(static_cast<int>(cfg->rank));
-+                // tools_v8 W21 (v8w21:E1): DS41_V8_DSPARK_TURBO_MASK must match on all ranks (unchanged at 0).
++                // SparkFlash v8: DS41_V8_DSPARK_TURBO_MASK must match on all ranks (unchanged at 0).
 +                local_agree.binary_digest_u64 = ds41::v8_dspark_turbo::fold_startup(local_agree.binary_digest_u64);
 +                ds41::v8_dspark_turbo::log_startup(static_cast<int>(cfg->rank));
                  std::string agree_err;
@@ -10575,7 +10575,7 @@ index 86f4f2d..a0fb227 100644
 +                    ds41::runtime::ForwardOutput fout{};
 +                    fout.skip_lm_head = true;
 +                    std::string ferr;
-+                    // tools_v8 W25 (v8pfs:K1): the KL harness prefill is pure prefill, run by every rank in lockstep.
++                    // SparkFlash v8: the KL harness prefill is pure prefill, run by every rank in lockstep.
 +                    eng->tp4_runtime.set_next_pf_fast(true);
 +                    if (!eng->tp4_runtime.forward_tokens(
 +                            sl.data(), seqs[static_cast<size_t>(s)].toks.data(), po.data(), C,
@@ -10986,12 +10986,12 @@ index 86f4f2d..a0fb227 100644
      if (!engine) return DS41_ERR_INVALID_ARG;
      try {
 diff --git a/src/gpu_direct_ring.cpp b/src/gpu_direct_ring.cpp
-index 996a603..603ac10 100644
+index 996a603..3a19d97 100644
 --- a/src/gpu_direct_ring.cpp
 +++ b/src/gpu_direct_ring.cpp
 @@ -1,4 +1,5 @@
  #include "ds41_gpu_direct_ring.hpp"
-+#include "ds41_v8_ar_m256.hpp"  // tools_v8 W19 (v8w19:C1): row-wave K in slot.flags, profile cap
++#include "ds41_v8_ar_m256.hpp"  // SparkFlash v8: row-wave K in slot.flags, profile cap
  #include "ds41_gb10_affinity.hpp"
  
  #include <algorithm>
@@ -11058,7 +11058,7 @@ index 996a603..603ac10 100644
      checksum = fnv1a_mix_u64(checksum, static_cast<uint64_t>(offsetof(GpuDirectRingSlot, local_wave_aux_ready_seq)));
      checksum = fnv1a_mix_u64(checksum, static_cast<uint64_t>(offsetof(GpuDirectRingSlot, peer_wave_rx_flag)));
      checksum = fnv1a_mix_u64(checksum, static_cast<uint64_t>(offsetof(GpuDirectRingSlot, peer_wave_rx_flag_r1)));
-+    checksum = fnv1a_mix_u64(checksum, static_cast<uint64_t>(offsetof(GpuDirectRingSlot, v8w19_wave_aux_ready_seq)));  // v8w19:R3
++    checksum = fnv1a_mix_u64(checksum, static_cast<uint64_t>(offsetof(GpuDirectRingSlot, v8w19_wave_aux_ready_seq)));  // DS41_V8_AR_M256
      checksum = fnv1a_mix_u64(checksum, static_cast<uint64_t>(tx_stride));
      checksum = fnv1a_mix_u64(checksum, static_cast<uint64_t>(rx_stride));
      checksum = fnv1a_mix_u64(checksum, static_cast<uint64_t>(aux_stride));
@@ -11066,7 +11066,7 @@ index 996a603..603ac10 100644
              slot.gpu_wave_ready_seq[w].seq       = cfg.initial_seq;
              slot.local_wave_aux_ready_seq[w].seq = cfg.initial_seq;
          }
-+        for (uint32_t w = 0u; w < 4u; ++w) {  // tools_v8 W19 (v8w19:R2): row-wave 4..7 lines start at initial_seq
++        for (uint32_t w = 0u; w < 4u; ++w) {  // SparkFlash v8: row-wave 4..7 lines start at initial_seq
 +            slot.v8w19_wave_aux_ready_seq[w].seq = cfg.initial_seq;
 +            for (uint32_t k = 0u; k < kGpuDirectRingPeers; ++k) {
 +                for (uint32_t r = 0u; r < 2u; ++r) {
@@ -11157,7 +11157,7 @@ index 996a603..603ac10 100644
      profile_decode_ = rsag_env("DS41_P38A_PROF", 0) == 1;
      for (int i = 0; i <= kProfileMaxM; ++i) rsag_profile_[i] = hop_profile_[i] = qkv_profile_[i] = {};
      const size_t threads = std::min<size_t>(4, rsag_env("DS41_RING_RSAG_THREADS", 4));
-+    // tools_v8 W19 (v8w19:C2): DS41_V8_AR_M256 bit 0x4 widens the RS+AG proxy split to M <= 256.
++    // SparkFlash v8: DS41_V8_AR_M256 bit 0x4 widens the RS+AG proxy split to M <= 256.
 +    for (auto& p : rsag_profile_) p = {};
 +    v8_profile_cap_elems_ = ds41::v8_ar_m256::proxy_profile_cap_elems(kProfileMaxM * 5120u);
      rsag_min_elems_ = rsag_env("DS41_RING_RSAG_PAR_MIN_ELEMS", 16384);
@@ -11167,7 +11167,7 @@ index 996a603..603ac10 100644
              report("hop", m, hop_profile_[m]);
              report("ag448", m, qkv_profile_[m]);
          }
-+        // tools_v8 W19 (v8w19:C4): rows 17..256 are sampled only with DS41_V8_AR_M256 bit 0x4.
++        // SparkFlash v8: rows 17..256 are sampled only with DS41_V8_AR_M256 bit 0x4.
 +        for (int m = kProfileMaxM + 1; m <= 256; ++m) report("rsag", m, rsag_profile_[m]);
      }
      rsag_pool_.reset();
@@ -11253,7 +11253,7 @@ index 996a603..603ac10 100644
 +        if (qp.q_len[3] * r1_bpe <= (slot.rx_capacity_bytes - r1_rx_off) &&
              qp.q_len[3] * sizeof(uint16_t) <= r1_rx_off) {
 -            const bool sample = profile_decode_ && n <= kProfileMaxM * 5120 && n % 5120 == 0;
-+            const bool sample = profile_decode_ && n <= v8_profile_cap_elems_ && n % 5120 == 0;  // v8w19:C3
++            const bool sample = profile_decode_ && n <= v8_profile_cap_elems_ && n % 5120 == 0;  // DS41_V8_AR_M256
              const auto start = sample ? proxy_ns() : 0;
              if (!wait_slot_sends_free(slot_idx)) return kRingStatusTransportFailed;
              size_t tx_base_off = 0u, aux_base_off = 0u;
@@ -11261,7 +11261,7 @@ index 996a603..603ac10 100644
              slot_posting_complete_[slot_idx] = false;
              slot_pending_seq_[slot_idx]      = seq;
  
-+            // tools_v8 W19 (v8w19:C5): DS41_V8_AR_M256 row waves. The GPU put K = 2..8 in slot.flags bits 4..7,
++            // SparkFlash v8: DS41_V8_AR_M256 row waves. The GPU put K = 2..8 in slot.flags bits 4..7,
 +            // only for one chunk of [M, 5120] with M % 4 == 0 (all quarters = M / 4 whole rows, K <= M / 4). Same
 +            // quarters, offsets, rails and elementwise reduce as the 1-wave rounds below, cut into K row ranges: R1(w)
 +            // for all w first (opposite first), then per wave: wait R1(w) from the 3 peers, reduce, fence, own wave
@@ -11731,14 +11731,14 @@ index 4ea8250..b7ae011 100644
  #include "ds41_mhc_behind_ar.hpp"
  
 diff --git a/src/runtime/05b_glp_fused.cuh b/src/runtime/05b_glp_fused.cuh
-index 3553fcd..d13a9f8 100644
+index 3553fcd..590b65d 100644
 --- a/src/runtime/05b_glp_fused.cuh
 +++ b/src/runtime/05b_glp_fused.cuh
 @@ -2,6 +2,9 @@
  #ifndef DS41_TP4_RUNTIME_TU
  #error "src/runtime/05b_glp_fused.cuh must only be included from src/ds41_tp4_runtime.cu"
  #endif
-+// tools_v8 W14 (v8w14:B0): certified rsqrt math + C1/C3 kernels (DS41_V8_RSQRT_CERT_MASK) in this namespace.
++// SparkFlash v8: certified rsqrt math + C1/C3 kernels (DS41_V8_RSQRT_CERT_MASK) in this namespace.
 +#define DS41_V8_RSQRT_CERT_KERNELS 1
 +#include "ds41_v8_rsqrt_cert.cuh"
  // ============================================================================
@@ -11749,7 +11749,7 @@ index 3553fcd..d13a9f8 100644
  // `rt_mhc_rsqrt_kernel`. Requires H == kHiddenSize, blockDim.x == 256, grid == M.
  // ============================================================================
 -__global__ __launch_bounds__(256) void rt_glp_ffn_post_fold_premix_kernel(
-+// tools_v8 W14 (v8w14:B1): kCert == false is the original body (cert code sits in discarded `if constexpr`
++// SparkFlash v8: kCert == false is the original body (cert code sits in discarded `if constexpr`
 +// branches). kCert == true (DS41_V8_RSQRT_CERT_MASK bit 1, bench k_glp_boundary<kFF>) produces the same outputs
 +// with the FF-certified sum-of-squares and also writes out_next_h4_rsqrt[m] = Layer L+1's d_mhc_rsqrt_ of the
 +// h4 row written here, from the 80 values each thread holds.
@@ -11764,7 +11764,7 @@ index 3553fcd..d13a9f8 100644
      uint8_t* __restrict__ act_sc_out,          // [M, H/32]
 -    int M, float eps
 +    int M, float eps,
-+    float* __restrict__ out_next_h4_rsqrt,     // tools_v8 W14 (v8w14:B2): [M], kCert only (else nullptr)
++    float* __restrict__ out_next_h4_rsqrt,     // SparkFlash v8: [M], kCert only (else nullptr)
 +    const uint8_t* __restrict__ row_mask       // [M] Gate 2: 0 = stock row (unfolded path); nullptr = every row
  ) {
      constexpr int H = kHiddenSize;
@@ -11816,7 +11816,7 @@ index 3553fcd..d13a9f8 100644
 -    if (!folded) {
 -        // Unfolded post-update values (x is BF16-representable, so the conversion is exact).
 +    } else {
-+        // tools_v8 W14b (v8w14:B3): the same stored values (scale exists only when alpha_eff != 0, folded ==
++        // SparkFlash v8: the same stored values (scale exists only when alpha_eff != 0, folded ==
 +        // (scale != 0) as above) plus the FF-certified h4 sum for Layer L+1's d_mhc_rsqrt_ (bench
 +        // k_glp_boundary<kFF>: one pass, no anchor scan).
 +        float scale = 0.0f;
@@ -11861,7 +11861,7 @@ index 3553fcd..d13a9f8 100644
          }
      }
      double d_sq = 0.0;
-+    [[maybe_unused]] v8rc::FfAcc ax = v8rc::facc0();  // tools_v8 W14b (v8w14:B4a): kCert's FF x-norm accumulator
++    [[maybe_unused]] v8rc::FfAcc ax = v8rc::facc0();  // SparkFlash v8: kCert's FF x-norm accumulator
      #pragma unroll
      for (int it = 0; it < kIt; ++it) {
          const int i = tid + it * 256;
@@ -11876,7 +11876,7 @@ index 3553fcd..d13a9f8 100644
 +                    float2 bf = __bfloat1622float2(b2);
 +                    d_sq += static_cast<double>(bf.x) * static_cast<double>(bf.x)
 +                          + static_cast<double>(bf.y) * static_cast<double>(bf.y);
-+                } else {  // tools_v8 W14b (v8w14:B4b): FF-certified x sum (bench k_glp_boundary<kFF>)
++                } else {  // SparkFlash v8: FF-certified x sum (bench k_glp_boundary<kFF>)
 +                    v8rc::t_ff(ax, out_w[k]);
 +                }
              }
@@ -11903,7 +11903,7 @@ index 3553fcd..d13a9f8 100644
 +                1.0 / sqrt(tot / static_cast<double>(H) + static_cast<double>(eps)));
 +        }
 +        __syncthreads();
-+    } else {  // tools_v8 W14b (v8w14:B4c): certify, else the verbatim FP64 order over sm_x
++    } else {  // SparkFlash v8: certify, else the verbatim FP64 order over sm_x
 +        const float r = v8rc::blk_finish(ax, H, eps, [&]() { return v8rc::fb_rsq<false>(sm4, n8, H, eps); });
 +        if (tid == 0) sm_inv_rms = r;
 +        __syncthreads();
@@ -11932,7 +11932,7 @@ index 3553fcd..d13a9f8 100644
 +    RT_GLP_FFN_POST_FOLD_PREMIX_PARAMS, const uint8_t* __restrict__ row_mask) {
 +    rt_glp_ffn_post_fold_premix_body<false>(RT_GLP_FFN_POST_FOLD_PREMIX_ARGS, nullptr, row_mask);
 +}
-+// tools_v8 W14 (v8w14:B5): DS41_V8_RSQRT_CERT_MASK bit 1 twins. The same outputs bit for bit, plus
++// SparkFlash v8: DS41_V8_RSQRT_CERT_MASK bit 1 twins. The same outputs bit for bit, plus
 +// out_next_h4_rsqrt[m] = rt_mhc_rsqrt_kernel / rt_glp_rsqrt_part+final of the h4 row written here.
 +__global__ __launch_bounds__(256) void rt_glp_ffn_post_fold_premix_cert_kernel(
 +    RT_GLP_FFN_POST_FOLD_PREMIX_PARAMS, float* __restrict__ out_next_h4_rsqrt) {
@@ -12217,14 +12217,14 @@ index 3553fcd..d13a9f8 100644
  // Ping-pong prefill boundary with a GLP fold: one launch for
  //   rt_mhc_post_update_skip_h4b_kernel            (FFN post-update of layer L, h4_b recomputed)
 diff --git a/src/runtime/07_linear_mxfp8.cuh b/src/runtime/07_linear_mxfp8.cuh
-index c4653b8..ceb3e03 100644
+index c4653b8..b7dce36 100644
 --- a/src/runtime/07_linear_mxfp8.cuh
 +++ b/src/runtime/07_linear_mxfp8.cuh
 @@ -1090,6 +1090,33 @@ __global__ __launch_bounds__(256, 2) void rt_linear_mxfp8_mma_tiled_kernel(
      }
  }
  
-+// ---- v8 W7 attention GEMM cliff reroutes (patch_ds41_v8_attn_gemm_cliffs.py) ----
++// ---- v8 attention GEMM cliff reroutes ----
 +// Each flag moves an M range onto an mma_tiled instantiation this file already runs at M >= 129
 +// with the same arguments: same mma, same k-order, same epilogue rounding -> same bits. Default off.
 +static inline int ds41_v8_cliff_env(const char* name, int dflt) {
@@ -12249,7 +12249,7 @@ index c4653b8..ceb3e03 100644
 +    static const int lo = ds41_v8_cliff_env("DS41_V8_QB_T128_MIN_M", 65);
 +    return on && M >= lo && M >= 1 && M <= 128;
 +}
-+// ---- end v8 W7 reroutes ----
++// ---- end v8 reroutes ----
 +
  void launch_linear_fp8_prequant(
      const uint8_t* d_act_fp8,
@@ -12259,8 +12259,8 @@ index c4653b8..ceb3e03 100644
                               ((reinterpret_cast<uintptr_t>(w.weight) & 15u) == 0u);
      const bool aligned_k128_opt = aligned_mma && (M >= 129) && env_prefill_opt_enabled() &&
 -                                  (env_batch_invariant_exact() == 0 || (env_batch_invariant_exact() == 1 && M > 1024)) &&
-+                                  (env_batch_invariant_exact() == 0 || (env_batch_invariant_exact() == 1 && M > ds41::v8_pf_small_batch::binv_small_max() /* (v8pfs:G1) */) ||
-+                                   ds41::v8m256::k128_active(ds41::v8m256::kK128Linear, M)) &&  // v8m256:b4l
++                                  (env_batch_invariant_exact() == 0 || (env_batch_invariant_exact() == 1 && M > ds41::v8_pf_small_batch::binv_small_max() /* PF-FAST */) ||
++                                   ds41::v8m256::k128_active(ds41::v8m256::kK128Linear, M)) &&  // DS41_V8_M256_MASK
                                    ((K & 63) == 0) && ((w_col_off & 63) == 0) &&
                                    ((w.cols & 63) == 0) && ((a_row_stride & 63) == 0) &&
                                    ((a_group_off & 63) == 0) &&
@@ -12280,7 +12280,7 @@ index c4653b8..ceb3e03 100644
                     a_row_stride == K && c_row_stride == N && w.cols == K && !c_evict_last &&
                     ((N & 15) == 0) && ((K & 31) == 0) && ((w_row_off & 31) == 0) &&
 -                   (env_batch_invariant_exact() == 0 || (env_batch_invariant_exact() == 1 && M > 1024)) &&
-+                   (env_batch_invariant_exact() == 0 || (env_batch_invariant_exact() == 1 && M > ds41::v8_pf_small_batch::binv_small_max() /* (v8pfs:G1) */)) &&
++                   (env_batch_invariant_exact() == 0 || (env_batch_invariant_exact() == 1 && M > ds41::v8_pf_small_batch::binv_small_max() /* PF-FAST */)) &&
                     ds41::prefill_sb::launch_prefill_rowsplit_mxfp8(
                         d_act_fp8, d_act_scale, w.weight, w.scale, d_out, out_bf16,
                         M, N, K, w_row_off, stream,
@@ -12289,12 +12289,12 @@ index c4653b8..ceb3e03 100644
          } else if (aligned_k128_opt && out_bf16 && groups == 1 && w_col_off == 0 &&
                     a_row_stride == K && c_row_stride == N && w.cols == K && !c_evict_last &&
 -                   (env_batch_invariant_exact() == 0 || (env_batch_invariant_exact() == 1 && M > 1024)) &&
-+                   (env_batch_invariant_exact() == 0 || (env_batch_invariant_exact() == 1 && M > ds41::v8_pf_small_batch::binv_small_max() /* (v8pfs:G1) */)) &&
++                   (env_batch_invariant_exact() == 0 || (env_batch_invariant_exact() == 1 && M > ds41::v8_pf_small_batch::binv_small_max() /* PF-FAST */)) &&
                     ds41_prefill_try_cublaslt_mxfp8(
                         d_act_fp8, d_act_scale, w.weight, w.scale, d_out, true,
                         M, N, K, w_row_off, stream)) {
 diff --git a/src/runtime/08_linear_bf16.cuh b/src/runtime/08_linear_bf16.cuh
-index aafbe2e..bdc2243 100644
+index aafbe2e..f842056 100644
 --- a/src/runtime/08_linear_bf16.cuh
 +++ b/src/runtime/08_linear_bf16.cuh
 @@ -597,7 +597,7 @@ void launch_linear_dense(
@@ -12326,7 +12326,7 @@ index aafbe2e..bdc2243 100644
                  d_x, w_bf16, d_y, M, N, K, scale_out, d_row_scale);
          } else if (M >= 129 && env_prefill_opt_enabled() && env_prefill_cublaslt_enabled() && EPILOGUE == 0 &&
 -                   (batch_inv == 0 || (batch_inv == 1 && M > 1024)) &&
-+                   (batch_inv == 0 || (batch_inv == 1 && M > ds41::v8_pf_small_batch::binv_small_max() /* (v8pfs:G2) */)) &&
++                   (batch_inv == 0 || (batch_inv == 1 && M > ds41::v8_pf_small_batch::binv_small_max() /* PF-FAST */)) &&
                     (env_prefill_superbatch()
                          ? ds41::prefill_sb::launch_prefill_rowsplit_bf16(
                                d_x, w_bf16, d_y, OUT_BF16, M, N, K, scale_out, stream,
@@ -12335,12 +12335,12 @@ index aafbe2e..bdc2243 100644
              return;
          } else if (M >= 129 && env_prefill_opt_enabled() && N >= 64 && N <= 512 &&
 -                   (batch_inv == 0 || (batch_inv == 1 && M > 1024)) &&
-+                   (batch_inv == 0 || (batch_inv == 1 && M > ds41::v8_pf_small_batch::binv_small_max() /* (v8pfs:G2) */)) &&
++                   (batch_inv == 0 || (batch_inv == 1 && M > ds41::v8_pf_small_batch::binv_small_max() /* PF-FAST */)) &&
                     ((K & 63) == 0) && ((N & 1) == 0) &&
                     (((N + 127) / 128) * ((M + 127) / 128) < 48)) {
              dim3 grid((N + 63) / 64, (M + 63) / 64);
 diff --git a/src/runtime/16_lm_head.cuh b/src/runtime/16_lm_head.cuh
-index 91e7dc0..a63730b 100644
+index 91e7dc0..786c684 100644
 --- a/src/runtime/16_lm_head.cuh
 +++ b/src/runtime/16_lm_head.cuh
 @@ -948,7 +948,8 @@ inline void launch_rt_cert_int8_lmhead_pass1(
@@ -12349,7 +12349,7 @@ index 91e7dc0..a63730b 100644
      bool force_legacy = false,
 -    bool split_use_lo4_refine = true
 +    bool split_use_lo4_refine = true,
-+    float* d_yhat_pre = nullptr  // v8 W4 F2b: yhat rows 0..M-1 already computed, row stride V_local
++    float* d_yhat_pre = nullptr  // v8 F2b: yhat rows 0..M-1 already computed, row stride V_local
  ) {
      rt_cert_int8_xnorm_init_kernel<<<M, 256, 0, stream>>>(
          d_x_norm, d_cert_x_norms, d_cert_best_lb, d_cert_seed_v, d_cert_n_surv, M, K);
@@ -12358,7 +12358,7 @@ index 91e7dc0..a63730b 100644
              ds41::cert_p17c::cuda::p17c_cert_split_wide_yhat_kernel<<<dim3(gx64, gy16), 256, 0, stream>>>(
                  d_x_norm, ch.hi4_plane(), ch.lo4_plane(), ch.row_scale, d_yhat_f32, M, V_local, K);
 +        } else if (d_yhat_pre != nullptr) {
-+            d_yhat_f32 = d_yhat_pre;  // v8 W4 F2b: one launch over all decode rows already wrote this chunk's yhat
++            d_yhat_f32 = d_yhat_pre;  // v8 F2b: one launch over all decode rows already wrote this chunk's yhat
          } else {
              (void)dspark_int8::launch_dspark_int8_head(
                  d_x_norm, ch.w_int8, ch.row_scale, d_yhat_f32, M, V_local, K, stream);
@@ -12376,14 +12376,14 @@ index fc3d7bc..d5148dd 100644
      const int snap_cnt = std::min(kMaxSpecSnapRing, max_draft_k + 1);
  
 diff --git a/src/runtime/22_init_lifecycle.cuh b/src/runtime/22_init_lifecycle.cuh
-index ef94bbc..83fe4b6 100644
+index ef94bbc..c7900de 100644
 --- a/src/runtime/22_init_lifecycle.cuh
 +++ b/src/runtime/22_init_lifecycle.cuh
 @@ -22,6 +22,9 @@ thread_local bool (*prewarm_prefill_resources)(Ds41Tp4Runtime&, std::string*) =
  uint64_t prefill_w2_startup_digest(uint64_t h) noexcept {
      using namespace ds41::ced_w2_p24b;
      h = (h ^ ds41::prefill_w1w3_p24d::env_w1w3_p43a()) * 1099511628211ULL;
-+    // v7 Critic-B2 HIGH-4: the GLP fused fold must match on all ranks. v8: ping-pong under GLP is
++    // v7: the GLP fused fold must match on all ranks. v8: ping-pong under GLP is
 +    // upstream's DS41_PP_GLP, which has its own startup agreement (fold_glp_pingpong_startup_agreement).
 +    if (env_prefill_glp_fused_fold()) h = (h ^ (0x474C503700000000ULL | 2u)) * 1099511628211ULL;
      return startup_digest(h, env_ced_w2_p24b(), env_ced_w2_p24b_min_m(), env_ced_w2_p24b_max_m(),
@@ -12393,7 +12393,7 @@ index ef94bbc..83fe4b6 100644
          destroy();
          return false;
      }
-+    // tools_v8 W17 (v8w17:I1): DS41_V8_W1W3_CONC=1 -> side stream + fork/join events (26_moe.cuh v8w17:E4/E5).
++    // SparkFlash v8: DS41_V8_W1W3_CONC=1 -> side stream + fork/join events (26_moe.cuh).
 +    // A setup failure only loses the overlap (same bytes out), so warn and keep the path off instead of failing.
 +    if (ds41::v8_w1w3_conc::enabled()) {
 +        const char* what = "cudaStreamCreateWithFlags s_moe_conc";
@@ -12417,7 +12417,7 @@ index ef94bbc..83fe4b6 100644
          }
      }
 -    dspark_max_tap_rows_ = std::min(max_M, 2048);
-+    dspark_max_tap_rows_ = std::min(max_M, env_pf_batch_cap());  // tools_v8 W3 (was 2048)
++    dspark_max_tap_rows_ = std::min(max_M, env_pf_batch_cap());  // SparkFlash v8 (was 2048)
      dspark_last_batch_m_ = 0;
  
      auto alloc_z = [&](auto** ptr, size_t bytes, const char* tag) -> bool {
@@ -12436,13 +12436,13 @@ index ef94bbc..83fe4b6 100644
          return false;
      }
  
-+    ds41::v8m256::log_startup(weights_->rank());  // v8m256:log
++    ds41::v8m256::log_startup(weights_->rank());  // DS41_V8_M256_MASK
      // Pass 8B: TP4 Sharded Replicated Reads scratch (<= 5.86 MiB total, fixed pointers for CUDA Graphs)
      sharded_max_m_ = 0;
      if (weights_->world_size() == 4 && comm_.allgather_bf16) {
 -        sharded_max_m_ = std::min(std::max(max_M, 1), ds41::sharded::kShardScratchMaxM);
 +        sharded_max_m_ = std::min(std::max(max_M, 1),
-+                                  ds41::v8m256::shard_max_m(ds41::sharded::kShardScratchMaxM));  // v8m256:b1s
++                                  ds41::v8m256::shard_max_m(ds41::sharded::kShardScratchMaxM));  // DS41_V8_M256_MASK
          const size_t shard_cols_max = static_cast<size_t>(kEngramKvOutDim / 4); // 6400 (>= 1280, >= 448)
          const size_t tx_bytes = static_cast<size_t>(sharded_max_m_) * shard_cols_max * sizeof(__nv_bfloat16);
          const size_t ag_bytes = 4u * tx_bytes;
@@ -12450,8 +12450,8 @@ index ef94bbc..83fe4b6 100644
      sm_count_ = 48;
      (void)cudaDeviceGetAttribute(&sm_count_, cudaDevAttrMultiProcessorCount, 0);
      if (sm_count_ <= 0) sm_count_ = 48;
-+    // tools_v8 W18 (v8w18:E4): w2_super attributes once, before any CUDA Graph capture; banner. pair_out_rows =
-+    // the d_moe_pair_out_ allocation above (expression pinned by the patcher); mode 2 needs >= 6 * M rows.
++    // SparkFlash v8: w2_super attributes once, before any CUDA Graph capture; banner. pair_out_rows =
++    // the d_moe_pair_out_ allocation above; mode 2 needs >= 6 * M rows.
 +    ds41::v8_w2_super::init_v8_w2_super(weights_->rank(), static_cast<size_t>(
 +        (inter_rank == 576 && (H % 256) == 0) ? std::max<size_t>(std::min(max_M, 128) * kTopK, static_cast<size_t>(cfg_.max_slots) * kMaxSpecK * 4) : max_pairs));
      resw2_ready_ = false;
@@ -12462,11 +12462,11 @@ index ef94bbc..83fe4b6 100644
          if (off_reason != nullptr)
              std::fprintf(stderr, "[ds41_tp4] rank=%d DS41_MHC_SIDE_STREAM=0 (%s)\n", weights_->rank(), off_reason);
 +        (void)::ds41::v7_cliffs::mask();
-+        // v8 W4: print the mask once; set the W-reuse head's SMEM attributes before any graph capture.
++        // v8: print the mask once; set the W-reuse head's SMEM attributes before any graph capture.
 +        if ((::ds41::v8_w4::mask() & ::ds41::v8_w4::kInt8HeadWreuse) != 0u)
 +            (void)::ds41::runtime::dspark_int8::v8w4::Selected::prepare();
      }
-+    // tools_v8 W9 (v8w9:E4): router-wide SMEM attributes once, before any CUDA Graph capture; startup banner.
++    // SparkFlash v8: router-wide SMEM attributes once, before any CUDA Graph capture; startup banner.
 +    ds41::v8_flash_router::init_v8_router_wide_smem(weights_->rank());
      // DS41_L2PF_WINDOWS (default 31; 0 = off): print the effective mask, whether the
      // wait-kernel prefetch is really armed (env AND the cluster installed the hint hook, i.e.
@@ -12475,7 +12475,7 @@ index ef94bbc..83fe4b6 100644
              return false;
          }
      }
-+    if ((ds41::prefill_p24a::env_turbo_prefill_mask() & 1u) != 0u) {  // tools_v8 W3 TP-1: 64 KiB smem
++    if ((ds41::prefill_p24a::env_turbo_prefill_mask() & 1u) != 0u) {  // SparkFlash v8 TP-1: 64 KiB smem
 +        auto setup = [&](auto discard, auto fused, auto one_fence) {
 +            return check_cuda(cudaFuncSetAttribute(
 +                rt_prefill_moe_w2_p24a_kernel<decltype(discard)::value, decltype(fused)::value,
@@ -12498,7 +12498,7 @@ index ef94bbc..83fe4b6 100644
      destroy_pb_cert_head();
      clear_glp();
      destroy_early_work();
-+    // tools_v8 W17 (v8w17:D1)
++    // SparkFlash v8
 +    if (ev_moe_conc_fork_) { cudaEventDestroy(ev_moe_conc_fork_); ev_moe_conc_fork_ = nullptr; }
 +    if (ev_moe_conc_join_) { cudaEventDestroy(ev_moe_conc_join_); ev_moe_conc_join_ = nullptr; }
 +    if (s_moe_conc_) { (void)cudaStreamSynchronize(s_moe_conc_); cudaStreamDestroy(s_moe_conc_); s_moe_conc_ = nullptr; }
@@ -12506,7 +12506,7 @@ index ef94bbc..83fe4b6 100644
      mhc_side_mode_ = ds41::mhc_behind_ar::MhcSideStreamMode::kOff;
      mhc_core_fork_task_ = nullptr;
 diff --git a/src/runtime/25_attention.cuh b/src/runtime/25_attention.cuh
-index 6deccbe..ff272a0 100644
+index 6deccbe..1d360a6 100644
 --- a/src/runtime/25_attention.cuh
 +++ b/src/runtime/25_attention.cuh
 @@ -36,8 +36,8 @@ bool Ds41Tp4Runtime::l2pf_w2_will_fire(int layer_id, const LayerWeights& lw, int
@@ -12515,7 +12515,7 @@ index 6deccbe..ff272a0 100644
      const size_t elems_per_rank = static_cast<size_t>(M) * static_cast<size_t>(qr_local + kv_local);
 -    const bool p12_shard_qkv_ok =
 -        env_decode_fused() && env_tc_decode_gemv() && (M >= 1 && M <= 128) &&
-+    const bool p12_shard_qkv_ok =  // v8m256:b2l (mirror of b2q)
++    const bool p12_shard_qkv_ok =  // SparkFlash v8
 +        env_decode_fused() && env_tc_decode_gemv() && (M >= 1 && M <= ds41::v8m256::p12_max_m(ds41::v8m256::kP12Qkv)) &&
          ((qr_local & 7) == 0) && ((kv_local & 7) == 0) && ((kHiddenSize & 31) == 0) &&
          (lw.wq_a.cols == kHiddenSize) && (lw.wkv.cols == kHiddenSize) &&
@@ -12525,8 +12525,8 @@ index 6deccbe..ff272a0 100644
      auto use_p13d_gemm = [&](int m_cur, int m_full) noexcept -> bool {
          if (!p13d_on) return false;
 -        if (env_batch_invariant_exact() > 0 && !force_prefill_kernels && m_full <= 1024) return false;
-+        if (env_batch_invariant_exact() > 0 && !force_prefill_kernels && m_full <= ds41::v8_pf_small_batch::binv_small_max() /* (v8pfs:G3) */ &&
-+            !ds41::v8m256::k128_active(ds41::v8m256::kK128AttnP13d, m_full)) return false;  // v8m256:b4a
++        if (env_batch_invariant_exact() > 0 && !force_prefill_kernels && m_full <= ds41::v8_pf_small_batch::binv_small_max() /* PF-FAST */ &&
++            !ds41::v8m256::k128_active(ds41::v8m256::kK128AttnP13d, m_full)) return false;  // DS41_V8_M256_MASK
          return (m_cur > 128 || force_prefill_kernels);
      };
      if (sp_active && enc_cqsp64_needs_lazy_gather_ && layer_id < kNumEncoderLayers && env_enc_cqsp64()) {
@@ -12535,7 +12535,7 @@ index 6deccbe..ff272a0 100644
                  comm_.ring_decode_ag_enabled, /*sp_active=*/false);
          const bool fuse_qkv_a =
 -            (!use_shard_qkv) && (!force_prefill_kernels) && (M_q == M) && (M >= 1 && M <= 128) && env_tc_decode_gemv() &&
-+            (!use_shard_qkv) && (!force_prefill_kernels) && (M_q == M) && (M >= 1 && M <= ds41::v8m256::p12_max_m(ds41::v8m256::kP12Qkv)) && env_tc_decode_gemv() &&  // v8m256:b2f
++            (!use_shard_qkv) && (!force_prefill_kernels) && (M_q == M) && (M >= 1 && M <= ds41::v8m256::p12_max_m(ds41::v8m256::kP12Qkv)) && env_tc_decode_gemv() &&  // DS41_V8_M256_MASK
              ((kQLoraRank & 31) == 0) && ((kHeadDim & 31) == 0) && ((kHiddenSize & 31) == 0) &&
              (lw.wq_a.cols == kHiddenSize) && (lw.wkv.cols == kHiddenSize) &&
              ((reinterpret_cast<uintptr_t>(lw.wq_a.weight) & 15u) == 0u) &&
@@ -12545,7 +12545,7 @@ index 6deccbe..ff272a0 100644
              const size_t elems_per_rank = static_cast<size_t>(M) * static_cast<size_t>(qr_local + kv_local);
 -            const bool p12_shard_qkv_ok =
 -                env_decode_fused() && env_tc_decode_gemv() && (M >= 1 && M <= 128) &&
-+            const bool p12_shard_qkv_ok =  // v8m256:b2q
++            const bool p12_shard_qkv_ok =  // DS41_V8_M256_MASK
 +                env_decode_fused() && env_tc_decode_gemv() && (M >= 1 && M <= ds41::v8m256::p12_max_m(ds41::v8m256::kP12Qkv)) &&
                  ((qr_local & 7) == 0) && ((kv_local & 7) == 0) && ((kHiddenSize & 31) == 0) &&
                  (lw.wq_a.cols == kHiddenSize) && (lw.wkv.cols == kHiddenSize) &&
@@ -12556,7 +12556,7 @@ index 6deccbe..ff272a0 100644
              const int wqb_row_off = lw.attn_sharded_in_pack ? 0 : (R * H_local * kHeadDim);
 -            const bool p12_wqb_ok =
 -                env_decode_fused() && env_tc_decode_gemv() && (M >= 1 && M <= 128) &&
-+            const bool p12_wqb_ok =  // v8m256:b2w
++            const bool p12_wqb_ok =  // DS41_V8_M256_MASK
 +                env_decode_fused() && env_tc_decode_gemv() && (M >= 1 && M <= ds41::v8m256::p12_max_m(ds41::v8m256::kP12Wqb)) &&
                  (((H_local * kHeadDim) & 31) == 0) && (lw.wq_b.cols == kQLoraRank) &&
                  ((reinterpret_cast<uintptr_t>(lw.wq_b.weight) & 15u) == 0u);
@@ -12584,7 +12584,7 @@ index 6deccbe..ff272a0 100644
              const int wqb_row_off = lw.attn_sharded_in_pack ? 0 : (R * H_local * kHeadDim);
 -            const bool p12_wqb_ok =
 -                env_decode_fused() && env_tc_decode_gemv() && (M >= 1 && M <= 128) &&
-+            const bool p12_wqb_ok =  // v8m256:b2w
++            const bool p12_wqb_ok =  // DS41_V8_M256_MASK
 +                env_decode_fused() && env_tc_decode_gemv() && (M >= 1 && M <= ds41::v8m256::p12_max_m(ds41::v8m256::kP12Wqb)) &&
                  (((H_local * kHeadDim) & 31) == 0) && (lw.wq_b.cols == kQLoraRank) &&
                  ((reinterpret_cast<uintptr_t>(lw.wq_b.weight) & 15u) == 0u);
@@ -12611,7 +12611,7 @@ index 6deccbe..ff272a0 100644
                          cqsp64_local_idx,
                          M, max_c_len, env_strided_enc_indexer_min_clen()) &&
 -                    (env_batch_invariant_exact() == 0 || M > 1024 || force_prefill_kernels) &&
-+                    (env_batch_invariant_exact() == 0 || M > ds41::v8_pf_small_batch::binv_small_max() /* (v8pfs:G4) */ || force_prefill_kernels) &&
++                    (env_batch_invariant_exact() == 0 || M > ds41::v8_pf_small_batch::binv_small_max() /* PF-FAST */ || force_prefill_kernels) &&
                      (W == 4) && use_longctx && idx_same_slot && is_full_scan_layer &&
                      (layer_id < kCandidateSourceLayer) &&
                      ((M & 15) == 0) && ((M_sp_stride & 3) == 0) && (M_sp_stride >= 4) &&
@@ -12620,7 +12620,7 @@ index 6deccbe..ff272a0 100644
      const bool lctx_flash_binv =
          (env_batch_invariant_exact() > 0) && (!force_prefill_kernels) &&
 -        (M >= 1 && M <= 1024) && (M_q >= 1 && M_q <= 1024);
-+        (M >= 1 && M <= ds41::v8_pf_small_batch::binv_small_max()) && (M_q >= 1 && M_q <= ds41::v8_pf_small_batch::binv_small_max());  // tools_v8 W25 (v8pfs:G5)
++        (M >= 1 && M <= ds41::v8_pf_small_batch::binv_small_max()) && (M_q >= 1 && M_q <= ds41::v8_pf_small_batch::binv_small_max());  // SparkFlash v8
      const bool lctx_flash_fast =
          (env_batch_invariant_exact() == 0) && (!force_prefill_kernels) &&
          (M >= 1 && M <= kDecodeGraphMaxM) && (M_q >= 1 && M_q <= kDecodeGraphMaxM);
@@ -12629,8 +12629,8 @@ index 6deccbe..ff272a0 100644
              // sliced in <=384-row chunks (ZERO extra VRAM, 0/5120 & 0/32320 diffs across M=1..1024!).
              const int fixed_splits = (ratio > 0) ? 3 : 1;
 -            const int slice_cap = std::min(384, std::max(1, topk_phys_cap_));
-+            // tools_v8 W9 (v8w9:E5): DS41_V8_FLASH_SLICE (default 0 = this cap) slices MIN_M <= M_q <= 256 so the
-+            // split_o partials stay in L2 (bench_flash_dec_m256: M=256 14.12 -> 10.40 ms/38L, 0-ULP).
++            // SparkFlash v8: DS41_V8_FLASH_SLICE (default 0 = this cap) slices MIN_M <= M_q <= 256 so the
++            // split_o partials stay in L2 (GB10 microbenchmark: M=256 14.12 -> 10.40 ms/38L, 0-ULP).
 +            const int slice_cap = ds41::v8_flash_router::flash_slice_cap(M_q, std::min(384, std::max(1, topk_phys_cap_)));
              int max_pos_batch = 0;
              for (int m = 0; m < M_q; ++m) max_pos_batch = std::max(max_pos_batch, h_pos_q[m]);
@@ -12653,7 +12653,7 @@ index 6deccbe..ff272a0 100644
                  (m_wo_cq >= 16) && (kHiddenSize == 5120) && (lw.wo_b.cols == 8192) &&
                  ((reinterpret_cast<uintptr_t>(lw.wo_b.weight) & 15u) == 0u) &&
 -                (env_batch_invariant_exact() == 0 || M > 1024 || force_prefill_kernels);
-+                (env_batch_invariant_exact() == 0 || M > ds41::v8_pf_small_batch::binv_small_max() /* (v8pfs:G4) */ || force_prefill_kernels);
++                (env_batch_invariant_exact() == 0 || M > ds41::v8_pf_small_batch::binv_small_max() /* PF-FAST */ || force_prefill_kernels);
              if (wob_c4_ok) {
                  // Pass 16C: Reuse dead d_q_local_ (zero extra VRAM!) as 12 MiB L2 scratch so
                  // L2-hinted Persist2CTA runs at m_wo_cq < 2048 (PF_4K, CED L20..L36, 8K PP halves) and
@@ -12662,7 +12662,7 @@ index 6deccbe..ff272a0 100644
                  (((reinterpret_cast<uintptr_t>(d_act_scale_) | reinterpret_cast<uintptr_t>(lw.wo_a.scale)) & 1u) == 0u);
              const bool p12_wob_ok =
 -                (!force_prefill_kernels) && (!use_sp_wo_a2a) && (M_q >= 1 && M_q <= 128) &&
-+                (!force_prefill_kernels) && (!use_sp_wo_a2a) && (M_q >= 1 && M_q <= ds41::v8m256::p12_max_m(ds41::v8m256::kP12Wob)) &&  // v8m256:b2o
++                (!force_prefill_kernels) && (!use_sp_wo_a2a) && (M_q >= 1 && M_q <= ds41::v8m256::p12_max_m(ds41::v8m256::kP12Wob)) &&  // DS41_V8_M256_MASK
                  env_decode_fused() && env_tc_decode_gemv() &&
                  ((kHiddenSize & 15) == 0) &&
                  ((reinterpret_cast<uintptr_t>(lw.wo_b.weight) & 15u) == 0u);
@@ -12672,7 +12672,7 @@ index 6deccbe..ff272a0 100644
                      ((!wh_wob_high_m && env_wormhole_low_m()) ||
 -                     (wh_wob_high_m && !require_fp32 && comm_.wormhole_high_m_rsag_enabled && M_q <= ds41::comm::kRingWormholeHighMMaxM));
 +                     (wh_wob_high_m && !require_fp32 && comm_.wormhole_high_m_rsag_enabled &&
-+                      M_q <= ds41::v8_midm::wob_wh_cap(cur_oea_cap_step_, ds41::comm::kRingWormholeHighMMaxM)));  // v8w20:E4
++                      M_q <= ds41::v8_midm::wob_wh_cap(cur_oea_cap_step_, ds41::comm::kRingWormholeHighMMaxM)));  // DS41_V8_MIDM_CLIFFS_MASK
                  ds41::wormhole::WormholeEpilogueSink wh_wob_sink{};
                  if (use_wormhole_wob) {
                      if (!comm_.wormhole_begin_op(M_q, wh_wob_high_m, /*use_pdl=*/false, stream_)) {
@@ -12697,7 +12697,7 @@ index 6deccbe..ff272a0 100644
 +    } else if (ring_wait_l2pf_active && !skip_ring_l2pf_mhc && !force_prefill_kernels && W > 1 &&
 +               ds41::v8_midm::gate_pf(M_q, (l2pf_windows::mask() & l2pf_windows::kAttnArGate) != 0u) &&
 +               lw.ffn_gate_weight.valid() && lw.ffn_gate_weight.dtype == ds41::pack::DTYPE_BF16) {
-+        // tools_v8 W20 (v8w20:E5): DS41_V8_MIDM_CLIFFS_MASK bit 0x4 -> the bf16 router gate alone (3.93 MB) in the
++        // SparkFlash v8: DS41_V8_MIDM_CLIFFS_MASK bit 0x4 -> the bf16 router gate alone (3.93 MB) in the
 +        // attention-AR wait at 42 < M_q <= DS41_V8_MIDM_GATE_PF_MAX_M. No shared_w1 / w3 (the M > 42 cut above
 +        // was measured with them, 2 x 8 MB). Every AR finish path consumes and clears the hint.
 +        comm_.set_next_l2_prefetch(lw.ffn_gate_weight.data,
@@ -12708,7 +12708,7 @@ index 6deccbe..ff272a0 100644
          const size_t sh1_bytes = std::min<size_t>(
              static_cast<size_t>(lw.shared_w1.rows) * lw.shared_w1.cols, 2ULL * 1024 * 1024);
 diff --git a/src/runtime/26_moe.cuh b/src/runtime/26_moe.cuh
-index 31e3d06..faf8fc2 100644
+index 31e3d06..a997d20 100644
 --- a/src/runtime/26_moe.cuh
 +++ b/src/runtime/26_moe.cuh
 @@ -256,15 +256,25 @@ bool Ds41Tp4Runtime::run_moe_sublayer(
@@ -12730,14 +12730,14 @@ index 31e3d06..faf8fc2 100644
 -    const bool wide_sh    = (!force_prefill_kernels) && (M <= 128) && run_shared && env_wide_sh() && (s_aux_ != nullptr);
 -    const bool can_fuse_sh_dec_outer =
 -        (M >= 1 && M <= 128) && tc_dec && ((I_shared & 31) == 0) && ((H & 31) == 0) &&
-+    const bool wide_sh    = (!force_prefill_kernels) && (M <= std::max<int>((oea_cap_active ? 256 : 128), ds41::v8m256::p12_max_m(ds41::v8m256::kP12Shared))) && run_shared && env_wide_sh() && (s_aux_ != nullptr);  // v8m256:b2s
-+    const bool can_fuse_sh_dec_outer =  // v8m256:b2c
++    const bool wide_sh    = (!force_prefill_kernels) && (M <= std::max<int>((oea_cap_active ? 256 : 128), ds41::v8m256::p12_max_m(ds41::v8m256::kP12Shared))) && run_shared && env_wide_sh() && (s_aux_ != nullptr);  // DS41_V8_M256_MASK
++    const bool can_fuse_sh_dec_outer =  // DS41_V8_M256_MASK
 +        (M >= 1 && M <= ds41::v8m256::p12_max_m(ds41::v8m256::kP12Shared)) && tc_dec && ((I_shared & 31) == 0) && ((H & 31) == 0) &&
          ((reinterpret_cast<uintptr_t>(lw.shared_w1.weight) & 15u) == 0u) &&
          ((reinterpret_cast<uintptr_t>(lw.shared_w3.weight) & 15u) == 0u);
      const bool p12_sh_w2_outer =
 -        can_fuse_sh_dec_outer && env_decode_fused() && (!force_prefill_kernels) && (M >= 1 && M <= 128) &&
-+        can_fuse_sh_dec_outer && env_decode_fused() && (!force_prefill_kernels) && (M >= 1 && M <= ds41::v8m256::p12_max_m(ds41::v8m256::kP12Shared)) &&  // v8m256:b2h
++        can_fuse_sh_dec_outer && env_decode_fused() && (!force_prefill_kernels) && (M >= 1 && M <= ds41::v8m256::p12_max_m(ds41::v8m256::kP12Shared)) &&  // DS41_V8_M256_MASK
          ((H & 15) == 0) && (lw.shared_w2.cols == I_shared) &&
          ((reinterpret_cast<uintptr_t>(lw.shared_w2.weight) & 15u) == 0u);
      // Decide P24B before scheduling the shared producer. A disabled Direct-MR
@@ -12747,7 +12747,7 @@ index 31e3d06..faf8fc2 100644
          ((!wh_w2_high_m && env_wormhole_low_m()) ||
 -         (wh_w2_high_m && comm_.wormhole_high_m_rsag_enabled && M <= ds41::comm::kRingWormholeHighMMaxM));
 +         (wh_w2_high_m && comm_.wormhole_high_m_rsag_enabled &&
-+          M <= ds41::v8_midm::moe_wh_cap(oea_cap_active, ds41::comm::kRingWormholeHighMMaxM)));  // v8w20:E3 (mask 0: 96)
++          M <= ds41::v8_midm::moe_wh_cap(oea_cap_active, ds41::comm::kRingWormholeHighMMaxM)));  // mask 0: 96
      // Four-wave Wormhole retains its native W2. Only the W1W3 producer changes there.
      const auto c1_opts = ds41::c1::options();
      // P13C normally owns M=1..3. Honor explicit LPT disable, mode and split
@@ -12756,7 +12756,7 @@ index 31e3d06..faf8fc2 100644
              const bool p13d_sh_ok =
                  env_prefill_attn_opt() && (M > 128 || force_prefill_kernels) &&
 -                (env_batch_invariant_exact() == 0 || M > 1024 || force_prefill_kernels) &&
-+                (env_batch_invariant_exact() == 0 || M > ds41::v8_pf_small_batch::binv_small_max() /* (v8pfs:G6) */ || force_prefill_kernels || ds41::v8m256::k128_active(ds41::v8m256::kK128SharedP13d, M) /* v8m256:b4s */) &&
++                (env_batch_invariant_exact() == 0 || M > ds41::v8_pf_small_batch::binv_small_max() /* PF-FAST */ || force_prefill_kernels || ds41::v8m256::k128_active(ds41::v8m256::kK128SharedP13d, M) /* DS41_V8_M256_MASK */) &&
                  (((reinterpret_cast<uintptr_t>(d_act_scale_) | reinterpret_cast<uintptr_t>(lw.shared_w1.scale) |
                     reinterpret_cast<uintptr_t>(lw.shared_w3.scale)) & 1u) == 0u);
              if (p13d_sh_ok) {
@@ -12765,7 +12765,7 @@ index 31e3d06..faf8fc2 100644
                      d_shared_act_fp8_, d_shared_act_sc_, M, I_shared, H, sh_stream);
              } else if (M >= 129 && env_prefill_opt_enabled() && ((H & 127) == 0) &&
 -                       (env_batch_invariant_exact() == 0 || M > 1024 || force_prefill_kernels) &&
-+                       (env_batch_invariant_exact() == 0 || M > ds41::v8_pf_small_batch::binv_small_max() /* (v8pfs:G6) */ || force_prefill_kernels || ds41::v8m256::k128_active(ds41::v8m256::kK128SharedP13d, M) /* v8m256:b4k */) &&
++                       (env_batch_invariant_exact() == 0 || M > ds41::v8_pf_small_batch::binv_small_max() /* PF-FAST */ || force_prefill_kernels || ds41::v8m256::k128_active(ds41::v8m256::kK128SharedP13d, M) /* DS41_V8_M256_MASK */) &&
                         ((reinterpret_cast<uintptr_t>(d_act_scale_) & 3u) == 0u) &&
                         ((reinterpret_cast<uintptr_t>(lw.shared_w1.scale) & 3u) == 0u) &&
                         ((reinterpret_cast<uintptr_t>(lw.shared_w3.scale) & 3u) == 0u)) {
@@ -12801,7 +12801,7 @@ index 31e3d06..faf8fc2 100644
      const bool p15q_moe_ok =
          use_a4_c4_prefill && env_prefill_opt_enabled() &&
 -        (env_batch_invariant_exact() == 0 || M > 1024 || force_prefill_kernels);
-+        (env_batch_invariant_exact() == 0 || M > ds41::v8_pf_small_batch::binv_small_max() /* (v8pfs:G6) */ || force_prefill_kernels);
++        (env_batch_invariant_exact() == 0 || M > ds41::v8_pf_small_batch::binv_small_max() /* PF-FAST */ || force_prefill_kernels);
      const bool use_w1w3_m96 =
          (!use_p16h_hybrid_a4) && p15q_moe_ok && env_prefill_w1w3_m96() && (M >= 1024) && ((I_rank % 192) == 0) && ((H % 128) == 0);
      const bool use_w2_zipf =
@@ -12834,13 +12834,13 @@ index 31e3d06..faf8fc2 100644
          const bool p13d_router_ok =
              env_prefill_attn_opt() && (M_router > 128 || force_prefill_kernels) &&
 -            (env_batch_invariant_exact() == 0 || M > 1024 || force_prefill_kernels) &&
-+            (env_batch_invariant_exact() == 0 || M > ds41::v8_pf_small_batch::binv_small_max() /* (v8pfs:G6) */ || force_prefill_kernels) &&
++            (env_batch_invariant_exact() == 0 || M > ds41::v8_pf_small_batch::binv_small_max() /* PF-FAST */ || force_prefill_kernels) &&
              (lw.ffn_gate_weight.dtype == ds41::pack::DTYPE_BF16) &&
              ((H & 63) == 0) && ((kNumRoutedExperts & 1) == 0) &&
              (((reinterpret_cast<uintptr_t>(x_router) | reinterpret_cast<uintptr_t>(lw.ffn_gate_weight.data)) & 15u) == 0u);
          if (M_router > 0 && !router_ready) {
 -            if (p13d_router_ok) {
-+            // tools_v8 W9 (v8w9:E6): DS41_V8_ROUTER_WIDE=1 -> wide-grid w8 tiles at M=33..256, 0-ULP vs the 64x128 opt
++            // SparkFlash v8: DS41_V8_ROUTER_WIDE=1 -> wide-grid w8 tiles at M=33..256, 0-ULP vs the 64x128 opt
 +            // kernel. Gated so the base would run that kernel: p13d, or launch_linear_dense's tc branch (tc_decode on,
 +            // M 33..256, N 384) taking its opt sub-branch (prefill_attn_opt on, K % 64, 16-B aligned x and W).
 +            if (ds41::v8_flash_router::router_wide_ok(M_router, H, lw.ffn_gate_weight.dtype == ds41::pack::DTYPE_BF16,
@@ -12874,7 +12874,7 @@ index 31e3d06..faf8fc2 100644
                  const bool p13d_sh_ok =
                      env_prefill_attn_opt() && (M > 128 || force_prefill_kernels) &&
 -                    (env_batch_invariant_exact() == 0 || M > 1024 || force_prefill_kernels) &&
-+                    (env_batch_invariant_exact() == 0 || M > ds41::v8_pf_small_batch::binv_small_max() /* (v8pfs:G6) */ || force_prefill_kernels || ds41::v8m256::k128_active(ds41::v8m256::kK128SharedP13d, M) /* v8m256:b4s */) &&
++                    (env_batch_invariant_exact() == 0 || M > ds41::v8_pf_small_batch::binv_small_max() /* PF-FAST */ || force_prefill_kernels || ds41::v8m256::k128_active(ds41::v8m256::kK128SharedP13d, M) /* DS41_V8_M256_MASK */) &&
                      ((H & 63) == 0) && ((I_shared & 63) == 0) &&
                      (((reinterpret_cast<uintptr_t>(d_act_scale_) | reinterpret_cast<uintptr_t>(lw.shared_w1.scale) |
                         reinterpret_cast<uintptr_t>(lw.shared_w3.scale)) & 1u) == 0u);
@@ -12883,7 +12883,7 @@ index 31e3d06..faf8fc2 100644
                          d_shared_act_fp8_, d_shared_act_sc_, M, I_shared, H, stream_);
                  } else if (M >= 129 && env_prefill_opt_enabled() && ((H & 127) == 0) &&
 -                    (env_batch_invariant_exact() == 0 || M > 1024 || force_prefill_kernels) &&
-+                    (env_batch_invariant_exact() == 0 || M > ds41::v8_pf_small_batch::binv_small_max() /* (v8pfs:G6) */ || force_prefill_kernels || ds41::v8m256::k128_active(ds41::v8m256::kK128SharedP13d, M) /* v8m256:b4k */) &&
++                    (env_batch_invariant_exact() == 0 || M > ds41::v8_pf_small_batch::binv_small_max() /* PF-FAST */ || force_prefill_kernels || ds41::v8m256::k128_active(ds41::v8m256::kK128SharedP13d, M) /* DS41_V8_M256_MASK */) &&
                      ((reinterpret_cast<uintptr_t>(d_act_scale_) & 3u) == 0u) &&
                      ((reinterpret_cast<uintptr_t>(lw.shared_w1.scale) & 3u) == 0u) &&
                      ((reinterpret_cast<uintptr_t>(lw.shared_w3.scale) & 3u) == 0u)) {
@@ -12891,7 +12891,7 @@ index 31e3d06..faf8fc2 100644
                        ds41::prefill_p24a::env_w2_p24a_l2pin_mb())
                  : ds41::prefill_p24a::P24aL2PinPlan{};
  
-+            // tools_v8 W22 (v8pv2:E4): DS41_V8_PREFILL_V2_MASK bit 1 = TP-1M (Turbo, lossy). W3 TP-1's BF16
++            // SparkFlash v8: DS41_V8_PREFILL_V2_MASK bit 1 = TP-1M (Turbo, lossy). TP-1's BF16
 +            // quarters (P24aBf16Tx + w2_direct_mr_wait_reduce_bf16q) for the P24A single-batch W2 below. The
 +            // ring moves bytes, so reserve / signal get q/2 FP32-sized elements (pad offsets likewise); local
 +            // quarters keep their FP32 band offsets and use the first half. Any failed precondition = FP32.
@@ -12926,8 +12926,8 @@ index 31e3d06..faf8fc2 100644
 -                                    H, nt0, cur_nt, dmr_bcols, b * dmr_bcols, false, cur_nt,
 -                                    ring_ds, desc_idx, dmr_q_rows, 0, 0, 0, nullptr, 0, M, dmr_c4_off, 0,
 -                                    d_shared_act_fp8_, d_shared_act_sc_, lw.shared_w2.weight, lw.shared_w2.scale, M);
-+                        // tools_v8 W22 (v8pv2:E10): TxT = P24aBf16Tx when TP-1M armed (pv2_bf16), else
-+                        // P24aRawTx, which is the template default: the same <D, F> instantiation as v8-rc1.
++                        // SparkFlash v8: TxT = P24aBf16Tx when TP-1M armed (pv2_bf16), else
++                        // P24aRawTx, which is the template default: the same <D, F> instantiation as before.
 +                        auto pv2_p24a_sb = [&](auto pv2_tx) {
 +                            using TxT = decltype(pv2_tx);
 +                            (void)pv2_tx;
@@ -13008,7 +13008,7 @@ index 31e3d06..faf8fc2 100644
                  }
                  ++comm_seq_;
 -                if (!comm_.w2_direct_mr_signal_tx(dmr_q_el, comm_stream_, desc_idx)) {
-+                if (!comm_.w2_direct_mr_signal_tx(pv2_q_el, comm_stream_, desc_idx)) {  // tools_v8 W22 (v8pv2:E5)
++                if (!comm_.w2_direct_mr_signal_tx(pv2_q_el, comm_stream_, desc_idx)) {  // SparkFlash v8
                      if (err_out) *err_out = "Direct-MR W2 signal_tx failed";
                      return false;
                  }
@@ -13018,7 +13018,7 @@ index 31e3d06..faf8fc2 100644
                      if (!comm_.w2_direct_mr_reserve_tx(
 -                            static_cast<uint32_t>(b + 1), dmr_q_el,
 -                            direct_mr_plan.pad_zero_start_elem, direct_mr_plan.pad_zero_count,
-+                            static_cast<uint32_t>(b + 1), pv2_q_el,  // tools_v8 W22 (v8pv2:E6)
++                            static_cast<uint32_t>(b + 1), pv2_q_el,  // SparkFlash v8
 +                            pv2_pz_start, pv2_pz_count,
                              d_local_q_next, comm_stream_, direct_mr_plan.pad_rank_mask) ||
                          !check_cuda(cudaEventRecord(sp_w2_tx_ev_[b + 1], comm_stream_), "sp_w2_tx_ev record", err_out)) {
@@ -13028,7 +13028,7 @@ index 31e3d06..faf8fc2 100644
                  }
                  if (!dmr_lag1) {
 -                    if (!comm_.w2_direct_mr_wait_reduce(
-+                    // tools_v8 W22 (v8pv2:E7): BF16 quarters when TP-1M armed
++                    // SparkFlash v8: BF16 quarters when TP-1M armed
 +                    if (!(pv2_bf16 ? comm_.w2_direct_mr_wait_reduce_bf16q : comm_.w2_direct_mr_wait_reduce)(
                              d_local_q_b, reinterpret_cast<uint16_t*>(sp_bf16_dst), nullptr,
                              dmr_q_el, H, dmr_bcols, b * dmr_bcols, 0, comm_stream_, 0ull)) {
@@ -13038,7 +13038,7 @@ index 31e3d06..faf8fc2 100644
                  } else if (b > 0) {
                      float* d_local_q_prev = d_moe_out + static_cast<size_t>(b - 1) * dmr_q_el;
 -                    if (!comm_.w2_direct_mr_wait_reduce(
-+                    // tools_v8 W22 (v8pv2:E8): BF16 quarters when TP-1M armed
++                    // SparkFlash v8: BF16 quarters when TP-1M armed
 +                    if (!(pv2_bf16 ? comm_.w2_direct_mr_wait_reduce_bf16q : comm_.w2_direct_mr_wait_reduce)(
                              d_local_q_prev, reinterpret_cast<uint16_t*>(sp_bf16_dst), nullptr,
                              dmr_q_el, H, dmr_bcols, (b - 1) * dmr_bcols, 0, comm_stream_, 1ull)) {
@@ -13048,7 +13048,7 @@ index 31e3d06..faf8fc2 100644
                  const int last_b = dmr_bands - 1;
                  float* d_local_q_last = d_moe_out + static_cast<size_t>(last_b) * dmr_q_el;
 -                if (!comm_.w2_direct_mr_wait_reduce(
-+                // tools_v8 W22 (v8pv2:E9): BF16 quarters when TP-1M armed
++                // SparkFlash v8: BF16 quarters when TP-1M armed
 +                if (!(pv2_bf16 ? comm_.w2_direct_mr_wait_reduce_bf16q : comm_.w2_direct_mr_wait_reduce)(
                          d_local_q_last, reinterpret_cast<uint16_t*>(sp_bf16_dst), nullptr,
                          dmr_q_el, H, dmr_bcols, last_b * dmr_bcols, 0, comm_stream_, 0ull)) {
@@ -13075,7 +13075,7 @@ index 31e3d06..faf8fc2 100644
                      d_moe_sparse_ei_, d_moe_num_sparse_,
                      d_moe_dense_tile_ei_, d_moe_dense_tile_moff_, d_moe_num_dense_tiles_,
                      d_moe_work_ctr_ + 0);
-+                // tools_v8 W17 (v8w17:E4): DS41_V8_W1W3_CONC=1 -> sparse p13c<16> on s_moe_conc_ concurrent with the
++                // SparkFlash v8: DS41_V8_W1W3_CONC=1 -> sparse p13c<16> on s_moe_conc_ concurrent with the
 +                // dense a4_opt on stream_ (bench hyb16_a4m128_conc protocol). 0-ULP: the split gives each expert to
 +                // one side, each side writes only its experts' CSR rows, only p13c uses d_moe_work_ctr_ + 0.
 +                const bool v8_conc = (s_moe_conc_ != nullptr) && !force_prefill_kernels && !sp_active && ds41::v8_w1w3_conc::use(M);
@@ -13097,7 +13097,7 @@ index 31e3d06..faf8fc2 100644
                      lw.experts.d_w1_ptrs, lw.experts.d_s1_ptrs, lw.experts.d_s1_offs,
                      lw.experts.d_w3_ptrs, lw.experts.d_s3_ptrs, lw.experts.d_s3_offs,
                      d_moe_act_fp8_, d_moe_act_sc_, H, I_rank);
-+                // tools_v8 W17 (v8w17:E5): join before prof_end, finish_shared and W2 (W2 reads d_moe_act_*).
++                // SparkFlash v8: join before prof_end, finish_shared and W2 (W2 reads d_moe_act_*).
 +                if (v8_conc && (!check_cuda(cudaEventRecord(ev_moe_conc_join_, s_moe_conc_), "v8w17 record join", err_out) ||
 +                                !check_cuda(cudaStreamWaitEvent(stream_, ev_moe_conc_join_, 0), "v8w17 wait join", err_out))) {
 +                    return false;
@@ -13116,14 +13116,14 @@ index 31e3d06..faf8fc2 100644
 +                           d_expert_rows_, d_pair_slot_, run_shared ? d_shared_out_ : nullptr,
 +                           d_moe_out, d_moe_ticket_, d_moe_work_ctr_ + 1, d_moe_pair_out_,
 +                           M, I_rank, H, sm_count_, stream_)) {
-+                // tools_v8 W18 (v8w18:E5): DS41_V8_W2_SUPER=1|2 launched w2_super_kernel (BM 64, N 128, nt-major) at
++                // SparkFlash v8: DS41_V8_W2_SUPER=1|2 launched w2_super_kernel (BM 64, N 128, nt-major) at
 +                // MIN_M <= M <= 256. Otherwise it returned false without launching and the branch below runs as
-+                // before. OEA only (Lossless U=384 has ~4 rows/expert, where BM=64 loses). Precedes W13 when both on.
++                // before. OEA only (Lossless U=384 has ~4 rows/expert, where BM=64 loses). Precedes w2_wide when both on.
              } else {
                  ds41::decode_moe_opt::launch_decode_w2_fused_combine_p13c(
                      d_moe_act_fp8_, d_moe_act_sc_, d_expert_offs_, d_active_exp_, num_active,
 diff --git a/src/runtime/27_layer_forward.cuh b/src/runtime/27_layer_forward.cuh
-index 09ec9f8..a9cceb7 100644
+index 09ec9f8..d3eb288 100644
 --- a/src/runtime/27_layer_forward.cuh
 +++ b/src/runtime/27_layer_forward.cuh
 @@ -82,6 +82,12 @@ bool Ds41Tp4Runtime::forward_single_layer_impl(
@@ -13155,7 +13155,7 @@ index 09ec9f8..a9cceb7 100644
          } else if (has_split40_w) {
              const void* w_ptr = use_onthefly ? fn.data : static_cast<const void*>(hilo_ptr);
 +            // DS41_V8_MHC_N24 (include/ds41_v8_mhc_n24.cuh): one CTA per (16*RT rows, all 24 cols, K-slice),
-+            // h4 read once, per-m-tile Sinkhorn. 0-ULP vs the 128-row loop below (bench_mhc_split40_n24).
++            // h4 read once, per-m-tile Sinkhorn. 0-ULP vs the 128-row loop below (GB10 microbenchmark).
 +            if (use_onthefly && v8_mhc_n24::variant() != v8_mhc_n24::kOff && m_rows >= v8_mhc_n24::min_m() &&
 +                m_rows <= ds41::mhc_behind_ar::kMhcSplitScratchMaxM) {
 +                const int n24_chunk = fuse_sk ? std::min(m_rows, ds41::mhc_behind_ar::kMhcSplitScratchMaxM) : m_rows;
@@ -13182,7 +13182,7 @@ index 09ec9f8..a9cceb7 100644
  
      const bool binv_mhc_smallm =
 -        (env_batch_invariant_exact() > 0) && (!force_prefill_kernels) && (!sp_active) && (M <= 1024);
-+        (env_batch_invariant_exact() > 0) && (!force_prefill_kernels) && (!sp_active) && (M <= ds41::v8_pf_small_batch::binv_small_max());  // tools_v8 W25 (v8pfs:G7)
++        (env_batch_invariant_exact() > 0) && (!force_prefill_kernels) && (!sp_active) && (M <= ds41::v8_pf_small_batch::binv_small_max());  // SparkFlash v8
  
      auto launch_mhc_proj = [&](const __nv_bfloat16* h4_src, const DenseTensorView& fn,
                                 const __nv_bfloat16* hilo_ptr = nullptr, bool rsqrt_ready = false,
@@ -13191,11 +13191,11 @@ index 09ec9f8..a9cceb7 100644
          // strictly behind Attention's RoCE AllReduce (after Engram mutation!).
          // DS41_GLP_FUSED: Layer L-1 already wrote this exact pre-mix/RMSNorm/MXFP8 output.
 -        if (!glp_attn_x_ready) {
-+        // tools_v8 W14b (v8w14:L1): DS41_V8_RSQRT_CERT_MASK (0 = the original launches below).
++        // SparkFlash v8: DS41_V8_RSQRT_CERT_MASK (0 = the original launches below).
 +        //   bit 1: glp_attn_x_ready <=> Layer L-1 ran the GLP boundary launch (29 never fuses into an Engram
 +        //          layer or a DSpark tap; Step 0a is skipped: glp_pre_applied), and with bit 1 that launch is the
 +        //          cert twin, which also wrote d_mhc_rsqrt_ of this d_h4. Nothing writes d_h4 or d_mhc_rsqrt_ in
-+        //          between, so the task skips its rsqrt launch. glp_pre_applied is re-checked (Critic-W14 LOW-2):
++        //          between, so the task skips its rsqrt launch. glp_pre_applied is re-checked:
 +        //          a caller that sets only glp_attn_x_ready must not reuse a stale rsqrt.
 +        //   bit 2: certified C1 rsqrt (FF-certified, or the verbatim FP64 order).
 +        //   bit 8: certified C3 pre-mix RMSNorm+MXFP8 (own bit: A/B 0x3 vs 0xb).
@@ -13254,7 +13254,7 @@ index 09ec9f8..a9cceb7 100644
          }
          if (!sp_active && env_prefill_discard_l2() &&
 -            (env_batch_invariant_exact() == 0 || M_q > 1024 || force_prefill_kernels) && M_q >= 256) {
-+            (env_batch_invariant_exact() == 0 || M_q > ds41::v8_pf_small_batch::binv_small_max() /* (v8pfs:G8) */ || force_prefill_kernels) && M_q >= 256) {
++            (env_batch_invariant_exact() == 0 || M_q > ds41::v8_pf_small_batch::binv_small_max() /* PF-FAST */ || force_prefill_kernels) && M_q >= 256) {
              ds41::prefill_p15o::launch_p15o_discard_l2_range(
                  d_sub_out_, static_cast<size_t>(M_q) * static_cast<size_t>(H) * sizeof(float), stream_);
          }
@@ -13311,7 +13311,7 @@ index 09ec9f8..a9cceb7 100644
                  (glp_fuse_next_lw->attn_norm.dtype == ds41::pack::DTYPE_BF16) &&
                  (glp_fuse_next_lw->attn_norm.data != nullptr);
 -            if (glp_fuse_here) {
-+            // tools_v8 W14 (v8w14:L2): DS41_V8_RSQRT_CERT_MASK bit 1 -> the cert twins: the same outputs, plus Layer
++            // SparkFlash v8: DS41_V8_RSQRT_CERT_MASK bit 1 -> the cert twins: the same outputs, plus Layer
 +            // L+1's d_mhc_rsqrt_ of the d_h4 rows written here (all M rows: glp_fuse_here needs M_q == M).
 +            const bool v8rc_boundary = ds41::v8_rsqrt_cert::on(ds41::v8_rsqrt_cert::kBitGlpBoundary);
 +            if (glp_fuse_here && v8rc_boundary && glp_row_mask_ != nullptr) {
@@ -13363,7 +13363,7 @@ index 09ec9f8..a9cceb7 100644
                  return false;
              }
 diff --git a/src/runtime/28_prefill_pingpong.cuh b/src/runtime/28_prefill_pingpong.cuh
-index b35b37f..bb6a460 100644
+index b35b37f..6c86652 100644
 --- a/src/runtime/28_prefill_pingpong.cuh
 +++ b/src/runtime/28_prefill_pingpong.cuh
 @@ -540,8 +540,17 @@ bool Ds41Tp4Runtime::forward_prefill_pingpong_range(
@@ -13388,7 +13388,7 @@ index b35b37f..bb6a460 100644
              struct PendingH16DmrDrain {
                  bool active = false;
                  bool lag1_pending = false;
-+                bool bf16q = false;  // tools_v8 W3 TP-1: deferred quarters are BF16
++                bool bf16q = false;  // SparkFlash v8 TP-1: deferred quarters are BF16
                  float* d_local_q_last = nullptr;
                  uint16_t* dst_bf16 = nullptr;
                  size_t q_el = 0u;
@@ -13412,7 +13412,7 @@ index b35b37f..bb6a460 100644
                          ds41::prefill_p24a::env_w2_p24a_enabled(),
                          ds41::prefill_p24a::env_w2_p24a_early_reserve(),
                          static_cast<bool>(comm_.w2_direct_mr_reserve_tx_ahead), dmr_bands);
-+                    // tools_v8 W3 TP-1 (DS41_TURBO_PREFILL bit 1, Turbo only): BF16 quarters. The ring
++                    // SparkFlash v8 TP-1 (DS41_TURBO_PREFILL bit 1, Turbo only): BF16 quarters. The ring
 +                    // moves bytes only, so it is told q/2 FP32-sized elements (pad offsets likewise);
 +                    // local quarters keep their FP32 band offsets and use the first half.
 +                    const bool tp_bf16 =
@@ -13463,7 +13463,7 @@ index b35b37f..bb6a460 100644
 -                                            ds41::p37b::reuse_w2_weights());
 +                                            ds41::p37b::reuse_w2_weights(), tx);
 +                                };
-+                                // tools_v8 W3 TP-1: FRESH_BAND kernels stay raw FP32 (static_assert).
++                                // SparkFlash v8 TP-1: FRESH_BAND kernels stay raw FP32 (static_assert).
 +                                auto launch_fence = [&](auto discard, auto fused, auto fresh, auto one_fence) {
 +                                    if constexpr (!decltype(fresh)::value) {
 +                                        if (tp_bf16) return launch_fence_tx(discard, fused, fresh, one_fence, P24aBf16Tx{});
@@ -13514,7 +13514,7 @@ index b35b37f..bb6a460 100644
                              defer_out->bcols          = dmr_bcols;
                              defer_out->col_base       = last_bd * dmr_bcols;
                              defer_out->ev_w2_rs       = mb.ev_w2_rs;
-+                            defer_out->bf16q          = tp_bf16;  // tools_v8 W3 TP-1
++                            defer_out->bf16q          = tp_bf16;  // SparkFlash v8 TP-1
                          } else {
                              ds41::pp_prof::ScopeGuard sg_cw2(pp_prof, L, ds41::pp_prof::Stage::kCommW2Rs, comm_stream_);
 -                            if (!comm_.w2_direct_mr_wait_reduce(
@@ -13523,7 +13523,7 @@ index b35b37f..bb6a460 100644
                                      dmr_q_el, H, dmr_bcols, last_bd * dmr_bcols, 0, comm_stream_, 0ull)) {
                                  if (err_out) *err_out = "pp H16 Direct-MR wait_reduce(drain) failed";
 diff --git a/src/runtime/29_decode_forward.cuh b/src/runtime/29_decode_forward.cuh
-index d9a0c04..a51e90d 100644
+index d9a0c04..5c6fcf9 100644
 --- a/src/runtime/29_decode_forward.cuh
 +++ b/src/runtime/29_decode_forward.cuh
 @@ -53,12 +53,13 @@ bool Ds41Tp4Runtime::run_decode_graph_segment(
@@ -13564,7 +13564,7 @@ index d9a0c04..a51e90d 100644
 -                    d_cert_coarse_, d_cert_best_lb_, d_cert_surv_ids_, d_cert_n_surv_,
 -                    d_arg_scores_, d_arg_ids_, M, V_local, kHiddenSize, vocab_off, stream_,
 -                    false, use_lo4_ref);
-+                // v8 W4 F2b (DS41_V8_F2B_CERT_HEAD=1): yhat for all M rows in ONE INT8 head launch into
++                // v8 F2b (DS41_V8_F2B_CERT_HEAD=1): yhat for all M rows in ONE INT8 head launch into
 +                // d_logits_local_ (unused in this branch), then pass1 + rescore on ceil(M/64) even chunks of
 +                // 33..64 rows that read it in place. Same yhat bits (same MMA chain per element), and
 +                // certified selection is row-local, so arg_scores/arg_ids match the C5 F2 loop below.
@@ -13666,7 +13666,7 @@ index d9a0c04..a51e90d 100644
      std::string* err_out,
      uint32_t prompt_total_len
  ) {
-+    // tools_v8 W25 (v8pfs:R1): consume the one-shot PF-FAST request on every path, early returns included.
++    // SparkFlash v8: consume the one-shot PF-FAST request on every path, early returns included.
 +    const bool pfs_requested = pending_pf_fast_;
 +    pending_pf_fast_ = false;
      if (!initialized_) {
@@ -13676,7 +13676,7 @@ index d9a0c04..a51e90d 100644
              vis_scope_guard.rt = this;
          }
      }
-+    // tools_v8 W25 (v8pfs:R2): DS41_V8_PF_FAST_MIN_M. A pure prefill forward with min_m <= M <= 1024 and no image
++    // SparkFlash v8: DS41_V8_PF_FAST_MIN_M. A pure prefill forward with min_m <= M <= 1024 and no image
 +    // rows lowers the BINV small-M ceiling to min_m - 1 until this call returns. min_m = 0: never armed.
 +    const ds41::v8_pf_small_batch::Scope pfs_scope(
 +        ds41::v8_pf_small_batch::eligible(ds41::v8_pf_small_batch::env_min_m(), pfs_requested,
@@ -13710,7 +13710,7 @@ index d9a0c04..a51e90d 100644
          size_t want_pin = 0u;
          if (env_prefill_w2_l2pin() &&
 -            (env_batch_invariant_exact() == 0 || M > 1024 || M >= 16384)) {
-+            (env_batch_invariant_exact() == 0 || M > ds41::v8_pf_small_batch::binv_small_max() /* (v8pfs:G9) */ || M >= 16384)) {
++            (env_batch_invariant_exact() == 0 || M > ds41::v8_pf_small_batch::binv_small_max() /* PF-FAST */ || M >= 16384)) {
              const size_t p15q_pin = (M >= 16384) ? std::min<size_t>(16u * 1024u * 1024u, l2_persist_max_bytes_)
                                                   : l2_persist_max_bytes_;
              const char* sp_e = std::getenv("DS41_SP_PREFILL");
@@ -13789,7 +13789,7 @@ index d9a0c04..a51e90d 100644
 +    cur_oea_row_weights_dev_ = (oea_cap_step && use_dec_meta_slab && d_dec_meta_slab_)
 +        ? d_dec_meta_slab_->oea_row_weight : nullptr;
 +    OeaCapScopeGuard oea_cap_guard{this};
-+    // tools_v8 W2 bit 4 (v8m256:b4g): Turbo multi-slot steps only; C1 and prefill keep BINV kernels.
++    // SparkFlash v8 M256 bit 4: Turbo multi-slot steps only; C1 and prefill keep BINV kernels.
 +    ds41::v8m256::K128Scope v8_k128_scope{oea_cap_step && M > 128};
 +
      // =========================================================================
@@ -13810,7 +13810,7 @@ index d9a0c04..a51e90d 100644
      // (fixed_splits=3 on global FlashAttention + ascending-K MMA). Only force prefill kernels when M > 1024
      // (under BINV=1) or M > 128 (under BINV=0), matching lctx_flash_binv's exact boundary!
 -    const int ced_prefill_floor = (env_batch_invariant_exact() > 0) ? 1024 : 128;
-+    // tools_v8 W25 (v8pfs:G10): an armed PF-FAST forward forces CED tail layers like an M > 1024 chunk.
++    // SparkFlash v8: an armed PF-FAST forward forces CED tail layers like an M > 1024 chunk.
 +    const int ced_prefill_floor = (env_batch_invariant_exact() > 0) ? ds41::v8_pf_small_batch::binv_small_max() : 128;
      const bool ced_force_prefill = ced_active && ced_exact_trim && (M > ced_prefill_floor);
  
@@ -13845,11 +13845,11 @@ index d9a0c04..a51e90d 100644
                  const bool cur_prefill_mhc =
                      (ced_force_prefill && (L >= 20) && (env_batch_invariant_exact() > 0 || cur_M_q > 96)) ||
 -                    (cur_M_q > 128 && !(env_batch_invariant_exact() > 0 && cur_M_q <= 1024));
-+                    (cur_M_q > 128 && !(env_batch_invariant_exact() > 0 && cur_M_q <= ds41::v8_pf_small_batch::binv_small_max()));  // tools_v8 W25 (v8pfs:G11)
++                    (cur_M_q > 128 && !(env_batch_invariant_exact() > 0 && cur_M_q <= ds41::v8_pf_small_batch::binv_small_max()));  // SparkFlash v8
                  const bool next_prefill_mhc =
                      (ced_force_prefill && (L + 1 >= 20) && (env_batch_invariant_exact() > 0 || next_m_q > 96)) ||
 -                    (next_m_win > 128 && !(env_batch_invariant_exact() > 0 && next_m_win <= 1024));
-+                    (next_m_win > 128 && !(env_batch_invariant_exact() > 0 && next_m_win <= ds41::v8_pf_small_batch::binv_small_max()));  // tools_v8 W25 (v8pfs:G12)
++                    (next_m_win > 128 && !(env_batch_invariant_exact() > 0 && next_m_win <= ds41::v8_pf_small_batch::binv_small_max()));  // SparkFlash v8
                  if ((next_win_off > off_q_layer) ||
                      (!cur_prefill_mhc && (compute_ced_compute_off(L + 1, next_win_off) > next_win_off)) ||
                      (cur_prefill_mhc != next_prefill_mhc)) {
@@ -13879,14 +13879,14 @@ index d9a0c04..a51e90d 100644
          if (cur_M_q == 0) {
              ced_stopped_early = true;
 diff --git a/src/runtime/30_dspark_window.cuh b/src/runtime/30_dspark_window.cuh
-index 19c49c7..94bedcf 100644
+index 19c49c7..a271bd4 100644
 --- a/src/runtime/30_dspark_window.cuh
 +++ b/src/runtime/30_dspark_window.cuh
 @@ -562,6 +562,15 @@ bool Ds41Tp4Runtime::commit_dspark_window_from_batch(
          return commit_staged_seed(slot_ids, batch_rows, positions, count, err_out);
      }
  
-+    // tools_v8 W21 (v8w21:B1): DS41_V8_DSPARK_TURBO_MASK bit 2. A 129..256-row commit cannot be deferred whole
++    // SparkFlash v8: DS41_V8_DSPARK_TURBO_MASK bit 2. A 129..256-row commit cannot be deferred whole
 +    // (kMaxMetaCommit = 128): commit rows [0, head) eagerly now and defer the last 128. The rows are distinct
 +    // (slot, position) pairs (<= kMaxWideCopyK + 1 rows per slot), so the window bytes are the same, and the host
 +    // window state is recorded in the original row order (head rows here, tail rows at defer time).
@@ -13899,7 +13899,7 @@ index 19c49c7..94bedcf 100644
      // Safety: automatically flushed before any intervening `forward_tokens` / `checkpoint_slot_state` /
      // `restore_slot_state` / `flush_pending_dspark_seed`, and slot-predicated on reset/truncate.
 diff --git a/src/runtime/31_dspark_body.cuh b/src/runtime/31_dspark_body.cuh
-index 48084b0..4f45d0a 100644
+index 48084b0..738104b 100644
 --- a/src/runtime/31_dspark_body.cuh
 +++ b/src/runtime/31_dspark_body.cuh
 @@ -37,7 +37,7 @@ bool Ds41Tp4Runtime::run_dspark_body_eager(
@@ -13915,9 +13915,9 @@ index 48084b0..4f45d0a 100644
                  return run_dspark_moe_sublayer(mtp_idx, M_cur, d_x_norm_, d_sub_out_, err_out);
              }
              if (out_used_fast_moe) *out_used_fast_moe = true;
-+            // tools_v8 W24 (v8w24:R1): DS41_V8_DSPARK_FAST_MASK bit 1 runs the routed W1W3 on the target's Pass 16H
++            // SparkFlash v8: DS41_V8_DSPARK_FAST_MASK bit 1 runs the routed W1W3 on the target's Pass 16H
 +            // hybrid: split, p13c<16> for experts with <= 16 rows, a4_opt<128> (one weight read) for the rest. Bit 2
-+            // puts the sparse side on s_moe_conc_ (W17 fork/join). Same kernels, buffers and geometry as 26_moe.cuh
++            // puts the sparse side on s_moe_conc_ (DS41_V8_W1W3_CONC fork/join). Same kernels, buffers and geometry as 26_moe.cuh
 +            // use_p16h_hybrid_p13c with kTopK -> kDsparkTopK. The members below are the ones both callers pass to
 +            // launch_dspark_moe_w1w3. Off (stock dispatch) unless every gate holds. 0-ULP: ds41_v8_dspark_fast.hpp.
 +            struct V8w24HybCtx {
@@ -13973,7 +13973,7 @@ index 48084b0..4f45d0a 100644
                      lw.experts.d_w3_ptrs, lw.experts.d_s3_ptrs, lw.experts.d_s3_offs,
                      d_moe_act_fp8_, d_moe_act_sc_, M_cur, E_mtp, kDsparkTopK, H, I_rank, sm_count_,
 -                    d_num_active_, d_moe_work_ctr_ + 0, stream_);
-+                    d_num_active_, d_moe_work_ctr_ + 0, stream_, v8w24_hook);  // tools_v8 W24 (v8w24:R2)
++                    d_num_active_, d_moe_work_ctr_ + 0, stream_, v8w24_hook);  // SparkFlash v8
                  if (overlap_sh) {
                      cudaStreamWaitEvent(stream_, ev_shared_done_, 0);
                  }
@@ -13982,12 +13982,12 @@ index 48084b0..4f45d0a 100644
                      overlap_sh ? ev_shared_done_ : nullptr,
                      sh_fp4,
 -                    w2_dmr_sink);
-+                    w2_dmr_sink, v8w24_hook);  // tools_v8 W24 (v8w24:R3)
++                    w2_dmr_sink, v8w24_hook);  // SparkFlash v8
              }
              if (!check_cuda(cudaGetLastError(), "run_dspark_moe_p15d", err_out)) return false;
              stamp_dspark_body(mtp_idx, DsparkStepProfile::MoeAr);
 diff --git a/src/runtime/32_dspark_draft.cuh b/src/runtime/32_dspark_draft.cuh
-index 52cebf2..f366a54 100644
+index 52cebf2..1b625df 100644
 --- a/src/runtime/32_dspark_draft.cuh
 +++ b/src/runtime/32_dspark_draft.cuh
 @@ -99,7 +99,14 @@ bool Ds41Tp4Runtime::draft_dspark_block(
@@ -13995,7 +13995,7 @@ index 52cebf2..f366a54 100644
          if (prep_detail) stamp(DsparkStepProfile::kStamps + mark);
      };
 -    const bool had_seed = has_pending_dspark_seed();
-+    // tools_v8 W21 (v8w21:A1): DS41_V8_DSPARK_TURBO_MASK bit 1 leaves a deferred verify-row window commit pending
++    // SparkFlash v8: DS41_V8_DSPARK_TURBO_MASK bit 1 leaves a deferred verify-row window commit pending
 +    // here so the Pass 17F.2 prologue (C_pad > 0) consumes it. Every later path consumes or flushes it before the
 +    // body: SWA-miss seeding, the p17f slab branch, the legacy full-graph branch and the fallback path.
 +    const bool v8w21_keep_commit =
@@ -14011,7 +14011,7 @@ index 52cebf2..f366a54 100644
      // Pass 16J/17H.5: Flush any deferred post-prefill DSpark SWA seed right before first draft!
      if (had_seed) {
 -        if (!flush_pending_dspark_seed(err_out)) return false;
-+        // tools_v8 W21 (v8w21:A2): seeds only; flush_pending_dspark_seed ends with the window commit, so hide it.
++        // SparkFlash v8: seeds only; flush_pending_dspark_seed ends with the window commit, so hide it.
 +        if (v8w21_keep_commit) pending_batch_win_commit_ = false;
 +        const bool v8w21_seed_ok = flush_pending_dspark_seed(err_out);
 +        if (v8w21_keep_commit) pending_batch_win_commit_ = true;
@@ -14030,7 +14030,7 @@ index 52cebf2..f366a54 100644
      dspark_conf_x_pre_ptr_ = (will_use_p15d_body && body_needs_conf) ? d_o_local_ : d_h4_b_;
 diff --git a/tests/test_gate2_glp_mask_gpu.cu b/tests/test_gate2_glp_mask_gpu.cu
 new file mode 100644
-index 0000000..5de9260
+index 0000000..3466093
 --- /dev/null
 +++ b/tests/test_gate2_glp_mask_gpu.cu
 @@ -0,0 +1,336 @@
@@ -14048,7 +14048,7 @@ index 0000000..5de9260
 +// Build (same flags as test_glp_fused_gpu):
 +//   $(NVCC) $(NVCC_FLAGS) $(LIB_CUDA_DEFS) tests/test_gate2_glp_mask_gpu.cu src/ds41_glp.cpp \
 +//       -libverbs -lcuda -ldl -o build/test_gate2_glp_mask_gpu
-+#ifndef GATE2_STUB_PREAMBLE  // the patcher's clang -x cuda syntax check swaps in declaration stubs
++#ifndef GATE2_STUB_PREAMBLE  // a clang -x cuda syntax check swaps in declaration stubs
 +#include "ds41_tp4_runtime.hpp"
 +#include "ds41_cuda_primitives.cuh"
 +#include "ds41_block_verify_cuda.cuh"
@@ -15387,12 +15387,12 @@ index d0f7d73..72d0cf9 100644
                      t, pk.bytes(), double(pk.bytes()) / GiB, ab.bytes());
 diff --git a/tests/test_v8_rsqrt_cert_gpu.cu b/tests/test_v8_rsqrt_cert_gpu.cu
 new file mode 100644
-index 0000000..bcfba21
+index 0000000..cfaf5d5
 --- /dev/null
 +++ b/tests/test_v8_rsqrt_cert_gpu.cu
 @@ -0,0 +1,604 @@
-+// tests/test_v8_rsqrt_cert_gpu.cu - GB10 bit-exactness of the tools_v8 W14b FF-certified rsqrt kernels
-+// (include/ds41_v8_rsqrt_cert.cuh, DS41_V8_RSQRT_CERT_MASK). Installed by patch_ds41_v8_rsqrt_cert.py.
++// tests/test_v8_rsqrt_cert_gpu.cu - GB10 bit-exactness of the SparkFlash v8 FF-certified rsqrt kernels
++// (include/ds41_v8_rsqrt_cert.cuh, DS41_V8_RSQRT_CERT_MASK).
 +//
 +// Every certified kernel must equal the kernel(s) it replaces bit for bit on every row:
 +//   bit 1  rt_glp_ffn_post_fold_premix_{,masked_}cert_kernel vs rt_glp_ffn_post_fold_premix_{,masked_}kernel
@@ -15405,7 +15405,7 @@ index 0000000..bcfba21
 +// Random rows (m % 5): 0 and 4 uniform, 1 wide exponent range, 2 one 2^70 element and 3 tiny (2^-70 scale):
 +// ff_bad, so the cert refuses and the fallback runs; row 3 is all zero. Masked kernels: token t is stock
 +// (unfolded) when t % 3 == 1.
-+// Adversarial rows (Critic-W14 MEDIUM-2, bench class kAdv): the exact sum of squares sits within ~2^-60 of a
++// Adversarial rows (bench class kAdv): the exact sum of squares sits within ~2^-60 of a
 +// rounding boundary of f, so FP64 orders disagree and only the verbatim order matches. The cert must refuse
 +// every such row (fallback count) and the fallback must still match bit for bit. Pass-through coefficients
 +// (comb = I, post = 0, sub = 0, alpha = 0, pre-mix = e0) carry the near-tie into h4_out ("adv-tie h4": bit 1
@@ -15414,7 +15414,7 @@ index 0000000..bcfba21
 +#ifndef V8RC_TEST_FORCE_FB
 +#error "build with -DV8RC_TEST_FORCE_FB (make test-v8-rsqrt-cert-gpu): the forced-fallback runs need the hook"
 +#endif
-+#ifndef V8RC_STUB_PREAMBLE  // the patcher's clang -x cuda syntax check swaps in declaration stubs
++#ifndef V8RC_STUB_PREAMBLE  // a clang -x cuda syntax check swaps in declaration stubs
 +#include "ds41_tp4_runtime.hpp"
 +#include "ds41_cuda_primitives.cuh"
 +#include "ds41_block_verify_cuda.cuh"
@@ -15557,7 +15557,7 @@ index 0000000..bcfba21
 +constexpr float kEps = ds41::kRmsNormEps;
 +constexpr float kAlpha = 0.65f;
 +constexpr int kHugeCol = 1 * kH + 77;  // stream 1, column 77
-+// ---- shared with patch_ds41_v8_rsqrt_cert.py's host test (SHARED_SRC): same rows on Mac and GB10 ----
++// ---- shared with the host-side test (SHARED_SRC): same rows on Mac and GB10 ----
 +constexpr int kTestM[6] = {1, 4, 8, 37, 128, 256};  // the GPU test's batch sizes
 +struct Rng {
 +    uint64_t s;
@@ -15570,7 +15570,7 @@ index 0000000..bcfba21
 +    std::memcpy(&u, &f, 4);
 +    return static_cast<uint16_t>((u + 0x7FFFu + ((u >> 16) & 1u)) >> 16);
 +}
-+// bench_fp64_rsqrt_killer.cu host::Kul: unsigned fixed point, bit i = 2^(i - 320), 640 bits (exact sums of
++// host::Kul (from the standalone microbenchmark): unsigned fixed point, bit i = 2^(i - 320), 640 bits (exact sums of
 +// BF16 squares).
 +struct Kul {
 +    uint64_t w[10];
