@@ -212,5 +212,5 @@
 <text x="70" y="873" text-anchor="start" font-family="Helvetica Neue, Arial, sans-serif" font-size="26" font-weight="500" letter-spacing="0" fill="#c5b9b1">Topology diagram   /   Built on ds41-fast and dgx-spark-networking</text>
 <path d="M68 900L1532 900" stroke="#49352a" stroke-width="2"/>
 <text x="68" y="960" text-anchor="start" font-family="Menlo, Consolas, monospace" font-size="25" font-weight="600" letter-spacing="1" fill="#f5b578">github.com/mjjjjaazing/SparkFlash</text>
-<text x="1532" y="960" text-anchor="end" font-family="Menlo, Consolas, monospace" font-size="23" font-weight="600" letter-spacing="1" fill="#c5b9b1">4 × DGX SPARK   /   MIT</text>
+<text x="1532" y="960" text-anchor="end" font-family="Menlo, Consolas, monospace" font-size="23" font-weight="600" letter-spacing="1" fill="#c5b9b1">4 × DGX SPARK   /   MITNC-1.0</text>
 </svg>

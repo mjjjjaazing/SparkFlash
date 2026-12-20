@@ -1,6 +1,7 @@
-ds41-fast v7 patch set for 4x NVIDIA DGX Spark (GB10)
+SparkFlash patch set for 4x NVIDIA DGX Spark (GB10)
 Copyright (c) 2026 mjjjjaazing
-Licensed under the MIT License (see LICENSE).
+The MIT + NO CLAUDE License (MITNC-1.0) applies to original SparkFlash
+contributions. See LICENSE. Third-party material retains its own terms.
 
 This repository contains original additions (patch hunks, tools, benchmarks,
 scripts, documentation) and modifications to third-party software. The

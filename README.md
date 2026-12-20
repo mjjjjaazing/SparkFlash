@@ -247,14 +247,16 @@ The launcher is the source of truth. If this list and `scripts/launch_ds41.examp
 | `results/v8_benchmarks_summary.json` | v7.1 anchor, two v8 Turbo runs, v8 Lossless, KL and quality gates |
 | `results/` | Also the historical v7 256-token trials, fingerprints, 384-token comparison and 1,024-token v7 summary |
 | `nodes-ring4.example.json` | Example 4-node switchless ConnectX-7 ring map |
-| `LICENSE`, `NOTICE`, `LICENSES/` | MIT license & third-party attribution |
+| `LICENSE`, `NOTICE`, `LICENSES/` | MITNC-1.0 and third-party attribution |
 
 ---
 
-## Attribution and Prerequisites
+## License and attribution
+
+Agentic Labs publishes its original SparkFlash contributions under the [MIT + NO CLAUDE License (MITNC-1.0)](LICENSE). This source-available license excludes Anthropic and related parties as defined in Section 2. Independent users may choose their own tools under Section 2(c). Third-party components retain their original licenses.
 
 - **ds41-fast** by its contributors ([`knapcio/ds41-fast`](https://github.com/knapcio/ds41-fast)), MIT. This patch extends it. See its original license in [`LICENSES/ds41-fast-MIT.txt`](LICENSES/ds41-fast-MIT.txt).
 - **dgx-spark-networking** ([`christopherowen/dgx-spark-networking`](https://github.com/christopherowen/dgx-spark-networking)), Apache-2.0. External build dependency (`SPARKNET_DIR`), not redistributed here.
 - **Separate downloads.** DeepSeek-V4.1-Flash model weights (packed for `ds41-fast`) and optional GLP-27 steering vectors. Obtain them from their publishers under their own terms.
 
-See [`NOTICE`](NOTICE) for full details. Agentic Labs additions are MIT-licensed ([`LICENSE`](LICENSE)).
+See [`NOTICE`](NOTICE) for third-party attribution and license scope.
