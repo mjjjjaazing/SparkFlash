@@ -9,10 +9,10 @@ following third-party components are used or included.
 --------------------------------------------------------------------------------
 1. ds41-fast
    Project:   https://github.com/knapcio/ds41-fast
-   Version:   v0.7.9 line, base commit 7f86bde4d4106ec057ce978b172d81ee25f5d32c
+   Version:   v0.8.0 line, base commit 88644c2fb8aa88f8f4bbeaf0432fc846b30971bd
    License:   MIT
    Copyright: Copyright (c) 2026 ds41-fast contributors
-   Included:  Yes. patches/ds41-fast-v7-upstream-7f86bde4.diff contains context
+   Included:  Yes. patches/ds41-fast-v8-upstream-88644c2f.diff contains context
               lines and modifications of ds41-fast source, and ds41_turbo_src/
               holds copies of three files that the patch adds. The upstream
               license is reproduced verbatim in LICENSES/ds41-fast-MIT.txt and

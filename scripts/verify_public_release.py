@@ -15,9 +15,9 @@ import sys
 import tempfile
 
 ROOT = Path(__file__).resolve().parents[1]
-PATCH = "patches/ds41-fast-v7-upstream-7f86bde4.diff"
+PATCH = "patches/ds41-fast-v8-upstream-88644c2f.diff"
 SUMMARY = "results/v7_benchmarks_summary.json"
-EXPECTED_UPSTREAM_COMMIT = "7f86bde4d4106ec057ce978b172d81ee25f5d32c"
+EXPECTED_UPSTREAM_COMMIT = "88644c2fb8aa88f8f4bbeaf0432fc846b30971bd"
 REQUIRED = ("LICENSE", "NOTICE", "LICENSES/ds41-fast-MIT.txt", "README.md",
             ".gitignore", PATCH, "patches/UPSTREAM_BASE.txt", SUMMARY)
 
