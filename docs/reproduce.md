@@ -1,20 +1,20 @@
 # Reproducing the SparkFlash tests
 
-**SparkFlash | Methods and demonstration record | 20 December 2026 | Agentic Labs**
+**SparkFlash v8 | Methods and demonstration record | 20 December 2026 | Agentic Labs**
 
 ## Check the published evidence offline
 
-Start in the SparkFlash repository root. The first command checks output fingerprints, reported rates, the mean KL gate and the source manifest. The second runs the source hygiene check. These commands do not contact the Sparks.
+Start in the SparkFlash repository root. The first command checks the v7 trials, the v8 summary and the source manifest. For v8 it recomputes the Turbo mean from both runs, every change against v7.1, end-to-end and prefill rates and all KL gates. The second runs the source hygiene check. These commands do not contact the Sparks.
 
 ```bash
 python3 -B scripts/check_results.py
 python3 -B scripts/verify_public_release.py
 ```
 
-To check patch application, pass the path to a separate clean checkout of ds41-fast at the pinned base. The verifier applies its check to a temporary copy. It requires the Git metadata from a clone.
+To check patch application, pass the path to a separate clean checkout of ds41-fast at `88644c2fb8aa88f8f4bbeaf0432fc846b30971bd`. The verifier applies its check to a temporary copy. It requires the Git metadata from a clone.
 
 ```bash
-python3 -B scripts/verify_public_release.py \\
+python3 -B scripts/verify_public_release.py \
   --upstream-snapshot "$CLEAN_DS41_FAST"
 ```
 
@@ -22,28 +22,111 @@ python3 -B scripts/verify_public_release.py \\
 
 | Publication file | What it contains |
 |---|---|
-| results/build.json | Pins, hashes and deployment verification |
-| results/matched.json | Solo, batch, cold, warm and mixed observations |
-| results/quality.json | Fingerprints, task pass flags, retrieval, KL statistics |
+| results/v8_benchmarks_summary.json | v7.1 anchor, two v8 Turbo runs and their mean, v8 Lossless, prefill, prediction, KL and quality gates |
+| results/build.json | Pins, hashes and verification counts for v7 and v8 |
+| results/matched.json | Historical v7 256-token solo, batch, cold, warm and mixed observations |
+| results/quality.json | Historical v7 fingerprints, task pass flags, retrieval, KL statistics |
 | results/comparison.json | One historical C32 batch per recipe and mode |
 | results/demos.json | Bounded workflow outcomes and timing definitions |
-| results/v7_benchmarks_summary.json | Earlier aggregate suite with other output budgets |
+| results/v7_benchmarks_summary.json | Earlier v7 aggregate suite with other output budgets |
 
-The matched records use old and new to distinguish builds before and after the GLP ordering fix. The mode suffix identifies the server arm. C denotes requests in flight. M denotes rows passed to a model computation. These are different units. An unmeasured cell is never a zero.
+In the v8 summary, `c8` to `c64` name concurrency, the number of requests in flight. M names rows passed to a model computation. These are different units. Keys under `cold_prefill` are actual prompt token counts. `v8_vs_v71_pct` holds percent changes rounded to two decimals. An unmeasured cell is absent, never a zero.
 
 ### What these files cannot reconstruct
 
-The release excludes prompts from user sessions, raw streams, machine addresses, secrets, logit shards and model data. The public data contains per-trial observations. You can recalculate medians and end-to-end rates, but the original stream event times and full KL distributions require new captures.
+The release excludes prompts from user sessions, raw streams, machine addresses, secrets, logit shards and model data. The v8 summary holds one row per batch, not per stream. You can recompute rates, means and changes, but stream event times and full KL distributions require new captures.
 
 **Evidence.** [Release manifest](../results/build.json) · [Source checks](../scripts/verify_public_release.py)
 
 ---
 
-## Reproduce the speed trials
+## Reproduce the v8 speed runs
+
+Use the [build and launch instructions](../README.md#quick-start) to start v8 on a dedicated four-node ring. Record the model ID the client detects. Keep the port local. Set DS41_KEY_FILE to the path of the same protected key the server reads. Lock GPU clocks the same way on every rank and record them.
+
+### One arm per clean start
+
+Run on rank 0. Start the arm, warm it, then run the steady client. Use new filenames for each run. Do not share the server with other workloads.
+
+```bash
+export URL=http://127.0.0.1:8199
+export ARM=turbo
+python3 -B benchmarks/bench_steady.py --url "$URL" --arm "$ARM" \
+  --api-key-file "$DS41_KEY_FILE" --concurrencies 8,16,32,64 \
+  --max-tokens 1024 --out "$ARM-steady-1.json"
+python3 -B benchmarks/ab_c1_prefill.py --url "$URL" --arm "$ARM" \
+  --api-key-file "$DS41_KEY_FILE" --include-v6-c1 \
+  --prefill-lens 8192,32768,65536 --out "$ARM-ab.json"
+```
+
+Repeat the steady client for a second Turbo run. Restart with `--arm lossless` and repeat once. To compare against v7.1, build the earlier release at its pinned commit and run the same commands on the same day.
+
+The prefill lengths are requested sizes. The reported prompt sizes were 10,678, 42,489 and 85,076 tokens. The A/B client also runs seven warmed C1 prompts and a repeated 23,437-token prompt.
+
+### Reading a row
+
+The steady client counts completion tokens from server usage and rejects incomplete batches. Record wall time, the common window, total output, steady rate, end-to-end rate and per-stream median. Keep a second record of engine flags, library and server hashes, start temperatures, clocks and fabric counters.
+
+Burst first-token latency at C64 varied between runs on the same build. Report every run, not the best one.
+
+**Evidence.** [Steady client](../benchmarks/bench_steady.py) · [Prefill and C1 client](../benchmarks/ab_c1_prefill.py) · [Published rows](../results/v8_benchmarks_summary.json)
+
+---
+
+## Check v8 output and compatibility
+
+With the same deployment, run the numeric gate, the Vision and Anthropic smoke tests and the mixed stream regression.
+
+```bash
+python3 -B benchmarks/verifiable_gate_32.py --url "$URL" \
+  --model DeepSeek-V4.1-Flash-1214 --max-tokens 1536 \
+  --api-key-file "$DS41_KEY_FILE" --out "$ARM-tasks.json"
+python3 -B benchmarks/smoke_vision_and_c1.py "$URL" "$ARM-vision.json" \
+  --api-key-file "$DS41_KEY_FILE"
+python3 -B benchmarks/smoke_anthropic.py "$URL" --api-key-file "$DS41_KEY_FILE"
+python3 -B benchmarks/test_mixed_glp.py --key-file "$DS41_KEY_FILE" --rounds 8
+```
+
+The mixed stream harness targets port 18888. Run it only on a disposable deployment on that port, with recovery access. Turbo used 8 rounds and Lossless 4. The numeric gate accepts 32/32. The 97,701-token needle and the 17-request compatibility suite are not part of this release. The quality study describes what they check.
+
+**Evidence.** [Gate](../benchmarks/verifiable_gate_32.py) · [Mixed stream regression](../benchmarks/test_mixed_glp.py)
+
+---
+
+## Recreate the v8 distribution tests
+
+Follow the [v7 procedure below](#recreate-the-distribution-test) to generate sequences, launch four offline ranks and collect shards. For v8, collect these candidate and reference pairs with the same sequence files.
+
+| Candidate | Reference | Rows per step | Steps |
+|---|---|---:|---:|
+| v8 Lossless | Lossless reference | 8 | 4 |
+| v8 Lossless | Lossless reference | 2 | 16 |
+| v8 Turbo | Same build, v8 kernel flags off | 8 | 4 |
+| v8 Turbo | Lossless reference | 8 | 4 |
+| v8 Turbo | Lossless reference | 2 | 16 |
+
+Rows per step are per sequence. With 32 sequences, 8 rows give M=256 and 2 rows give M=64. Set `DS41_KL_EVAL_ROWS` and `DS41_KL_EVAL_STEPS` to match on both sides of each pair. A mismatched layout compares different positions and produces a meaningless KL. One such run in our record returned 20.598150.
+
+The prefill comparisons need long sequences: two of 14,208 tokens and four of 4,096 tokens, with GLP loaded and the Turbo prefill path on and off. Expect 64 and 128 rows. Gate Lossless and flags-off pairs on exactly zero, decode Turbo on a mean of 0.10 and prefill Turbo on 0.02.
+
+```bash
+python3 -B benchmarks/compare_ds41_kl.py \
+  --ref "$WORK/$SPLIT-lossless" --cand "$WORK/$SPLIT-v8-turbo"
+```
+
+**Evidence.** [Comparator](../benchmarks/compare_ds41_kl.py) · [Sequence generator](../benchmarks/gen_kl_seqs.py)
+
+---
+
+## Historical v7 series
+
+The sections below reproduce the v7 256-token matched study, its controls and the release film. Keep their results in separate tables from v8.
+
+### Reproduce the speed trials
 
 Use the [build and launch instructions](../README.md#quick-start) to start the fixed engine on a dedicated four-node ring. Pass the GLP and Vision options for the matched client. Verify both model IDs with the model listing on rank 0. Keep the port local. Set DS41_KEY_FILE to the path to the same protected key the server reads.
 
-### One mode per clean start
+#### One mode per clean start
 
 Run on rank 0. Set the mode on the server before using the matching client label. Use a fresh cache and new filenames for each run. Turbo reaches 64 concurrent requests and can occupy every slot. Do not share the server with other workloads during the run.
 
@@ -57,7 +140,7 @@ python3 -B benchmarks/matched.py --url "$URL" \\
 
 Restart in Turbo mode and set MODE to turbo before repeating. The client sends one 64-token warm-up per model ID, then three trials. Each trial runs the three steered solo categories, three cold/repeated pairs and homogeneous batches at C16 and C32. Turbo adds C64. The optional single mixed-ID batch in the data is outside the timing medians.
 
-### Reading a row
+#### Reading a row
 
 The client counts completion tokens from server usage. The underlying streaming helpers fall back to text chunk counts when usage is absent. Use the same server with usage enabled. The matched runner rejects unexpected output counts, incomplete common windows and cache-state mismatches. Early stopping can invalidate a timing run.
 
@@ -67,7 +150,7 @@ Record wall time, common-window length, total output, steady rate, batch rate an
 
 ---
 
-## Check output and compatibility
+### Check output and compatibility
 
 With the same isolated fixed deployment, run the output controls after timing. The controls send the same three parity prompts separately and concurrently. The Turbo pass repeats the pairs with target logprobs. Then each long prompt runs at 32 and 512 tokens. Inspect visible text counts and exact answers separately from reasoning.
 
@@ -82,7 +165,7 @@ python3 -B benchmarks/verifiable_gate_32.py --url "$URL" \\
 
 The numeric gate accepts 32/32. The output controls collect observations and do not silently classify a changed Turbo answer as a wrong answer. Compare the returned fingerprints with the matching solo reference. Collect enough output to answer before scoring retrieval.
 
-### Recreate the mixed-stream regression
+#### Recreate the mixed-stream regression
 
 Use the same dual-ID configuration on a disposable deployment with port 18888. Run on rank 0. The original vulnerable library can fault, so use only the fixed patch and keep recovery access. The harness stops on incomplete streams, invalid overlap or failed health.
 
@@ -91,7 +174,7 @@ python3 -B benchmarks/test_mixed_glp.py \\
   --key-file "$DS41_KEY_FILE" --rounds 12
 ```
 
-### Compare earlier output budgets
+#### Compare earlier output budgets
 
 For the C32 historical scenario use bench_shootout.py with --concurrencies 32 and --batch-tokens 384. For the long generation run use bench_steady.py with --concurrencies 16,32,64 and --max-tokens 1024. Both clients require --url, --arm and --out. Add --api-key-file for authentication. Use the same hardware, model and prompt templates. Keep these runs in separate tables.
 
@@ -99,7 +182,7 @@ For the C32 historical scenario use bench_shootout.py with --concurrencies 32 an
 
 ---
 
-## Recreate the distribution test
+### Recreate the distribution test
 
 This is a separate four-rank diagnostic job. Keep raw trajectories and FP32 shards local. Use the stock model with no GLP vector. First run a Lossless server, then collect a fresh set of trajectories with gen_kl_seqs.py. Install the Python tokenizers package for packing and NumPy for comparison.
 
@@ -111,7 +194,7 @@ python3 -B benchmarks/gen_kl_seqs.py --collect-url "$URL" \\
 
 Use a new private WORK directory. The generator assigns even-indexed sequences to cal32 and odd ones to val32. Use exactly the same files on every rank and in both modes. Regenerating trajectories can change the results.
 
-### Four offline launches
+#### Four offline launches
 
 Run Lossless and Turbo separately for each split. Use the four-rank launch settings with a read-only mount of the generated directory at /klseqs and a separate writable /save mount. The example serving launcher does not add these mounts. Adapt its dry-run output for a disposable diagnostic container on each rank. Set these variables on every rank, changing the split and output prefix each time.
 
@@ -134,7 +217,7 @@ python3 -B benchmarks/compare_ds41_kl.py \\
 
 ---
 
-## What the release film demonstrates
+### What the release film demonstrates
 
 The release film uses a real Pi session, a design brief and edited browser recordings. It is not a continuous benchmark. The visualizer host provides the canvas, timing and precomputed audio features. DeepSeek generated the drawing function.
 
@@ -150,7 +233,7 @@ The release film uses a real Pi session, a design brief and edited browser recor
 
 The write time measures the interval from the first to last response event at the local bridge. It excludes prompt entry, reading the brief, the syntax check and rendering. We compared the saved visualizer file byte for byte with the write tool arguments. The screen was cropped and graded for release.
 
-### Limits of the agent evidence
+#### Limits of the agent evidence
 
 The ticket site used fictional data and no payment. The browser harness supplied page state and executed the model's selected clicks. The operator passed the Vision diagnosis to Pi. Multiple tab clips were aligned at checkout. The GLP example is a selected pair from several prompts. Some prompts produced identical responses.
 

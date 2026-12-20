@@ -23,7 +23,8 @@
     "results/comparison.json": "f1da052e8a115e4daa545f0ead2e58c5b20ab1f1f0507d9ac16135fe8333d2df",
     "results/quality.json": "8703f139a2439c235a01e50d864bd5e2a5bd9e54cb7cf5c6d846469b7d322aa9",
     "results/matched.json": "c5ea0269d426ecdf8cf88c038e9add9b3df002837bc5a528e2f4a91c2351a60f",
-    "results/demos.json": "e87250828947c8090f8459af1fe54f39c31a5856c9a221533b45e5ccbe37a34b"
+    "results/demos.json": "e87250828947c8090f8459af1fe54f39c31a5856c9a221533b45e5ccbe37a34b",
+    "results/v8_benchmarks_summary.json": "1b4140fc8301f78685a6e115219ef6012a46435b57eb3afd6160f83acb1959ad"
   },
   "logit_shard_sha256": {
     "cal32-lossless_r0": "e8ccf88aa237a18601f93144af94913290e0d197fd2b72023252e4d6deeefff0",
@@ -55,5 +56,17 @@
   "accelerator": "GB10",
   "cuda": "13.0.88",
   "slots": 64,
-  "glp_alpha": 0.65
+  "glp_alpha": 0.65,
+  "v8_verification": {
+    "ranks_with_matching_hashes": 4,
+    "sass_ldgsts_total": 23479,
+    "sass_odd_descriptor_ur": 0,
+    "ring_host_checks": 922174068,
+    "ring_host_failures": 0,
+    "row_wave_host_checks": 1065774,
+    "row_wave_ops": 224,
+    "rsqrt_cert_gpu_failures": 0,
+    "rust_v8pv2_passed": 1,
+    "rust_v8pv2_failed": 0
+  }
 }

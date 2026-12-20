@@ -1,42 +1,45 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000" role="img" aria-label="Time to generate 12,288 tokens across 32 concurrent requests">
-<title>Time to generate 12,288 tokens across 32 concurrent requests</title><defs><radialGradient id="wash" cx="70%" cy="36%" r="65%"><stop stop-color="#382114"/><stop offset="1" stop-color="#0b0806"/></radialGradient>
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000" role="img" aria-label="Turbo steady aggregate at 8 to 64 streams of 1,024 tokens, v7.1 against v8">
+<title>Turbo steady aggregate at 8 to 64 streams of 1,024 tokens, v7.1 against v8</title><defs><radialGradient id="wash" cx="70%" cy="36%" r="65%"><stop stop-color="#382114"/><stop offset="1" stop-color="#0b0806"/></radialGradient>
 <linearGradient id="foil"><stop stop-color="#b46b3a"/><stop offset=".42" stop-color="#ffdcad"/><stop offset="1" stop-color="#df9256"/></linearGradient>
 </defs><rect width="1600" height="1000" fill="url(#wash)"/>
 <g transform="translate(68 51)" stroke="#f5b578" fill="none" stroke-width="2.4"><rect width="42" height="42" rx="10"/><path d="M21 7 L34 21 21 35 8 21Z"/><circle cx="21" cy="21" r="2" fill="#f5b578"/></g>
 <text x="129" y="82" text-anchor="start" font-family="Menlo, Consolas, monospace" font-size="26" font-weight="600" letter-spacing="1" fill="#fbf6ef">AGENTIC LABS</text>
-<text x="1530" y="82" text-anchor="end" font-family="Menlo, Consolas, monospace" font-size="24" font-weight="600" letter-spacing="1" fill="#f5b578">SPARKFLASH  /  C32 COMPARISON</text>
-<text x="64" y="220" text-anchor="start" font-family="Helvetica Neue, Arial, sans-serif" font-size="87" font-weight="700" letter-spacing="-3" fill="#fbf6ef">12,288 tokens. Five recipes.</text>
-<text x="69" y="287" text-anchor="start" font-family="Helvetica Neue, Arial, sans-serif" font-size="39" font-weight="500" letter-spacing="0" fill="#c5b9b1">32 concurrent requests × 384 output tokens on the same four Sparks</text>
-<text x="70" y="381" text-anchor="start" font-family="Menlo, Consolas, monospace" font-size="23" font-weight="600" letter-spacing="1" fill="#c5b9b1">RECIPE</text>
-<text x="544" y="381" text-anchor="start" font-family="Menlo, Consolas, monospace" font-size="23" font-weight="600" letter-spacing="1" fill="#c5b9b1">ELAPSED TIME   /   SHORTER IS FASTER</text>
-<text x="1532" y="381" text-anchor="end" font-family="Menlo, Consolas, monospace" font-size="22" font-weight="600" letter-spacing="1" fill="#c5b9b1">TOTAL TOK/S</text>
-<text x="70" y="451" text-anchor="start" font-family="Helvetica Neue, Arial, sans-serif" font-size="36" font-weight="700" letter-spacing="-0.6" fill="#f5b578">SparkFlash Turbo</text>
-<text x="404" y="451" text-anchor="start" font-family="Helvetica Neue, Arial, sans-serif" font-size="24" font-weight="500" letter-spacing="0" fill="#c5b9b1">OEA</text>
-<rect x="544" y="422" width="172.774879272061" height="31" rx="4" fill="url(#foil)"/>
-<text x="739.7748792720611" y="451" text-anchor="start" font-family="Helvetica Neue, Arial, sans-serif" font-size="30" font-weight="600" letter-spacing="0" fill="#f5b578">17.80 s</text>
-<text x="1531" y="451" text-anchor="end" font-family="Helvetica Neue, Arial, sans-serif" font-size="40" font-weight="700" letter-spacing="0" fill="#f5b578">690.2</text>
-<text x="70" y="530" text-anchor="start" font-family="Helvetica Neue, Arial, sans-serif" font-size="36" font-weight="500" letter-spacing="-0.6" fill="#8fcdff">pico E22</text>
-<text x="404" y="530" text-anchor="start" font-family="Helvetica Neue, Arial, sans-serif" font-size="24" font-weight="500" letter-spacing="0" fill="#c5b9b1">OEA</text>
-<rect x="544" y="501" width="250.30667225664203" height="31" rx="4" fill="#8fcdff"/>
-<text x="817.3066722566421" y="530" text-anchor="start" font-family="Helvetica Neue, Arial, sans-serif" font-size="30" font-weight="600" letter-spacing="0" fill="#8fcdff">25.79 s</text>
-<text x="1531" y="530" text-anchor="end" font-family="Helvetica Neue, Arial, sans-serif" font-size="40" font-weight="700" letter-spacing="0" fill="#8fcdff">476.4</text>
-<text x="70" y="609" text-anchor="start" font-family="Helvetica Neue, Arial, sans-serif" font-size="36" font-weight="500" letter-spacing="-0.6" fill="#fbf6ef">spark-ds41f 1126</text>
-<text x="404" y="609" text-anchor="start" font-family="Helvetica Neue, Arial, sans-serif" font-size="24" font-weight="500" letter-spacing="0" fill="#c5b9b1">Lossless</text>
-<rect x="544" y="580" width="308.8946600208071" height="31" rx="4" fill="#887e78"/>
-<text x="875.8946600208071" y="609" text-anchor="start" font-family="Helvetica Neue, Arial, sans-serif" font-size="30" font-weight="600" letter-spacing="0" fill="#fbf6ef">31.83 s</text>
-<text x="1531" y="609" text-anchor="end" font-family="Helvetica Neue, Arial, sans-serif" font-size="40" font-weight="700" letter-spacing="0" fill="#fbf6ef">386.1</text>
-<text x="70" y="688" text-anchor="start" font-family="Helvetica Neue, Arial, sans-serif" font-size="36" font-weight="500" letter-spacing="-0.6" fill="#fbf6ef">ds41-fast 0.7.7</text>
-<text x="404" y="688" text-anchor="start" font-family="Helvetica Neue, Arial, sans-serif" font-size="24" font-weight="500" letter-spacing="0" fill="#c5b9b1">Lossless</text>
-<rect x="544" y="659" width="387.26106737473026" height="31" rx="4" fill="#887e78"/>
-<text x="954.2610673747303" y="688" text-anchor="start" font-family="Helvetica Neue, Arial, sans-serif" font-size="30" font-weight="600" letter-spacing="0" fill="#fbf6ef">39.90 s</text>
-<text x="1531" y="688" text-anchor="end" font-family="Helvetica Neue, Arial, sans-serif" font-size="40" font-weight="700" letter-spacing="0" fill="#fbf6ef">307.9</text>
-<text x="70" y="767" text-anchor="start" font-family="Helvetica Neue, Arial, sans-serif" font-size="36" font-weight="500" letter-spacing="-0.6" fill="#fbf6ef">MiaAI 1.5.2</text>
-<text x="404" y="767" text-anchor="start" font-family="Helvetica Neue, Arial, sans-serif" font-size="24" font-weight="500" letter-spacing="0" fill="#c5b9b1">OEA</text>
-<rect x="544" y="738" width="625.0" height="31" rx="4" fill="#887e78"/>
-<text x="1192.0" y="767" text-anchor="start" font-family="Helvetica Neue, Arial, sans-serif" font-size="30" font-weight="600" letter-spacing="0" fill="#fbf6ef">64.40 s</text>
-<text x="1531" y="767" text-anchor="end" font-family="Helvetica Neue, Arial, sans-serif" font-size="40" font-weight="700" letter-spacing="0" fill="#fbf6ef">190.8</text>
+<text x="1530" y="82" text-anchor="end" font-family="Menlo, Consolas, monospace" font-size="24" font-weight="600" letter-spacing="1" fill="#f5b578">SPARKFLASH  /  V8 VS V7.1</text>
+<text x="64" y="220" text-anchor="start" font-family="Helvetica Neue, Arial, sans-serif" font-size="87" font-weight="700" letter-spacing="-3" fill="#fbf6ef">Same workload. v7.1 vs v8.</text>
+<text x="69" y="287" text-anchor="start" font-family="Helvetica Neue, Arial, sans-serif" font-size="39" font-weight="500" letter-spacing="0" fill="#c5b9b1">Turbo steady tok/s · 1,024 output tokens per stream</text>
+<text x="70" y="381" text-anchor="start" font-family="Menlo, Consolas, monospace" font-size="23" font-weight="600" letter-spacing="1" fill="#c5b9b1">STREAMS</text>
+<text x="544" y="381" text-anchor="start" font-family="Menlo, Consolas, monospace" font-size="23" font-weight="600" letter-spacing="1" fill="#c5b9b1">STEADY TOK/S   /   LONGER IS FASTER</text>
+<text x="1532" y="381" text-anchor="end" font-family="Menlo, Consolas, monospace" font-size="22" font-weight="600" letter-spacing="1" fill="#c5b9b1">CHANGE</text>
+<text x="70" y="451" text-anchor="start" font-family="Helvetica Neue, Arial, sans-serif" font-size="36" font-weight="700" letter-spacing="-0.6" fill="#fbf6ef">C8</text>
+<rect x="544" y="411" width="178.830" height="20" rx="4" fill="#887e78"/>
+<text x="738.83" y="428" text-anchor="start" font-family="Helvetica Neue, Arial, sans-serif" font-size="22" font-weight="500" letter-spacing="0" fill="#c5b9b1">389.18</text>
+<rect x="544" y="437" width="193.550" height="20" rx="4" fill="url(#foil)"/>
+<text x="753.55" y="454" text-anchor="start" font-family="Helvetica Neue, Arial, sans-serif" font-size="24" font-weight="600" letter-spacing="0" fill="#f5b578">421.21</text>
+<text x="1531" y="451" text-anchor="end" font-family="Helvetica Neue, Arial, sans-serif" font-size="40" font-weight="700" letter-spacing="0" fill="#f5b578">+8.23%</text>
+<text x="70" y="540" text-anchor="start" font-family="Helvetica Neue, Arial, sans-serif" font-size="36" font-weight="700" letter-spacing="-0.6" fill="#fbf6ef">C16</text>
+<rect x="544" y="500" width="246.717" height="20" rx="4" fill="#887e78"/>
+<text x="806.717" y="517" text-anchor="start" font-family="Helvetica Neue, Arial, sans-serif" font-size="22" font-weight="500" letter-spacing="0" fill="#c5b9b1">536.92</text>
+<rect x="544" y="526" width="275.677" height="20" rx="4" fill="url(#foil)"/>
+<text x="835.677" y="543" text-anchor="start" font-family="Helvetica Neue, Arial, sans-serif" font-size="24" font-weight="600" letter-spacing="0" fill="#f5b578">599.95</text>
+<text x="1531" y="540" text-anchor="end" font-family="Helvetica Neue, Arial, sans-serif" font-size="40" font-weight="700" letter-spacing="0" fill="#f5b578">+11.74%</text>
+<text x="70" y="629" text-anchor="start" font-family="Helvetica Neue, Arial, sans-serif" font-size="36" font-weight="700" letter-spacing="-0.6" fill="#fbf6ef">C32</text>
+<rect x="544" y="589" width="351.456" height="20" rx="4" fill="#887e78"/>
+<text x="911.456" y="606" text-anchor="start" font-family="Helvetica Neue, Arial, sans-serif" font-size="22" font-weight="500" letter-spacing="0" fill="#c5b9b1">764.86</text>
+<rect x="544" y="615" width="387.118" height="20" rx="4" fill="url(#foil)"/>
+<text x="947.118" y="632" text-anchor="start" font-family="Helvetica Neue, Arial, sans-serif" font-size="24" font-weight="600" letter-spacing="0" fill="#f5b578">842.47</text>
+<text x="1531" y="629" text-anchor="end" font-family="Helvetica Neue, Arial, sans-serif" font-size="40" font-weight="700" letter-spacing="0" fill="#f5b578">+10.15%</text>
+<text x="70" y="718" text-anchor="start" font-family="Helvetica Neue, Arial, sans-serif" font-size="36" font-weight="700" letter-spacing="-0.6" fill="#fbf6ef">C64</text>
+<rect x="544" y="678" width="509.305" height="20" rx="4" fill="#887e78"/>
+<text x="1069.305" y="695" text-anchor="start" font-family="Helvetica Neue, Arial, sans-serif" font-size="22" font-weight="500" letter-spacing="0" fill="#c5b9b1">1,108.38</text>
+<rect x="544" y="704" width="560.000" height="20" rx="4" fill="url(#foil)"/>
+<text x="1120.0" y="721" text-anchor="start" font-family="Helvetica Neue, Arial, sans-serif" font-size="24" font-weight="600" letter-spacing="0" fill="#f5b578">1,218.70</text>
+<text x="1531" y="718" text-anchor="end" font-family="Helvetica Neue, Arial, sans-serif" font-size="40" font-weight="700" letter-spacing="0" fill="#f5b578">+9.95%</text>
 <path d="M68 808L1532 808" stroke="#49352a" stroke-width="2"/>
-<text x="69" y="862" text-anchor="start" font-family="Helvetica Neue, Arial, sans-serif" font-size="28" font-weight="500" letter-spacing="0" fill="#c5b9b1">Historical runs · different quality modes · one batch per recipe · prompt salts varied</text>
+<rect x="70" y="840" width="34" height="20" rx="4" fill="#887e78"/>
+<text x="116" y="858" text-anchor="start" font-family="Helvetica Neue, Arial, sans-serif" font-size="26" font-weight="500" letter-spacing="0" fill="#c5b9b1">v7.1 Turbo, one run</text>
+<rect x="440" y="840" width="34" height="20" rx="4" fill="url(#foil)"/>
+<text x="486" y="858" text-anchor="start" font-family="Helvetica Neue, Arial, sans-serif" font-size="26" font-weight="500" letter-spacing="0" fill="#c5b9b1">v8 Turbo, mean of two runs</text>
+<text x="1532" y="858" text-anchor="end" font-family="Helvetica Neue, Arial, sans-serif" font-size="26" font-weight="500" letter-spacing="0" fill="#c5b9b1">Same four Sparks · 20 Dec 2026</text>
 <path d="M68 900L1532 900" stroke="#49352a" stroke-width="2"/>
 <text x="68" y="960" text-anchor="start" font-family="Menlo, Consolas, monospace" font-size="25" font-weight="600" letter-spacing="1" fill="#f5b578">github.com/mjjjjaazing/SparkFlash</text>
 <text x="1532" y="960" text-anchor="end" font-family="Menlo, Consolas, monospace" font-size="23" font-weight="600" letter-spacing="1" fill="#c5b9b1">4 × DGX SPARK   /   MIT</text>

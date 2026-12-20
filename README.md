@@ -1,39 +1,49 @@
 # SparkFlash
 
-[![SparkFlash for DeepSeek V4.1 Flash. 1,249 aggregate tok/s in Turbo with 64 streams](docs/hero-overview-copper.svg)](docs/performance.md)
+[![SparkFlash v8 for DeepSeek V4.1 Flash. 1,219 steady aggregate tok/s in Turbo with 64 streams of 1,024 tokens](docs/hero-overview-copper.svg)](docs/performance.md)
 
 I built SparkFlash to serve **DeepSeek V4.1 Flash 1214 on four NVIDIA DGX Sparks** connected in a switchless ring. The release includes the patch, launcher, benchmark clients, calibration tools and measured results. It builds on [ds41-fast](https://github.com/knapcio/ds41-fast) and [dgx-spark-networking](https://github.com/christopherowen/dgx-spark-networking).
 
-[Build and launch](#quick-start) · [Performance](docs/performance.md) · [Quality and reliability](docs/quality.md) · [Reproduction guide](docs/reproduce.md) · [Trial data](results/matched.json)
+**v8** rebases SparkFlash onto ds41-fast v0.8.0 and adds new decode, draft and prefill kernels. On the same 1,024-token workload, v8 Turbo raised steady aggregate throughput by 8.23% to 11.74% over v7.1 Turbo at 8 to 64 streams. v8 Lossless produced the same logits as the Lossless reference at every compared position.
+
+[Build and launch](#quick-start) · [Performance](docs/performance.md) · [Quality and reliability](docs/quality.md) · [Reproduction guide](docs/reproduce.md) · [v8 data](results/v8_benchmarks_summary.json)
 
 ## Choose a mode
 
-**Lossless** is the default. It keeps exact routing. **Turbo** trades output repeatability for concurrent throughput through adaptive expert selection and BF16 reduce-scatter. Choose the mode at launch. GLP-27 steering is a separate per-request option. With the optional vector loaded, two model IDs share one set of weights and use separate prefix caches.
+**Lossless** is the default. It keeps exact routing and every v8 kernel in it is bit-exact. **Turbo** trades output repeatability for concurrent throughput through adaptive expert selection, BF16 reduce-scatter and a BF16 prefill path. Choose the mode at launch. GLP-27 steering is a separate per-request option.
 
-| 4 × GB10 · 256 output tokens per stream | Lossless | Turbo |
-|---|---:|---:|
-| Single-stream decode | 91.25 tok/s | 91.80 tok/s |
-| 16 streams, steady aggregate | 331.98 tok/s | 615.79 tok/s |
-| 32 streams, steady aggregate | 389.31 tok/s | 900.53 tok/s |
-| 64 streams, steady aggregate | Untested | **1,248.71 tok/s** |
-| 64 streams, end to end | Untested | 1,036.83 tok/s |
-| 64 streams, median per stream | Untested | 19.18 tok/s |
-| Cold prefill, about 85K tokens | 14,114 tok/s | 14,133 tok/s |
-| Time to first token, full 85K hit | 29.14 ms | 28.31 ms |
+| 4 × GB10 · 1,024 output tokens per stream | v7.1 Turbo | v8 Lossless | v8 Turbo | v8 Turbo change |
+|---|---:|---:|---:|---:|
+| 8 streams, steady aggregate | 389.18 | 214.19 | 421.21 | +8.23% |
+| 16 streams, steady aggregate | 536.92 | 293.60 | 599.95 | +11.74% |
+| 32 streams, steady aggregate | 764.86 | 370.28 | 842.47 | +10.15% |
+| 64 streams, steady aggregate | 1,108.38 | 444.29 | **1,218.70** | **+9.95%** |
+| 64 streams, end to end | 994.39 | 438.46 | 1,097.61 | +10.38% |
+| 64 streams, median per stream | 16.76 | 6.92 | 18.37 | |
+| Cold prefill, 85,076 tokens | 14,051.3 | 14,315.2 | **15,029.2** | +6.96% |
+| First token, repeated 23,437-token prompt | 22.17 ms | 20.84 ms | 18.40 ms | −17.0% |
 
-These are medians of three trials per configuration. Solo decode averages prose, code and structured generation within each trial. The steady measure estimates aggregate throughput while all streams are active. End-to-end throughput includes the wait for output. [Methods, ranges and limits](docs/performance.md) · [Recompute the numbers](scripts/check_results.py)
+Rates are tokens/s. v7.1 and v8 Lossless are single runs. v8 Turbo is the mean of two runs on the same day and hardware. Read the replicate spread and burst latency in the [performance study](docs/performance.md). [Recompute the numbers](scripts/check_results.py)
 
-The **1,103 tok/s** figure in the earlier [1,024-token runs](results/v7_benchmarks_summary.json) is a different workload and build. Comparing it with 1,249 does not measure a speedup. At C16 the new build had lower end-to-end throughput than its predecessor in this comparison. See the [matched results](docs/performance.md).
+Single-stream greedy decode did not change. Six of seven C1 prompts moved by 0.32% or less in Turbo. The copy-friendly greedy edit fell 2.46%. The gain at one stream is for **sampled** edits with a prediction: at temperature 1.0, the same request ran at 456.76 tok/s with a prediction and 191.74 tok/s without, 2.38 times faster, with an identical output hash.
 
-## What we measured
+The 1,249 tok/s headline of the earlier release came from a [256-token study](results/matched.json) of v7. That is a different workload. Do not compare it with the 1,024-token numbers above.
 
-[![C32 time to finish 12,288 output tokens on the same hardware](docs/benchmarks-4x-spark-copper.svg)](results/comparison.json)
+## Same workload, v7.1 versus v8
 
-In an earlier 384-token comparison, SparkFlash Turbo finished in **17.80 seconds**, fastest among five tested recipes at C32. Pico E22 took 25.79 seconds. Each engine saw the same prompt templates with different salts. Quality modes and software versions differed. These runs predate the mixed GLP fix. [Comparison data](results/comparison.json)
+[![Turbo steady aggregate at 8 to 64 streams of 1,024 tokens, v7.1 against v8](docs/benchmarks-4x-spark-copper.svg)](results/v8_benchmarks_summary.json)
 
-[![Lossless and Turbo throughput and output repeatability](docs/quality-copper.svg)](docs/quality.md)
+Both builds ran the same client with 1,024 output tokens per stream on the same four Sparks on 20 December 2026. Every batch completed all streams. Packet sequence error counters did not change in any of these runs. [v8 data](results/v8_benchmarks_summary.json)
 
-Both modes passed the 32 short numeric tasks. All 12 mixed stock and steered Lossless outputs matched their solo references. In standard Turbo, 0 of 12 did. This measures exact text agreement on three prompts. The full-vocabulary comparison used stock, unsteered inference. [Quality methods and caveats](docs/quality.md) · [Results](results/quality.json)
+Burst first-token latency improved at 16 and 32 streams and did not at 64. The C32 median fell from 1,268.2 ms to 536.0 and 519.3 ms. At C64 the v8 medians were 1,534.5 and 1,048.7 ms against 995.7 ms for v7.1. See [burst arrival](docs/performance.md#first-token-under-burst).
+
+## Quality
+
+[![Lossless and Turbo throughput and full-vocabulary KL](docs/quality-copper.svg)](docs/quality.md)
+
+We compared all 129,280 logits per position in float64. v8 Lossless matched the Lossless reference exactly at M=256 and M=64: mean KL 0.000000, top-1 agreement 100.00%, largest logit difference 0.00000. v8 Turbo also matched the same build with the v8 kernel flags off, exactly. Against Lossless, v8 Turbo measured 0.060948 on val32 and 0.086424 on the cal32 holdout. Both are below the 0.10 gate. [Quality methods and caveats](docs/quality.md)
+
+Turbo passed 32/32 short numeric tasks, a 97,701-token two-hop needle and a Vision check. Both arms passed 16 of 17 compatibility checks. The failed check is a long multi-turn reasoning round trip. [Details](docs/quality.md#compatibility-suite)
 
 ## Architecture
 
@@ -41,16 +51,18 @@ Both modes passed the 32 short numeric tasks. All 12 mixed stock and steered Los
 
 - **Model.** Native FP8, FP4 and BF16 tensors packed for GB10. No extra weight quantization. Weights, tokenizer and optional GLP vectors are separate downloads.
 - **Fabric.** Four ranks on four 128 GB GB10 systems, with direct ConnectX-7 links, RoCEv2, traffic class 106 and SparkNet 0.9.3.
-- **Capacity.** The server is configured for up to 1,048,576 tokens per request and 64 slots sharing a finite KV pool. This is a configuration ceiling. The release tests used prompts up to about 85K tokens.
+- **Capacity.** The server is configured for up to 1,048,576 tokens per request and 64 slots sharing a finite KV pool. This is a configuration ceiling. The v8 tests used prompts up to 97,701 tokens.
 - **Interfaces.** OpenAI chat completions, Anthropic messages, optional native Vision, GLP-27 steering, target logprobs and OpenAI prediction-assisted editing.
-- **Mixed GLP fix.** All ranks finish the steering mask exchange before launching background Engram communication. Rebuild all ranks together. See the [fault trace and regression design](docs/quality.md).
 
-### What the patch changes
+### What v8 changes
 
-- **Adaptive routing.** Turbo limits the union of active experts per layer and step. It picks a set that covers a calibrated fraction of routing votes, subject to lower and upper bounds. The table of 40 target values is in [runtime flags](#runtime-flags--calibration).
-- **Decode and prefill.** The patch changes cache policy during decode, splits certified INT8 head work into 64-row chunks and limits the mHC side stream to small batches. It also fuses GLP prefill operations and balances prompt chunks. Changing the chunk split can change numerical results.
-- **Copy-assisted editing.** The drafter can propose up to 63 tokens from text that is likely to repeat. The server verifies proposals. The earlier **334.8 tok/s** figure applies to a copy-friendly edit, not general code generation.
-- **Engram.** The balanced layout assigns two heads from each of three groups to every rank. Build the [repacker](tools/engram_v2_repack.cpp) from the instructions in its header and use its source verifier on a new output directory before switching shard sets.
+- **Rebase.** The patch applies to ds41-fast v0.8.0 at `88644c2f`.
+- **Pipelined ring all-reduce.** Large decode batches split the ring reduction into four row waves. GPU blocks wait per row instead of per step. This is bit-exact.
+- **MoE kernels.** Sparse and dense expert projections run concurrently. A fused second-projection kernel serves Turbo batches of 160 rows or more. The draft model reuses the target's expert kernels. All three are bit-exact. The fused kernel runs only in Turbo.
+- **Certified rsqrt.** A float-float reciprocal square root avoids the slow FP64 pipe on GB10. A certificate check falls back to the exact path when needed. This is bit-exact.
+- **Turbo prefill.** Long prompts use BF16 reduce-scatter in the second expert projection. A second path serves batches of shorter prompts. A 4 ms admission slide lets burst arrivals share a prefill. Both paths are approximate and have their own KL gate of 0.02.
+- **Sampled wide copy.** Copy-assisted drafting of up to 63 tokens now also runs at temperature above zero. Verification keeps the sampled output identical.
+- **Mid-size batches.** Turbo drops the older all-reduce path above 32 rows so batches of 33 to 96 rows use BF16 reduce-scatter and the new ring path. This is approximate and covered by the M=64 KL check.
 
 ## Quick start
 
@@ -83,12 +95,12 @@ make build/libds41_mock.so
 
 docker run --rm -u "$(id -u):$(id -g)" -e CARGO_HOME=/tmp/cargo \
   -v "$PWD:/src" -w /src/front rust:1-slim-bookworm \
-  bash -ec "cargo test gate2 && cargo test logprobs_reordered_by_end_early && cargo test test_v7_prediction_parse && cargo build --release"
+  bash -ec "cargo test v8pv2 && cargo test gate2 && cargo test logprobs_reordered_by_end_early && cargo test test_v7_prediction_parse && cargo build --release"
 export ENGINE_DIR="$PWD"
 cd "$SPARKFLASH_ROOT"
 ```
 
-These are selected compatibility tests. The earlier full upstream Rust run had four failures involving sampling and token limits. The [test report](docs/quality.md) lists them. Avoid `--split-compile` on nvcc 13.0.88.
+The v8 build record covers `cargo test v8pv2` (1 passed, 0 failed). The other three filters carry over from v7. Their result on the v8 frontend is not part of this record. The earlier full upstream Rust run had four failures involving sampling and token limits. The [test report](docs/quality.md#known-frontend-test-failures) lists them.
 
 ### 2. Stage the runtime
 
@@ -103,7 +115,7 @@ cp "$ENGINE_DIR/build/libds41_fast.so" "$ENGINE_DIR/front/target/release/ds41-se
 cp nodes-ring4.example.json "$DS41_RUN_DIR/nodes-ring4.local.json"
 ```
 
-Edit the map for your HCA names and subnets, then distribute the same files to the other nodes. With SparkNet installed, validate it with `python3 -m sparknet.cli topology validate "$DS41_RUN_DIR/nodes-ring4.local.json" --transport oneshot-ring4`. Check that each rank can read its own pack, the manifest, tokenizer and auxiliary tables.
+Edit the map for your HCA names and subnets, then distribute the same files to the other nodes. With SparkNet installed, validate it with `python3 -m sparknet.cli topology validate "$DS41_RUN_DIR/nodes-ring4.local.json" --transport oneshot-ring4`. Check that each rank can read its own pack, the manifest, tokenizer and auxiliary tables. Compare the SHA-256 of the staged library and server on all four ranks with [the build record](results/build.json) if you built from the same inputs.
 
 ### 3. Preview and launch
 
@@ -112,7 +124,7 @@ bash scripts/launch_ds41.example.sh --dry-run --arm lossless
 bash scripts/launch_ds41.example.sh --dry-run --arm turbo
 ```
 
-The example hostnames, documentation IPs and runtime image are placeholders. For live use, supply four comma-separated SSH aliases in `HOSTS`, four corresponding control addresses with ports in `RING_PEERS`, a preloaded image in `DOCKER_IMAGE` and an existing protected rank-0 key file path in `API_KEY_FILE`. Adjust `VERBS` for the network adapters. The launcher binds HTTP to rank 0 loopback. It requires host networking, host IPC and GPU device access.
+The example hostnames, documentation IPs and runtime image are placeholders. For live use, supply four comma-separated SSH aliases in `HOSTS`, four corresponding control addresses with ports in `RING_PEERS`, a preloaded image in `DOCKER_IMAGE` and an existing protected rank-0 key file path in `API_KEY_FILE`. Adjust `VERBS` for the network adapters. The launcher binds HTTP to rank 0 loopback. It requires host networking, host IPC, GPU device access and `/dev/cpu_dma_latency`.
 
 ```bash
 : "${HOSTS:?Set four rank aliases}" "${RING_PEERS:?Set the real ring peers}"
@@ -150,7 +162,7 @@ curl -s http://127.0.0.1:8199/v1/chat/completions \
   }'
 ```
 
-### OpenAI `prediction` API (Wide-Copy `K=63`)
+### OpenAI `prediction` API (Wide-Copy `K=63`, greedy or sampled)
 ```bash
 curl -s http://127.0.0.1:8199/v1/chat/completions \
   -H "Authorization: Bearer $DS41_API_KEY" \
@@ -159,9 +171,12 @@ curl -s http://127.0.0.1:8199/v1/chat/completions \
     "model": "DeepSeek-V4.1-Flash-1214",
     "messages": [{"role": "user", "content": "Update the port constant from 8080 to 9090 in this snippet..."}],
     "prediction": {"type": "content", "content": "const PORT: u16 = 9090;\n"},
-    "temperature": 0.0
+    "temperature": 1.0,
+    "seed": 42
   }'
 ```
+
+A `prediction.type` other than `content` returns HTTP 400.
 
 ### Anthropic `/v1/messages` & Claude Code
 ```bash
@@ -175,9 +190,9 @@ claude --model DeepSeek-V4.1-Flash-1214
 ## Runtime Flags & Calibration
 
 <details>
-<summary><strong>Click to expand exact shared SparkFlash Lossless &amp; Turbo environment flags (40-layer <code>DS41_OEA_TAU_MASS</code>)</strong></summary>
+<summary><strong>Click to expand the v8 Lossless &amp; Turbo environment flags (40-layer <code>DS41_OEA_TAU_MASS</code>)</strong></summary>
 
-**Shared flags (both arms, set by `scripts/launch_ds41.example.sh`):**
+**Shared flags (both arms, enabled by `scripts/launch_ds41.example.sh`):**
 
 ```bash
 -e DS41_V7_M256_CLIFF_FIX=1 -e DS41_PREFILL_GLP_FUSED_FOLD=1 \
@@ -191,26 +206,26 @@ claude --model DeepSeek-V4.1-Flash-1214
 -e DS41_V8_DSPARK_TURBO_MASK=0x3 -e DS41_V8_DSPARK_FAST_MASK=0x3
 ```
 
-**Lossless arm (default, `--arm lossless`) adds:**
+**Lossless arm (`--arm lossless`, default) adds:**
 
 ```bash
 -e DS41_V8_M256_MASK=0x01 -e DS41_V8_MIDM_CLIFFS_MASK=0x4 \
 -e DS41_V8_MIDM_GATE_PF_MAX_M=63 -e DS41_V8_PREFILL_V2_MASK=0x2
 ```
 
-**Turbo arm (`scripts/launch_ds41.example.sh --arm turbo`) adds:**
+**Turbo arm (`--arm turbo`) adds instead:**
 
 ```bash
 -e DS41_OEA_CAP_PROFILE=reg_u52 -e DS41_OEA_VMODE=3 -e DS41_OEA_K0=2 -e DS41_OEA_ALPHA=0.40 \
 -e DS41_OEA_SURV_BETA=0.0 -e DS41_TURBO_BF16_RS=1 -e DS41_DRAFT_OEA_CAP=32 \
 -e DS41_TURBO_CONCAVE=46,0.90,64,0.28,128,0.28,256 -e DS41_OEA_U_MIN=x0.35 -e DS41_OEA_U_MAX=x1.35 \
 -e DS41_OEA_TAU_MASS=0.8602,0.6919,0.7914,0.7975,0.8631,0.8548,0.8675,0.8443,0.8494,0.8761,0.9259,0.8342,0.8468,0.8444,0.6447,0.6713,0.7592,0.7600,0.8203,0.8544,0.7904,0.7679,0.8242,0.7803,0.8726,0.9380,0.9397,0.8613,0.8726,0.8393,0.8926,0.9390,0.8817,0.8149,0.7962,0.7942,0.8998,0.9211,0.9500,0.9460 \
--e DS41_V8_M256_MASK=0x09 -e DS41_V8_W2_SUPER=2 -e DS41_V8_W2_SUPER_PF=0 -e DS41_V8_W2_SUPER_MIN_M=160 \
--e DS41_V8_MIDM_CLIFFS_MASK=0x7 -e DS41_V8_MIDM_GATE_PF_MAX_M=63 \
+-e DS41_V8_M256_MASK=0x09 -e DS41_V8_W2_SUPER=2 -e DS41_V8_W2_SUPER_PF=0 \
+-e DS41_V8_W2_SUPER_MIN_M=160 -e DS41_V8_MIDM_CLIFFS_MASK=0x7 -e DS41_V8_MIDM_GATE_PF_MAX_M=63 \
 -e DS41_TURBO_PREFILL=1 -e DS41_V8_PREFILL_V2_MASK=0x3
 ```
 
-`tools/calibrate_concave_v7.py` fits both `DS41_TURBO_CONCAVE` (from measured decode step timings) and `DS41_OEA_TAU_MASS` (from `DS41_OEA_ADAPT_STATS=1` logs, defaulting to `--u-min x0.35`, `--u-max x1.35`).
+The launcher is the source of truth. If this list and `scripts/launch_ds41.example.sh` disagree, trust the launcher. `tools/calibrate_concave_v7.py` fits both `DS41_TURBO_CONCAVE` (from measured decode step timings) and `DS41_OEA_TAU_MASS` (from `DS41_OEA_ADAPT_STATS=1` logs, defaulting to `--u-min x0.35`, `--u-max x1.35`).
 
 </details>
 
@@ -227,8 +242,10 @@ claude --model DeepSeek-V4.1-Flash-1214
 | `tools/` | Turbo concave/OEA calibrator (`calibrate_concave_v7.py`) & balanced-v2 Engram repacker (`engram_v2_repack.cpp`) |
 | `benchmarks/` | Steady-state, shootout, prefill A/B, KL comparison, `gate32`, and smoke-test clients |
 | `scripts/launch_ds41.example.sh` | Parameterized 4-rank parallel launcher (`--arm lossless\|turbo`, `--api-key-file`) |
+| `scripts/check_results.py` | Offline arithmetic check for the v7 and v8 results and the source manifest |
 | `scripts/verify_public_release.py` | Offline security, syntax, and patch-apply hygiene gate |
-| `results/` | Current trials, response fingerprints, historical 384-token comparison and earlier aggregate summary |
+| `results/v8_benchmarks_summary.json` | v7.1 anchor, two v8 Turbo runs, v8 Lossless, KL and quality gates |
+| `results/` | Also the historical v7 256-token trials, fingerprints, 384-token comparison and 1,024-token v7 summary |
 | `nodes-ring4.example.json` | Example 4-node switchless ConnectX-7 ring map |
 | `LICENSE`, `NOTICE`, `LICENSES/` | MIT license & third-party attribution |
 
