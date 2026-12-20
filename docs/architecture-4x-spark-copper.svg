@@ -1,187 +1,216 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="810" viewBox="0 0 1440 810" role="img" aria-label="Agentic Labs — SparkFlash SM121 Architecture &amp; 4x DGX Spark Switchless Ring">
-
-  <defs>
-    <linearGradient id="bgGrad" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#140f0c"/>
-      <stop offset="100%" stop-color="#0b0806"/>
-    </linearGradient>
-    <radialGradient id="glowTopRight" cx="84%" cy="14%" r="48%">
-      <stop offset="0%" stop-color="#d89659" stop-opacity="0.20"/>
-      <stop offset="55%" stop-color="#8c5025" stop-opacity="0.06"/>
-      <stop offset="100%" stop-color="#0b0806" stop-opacity="0"/>
-    </radialGradient>
-    <radialGradient id="glowBotLeft" cx="18%" cy="88%" r="44%">
-      <stop offset="0%" stop-color="#b86f38" stop-opacity="0.14"/>
-      <stop offset="100%" stop-color="#0b0806" stop-opacity="0"/>
-    </radialGradient>
-    <linearGradient id="copperText" x1="0" y1="0" x2="1" y2="0.15">
-      <stop offset="0%" stop-color="#f4d3aa"/>
-      <stop offset="52%" stop-color="#dfa269"/>
-      <stop offset="100%" stop-color="#b86f38"/>
-    </linearGradient>
-    <linearGradient id="copperBar" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0%" stop-color="#b86f38"/>
-      <stop offset="52%" stop-color="#d89659"/>
-      <stop offset="100%" stop-color="#f4d3aa"/>
-    </linearGradient>
-    <linearGradient id="copperBarSoft" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0%" stop-color="#7c563a"/>
-      <stop offset="100%" stop-color="#c4956b"/>
-    </linearGradient>
-    <linearGradient id="ivoryGrad" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#fffaf3"/>
-      <stop offset="100%" stop-color="#e8d9c8"/>
-    </linearGradient>
-    <linearGradient id="cardBg" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0%" stop-color="#1b1410" stop-opacity="0.90"/>
-      <stop offset="100%" stop-color="#130e0b" stop-opacity="0.92"/>
-    </linearGradient>
-    <pattern id="grid" width="48" height="48" patternUnits="userSpaceOnUse">
-      <path d="M 48 0 L 0 0 0 48" fill="none" stroke="#dfa874" stroke-opacity="0.045" stroke-width="1"/>
-    </pattern>
-  </defs>
-
-
-  <rect width="1440" height="810" rx="20" fill="url(#bgGrad)"/>
-  <rect width="1440" height="810" rx="20" fill="url(#grid)"/>
-  <rect width="1440" height="810" rx="20" fill="url(#glowTopRight)"/>
-  <rect width="1440" height="810" rx="20" fill="url(#glowBotLeft)"/>
-  <circle cx="1220" cy="170" r="360" fill="none" stroke="#dfa874" stroke-opacity="0.07" stroke-width="1.2"/>
-  <circle cx="1220" cy="170" r="250" fill="none" stroke="#dfa874" stroke-opacity="0.05" stroke-width="1"/>
-  <rect x="0.75" y="0.75" width="1438.5" height="808.5" rx="19.5" fill="none" stroke="#dfa874" stroke-opacity="0.20" stroke-width="1.5"/>
-
-  <!-- Top Bar -->
-  
-    <g transform="translate(56,38)">
-      <rect x="0" y="0" width="34" height="34" rx="8" fill="#140e0a" stroke="#dfa773" stroke-width="1.8"/>
-      <path d="M17 6.5 L26 17 L17 27.5 L8 17 Z" fill="none" stroke="#dfa773" stroke-width="1.9"/>
-      <circle cx="17" cy="17" r="2.8" fill="#f2cda3"/>
-    </g>
-  <text x="104" y="61" font-family="'SF Mono', 'JetBrains Mono', Menlo, Consolas, monospace" font-size="17" font-weight="700" letter-spacing="3" fill="#fbf6ef">AGENTIC LABS</text>
-  <line x1="286" y1="43" x2="286" y2="66" stroke="#dfa874" stroke-opacity="0.35" stroke-width="1.2"/>
-  <text x="304" y="61" font-family="'SF Mono', 'JetBrains Mono', Menlo, Consolas, monospace" font-size="15" letter-spacing="2" fill="#c2a78e">SM121 ARCHITECTURE</text>
-
-  <rect x="920" y="36" width="464" height="34" rx="17" fill="#17110d" stroke="#dfa874" stroke-opacity="0.38" stroke-width="1.2"/>
-  <circle cx="942" cy="53" r="4" fill="#dfa269"/>
-  <text x="958" y="58" font-family="'SF Mono', 'JetBrains Mono', Menlo, Consolas, monospace" font-size="13" font-weight="600" letter-spacing="1.2" fill="#efd2b1">DEEPSEEK-V4.1-FLASH · 4× DGX SPARK</text>
-
-  <!-- Title -->
-  <text x="56" y="122" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Avenir Next', 'Helvetica Neue', Arial, sans-serif" font-size="44" font-weight="800" letter-spacing="-1.2" fill="url(#copperText)">SparkFlash SM121 Pipeline &amp; 4× Switchless Ring</text>
-  <text x="56" y="154" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Avenir Next', 'Helvetica Neue', Arial, sans-serif" font-size="18.5" fill="#bfa995">Adaptive Mass-Coverage OEA · C5 M=129..256 Cliff Fixes · Wide-Copy K=63 · Production Serving Stack</text>
-
-  <!-- LEFT PANEL: Kernel & Cliff Reductions -->
-  <g transform="translate(56, 184)">
-    <rect width="664" height="558" rx="16" fill="url(#cardBg)" stroke="#dfa874" stroke-opacity="0.24" stroke-width="1.2"/>
-    <text x="28" y="42" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Avenir Next', 'Helvetica Neue', Arial, sans-serif" font-size="20" font-weight="700" fill="#fbf6ef">SparkFlash Decode &amp; Kernel Breakthroughs</text>
-    <rect x="466" y="20" width="170" height="28" rx="14" fill="#241810" stroke="#dfa874" stroke-opacity="0.40" stroke-width="1"/>
-    <text x="551" y="39" text-anchor="middle" font-family="'SF Mono', 'JetBrains Mono', Menlo, Consolas, monospace" font-size="11.5" font-weight="600" fill="#f2cda3">0 B EXTRA VRAM</text>
-
-    <!-- 5 items with copper accent bars -->
-    <g transform="translate(28, 76)">
-      <text x="0" y="16" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Avenir Next', 'Helvetica Neue', Arial, sans-serif" font-size="16" font-weight="700" fill="#fbf6ef">F1 · Skip Prefill 13 MiB Persisting-L2 on Decode</text>
-      <text x="608" y="16" text-anchor="end" font-family="'SF Mono', 'JetBrains Mono', Menlo, Consolas, monospace" font-size="15" font-weight="700" fill="#f2cda3">-7.40 ms/step</text>
-      <text x="0" y="37" font-family="'SF Mono', 'JetBrains Mono', Menlo, Consolas, monospace" font-size="12.5" fill="#a99380">M=176: attn_kv_idx_flash -5.91 ms · routed_moe -1.49 ms · 0-ULP exact</text>
-      <rect x="0" y="48" width="608" height="8" rx="4" fill="#261c16"/>
-      <rect x="0" y="48" width="490" height="8" rx="4" fill="url(#copperBar)"/>
-    </g>
-
-    <g transform="translate(28, 162)">
-      <text x="0" y="16" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Avenir Next', 'Helvetica Neue', Arial, sans-serif" font-size="16" font-weight="700" fill="#fbf6ef">F2 · 64-Row Chunked Certified INT8 LM Head (M≤256)</text>
-      <text x="608" y="16" text-anchor="end" font-family="'SF Mono', 'JetBrains Mono', Menlo, Consolas, monospace" font-size="15" font-weight="700" fill="#f2cda3">-1.71 ms/step</text>
-      <text x="0" y="37" font-family="'SF Mono', 'JetBrains Mono', Menlo, Consolas, monospace" font-size="12.5" fill="#a99380">Certified rescore bound · eliminates M&gt;128 BF16 fallback cliff</text>
-      <rect x="0" y="48" width="608" height="8" rx="4" fill="#261c16"/>
-      <rect x="0" y="48" width="245" height="8" rx="4" fill="url(#copperBar)"/>
-    </g>
-
-    <g transform="translate(28, 248)">
-      <text x="0" y="16" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Avenir Next', 'Helvetica Neue', Arial, sans-serif" font-size="16" font-weight="700" fill="#fbf6ef">F3 + F4 · M_INNER DSpark Transpose &amp; mHC Cap (M≤16)</text>
-      <text x="608" y="16" text-anchor="end" font-family="'SF Mono', 'JetBrains Mono', Menlo, Consolas, monospace" font-size="15" font-weight="700" fill="#f2cda3">-0.40 ms/step</text>
-      <text x="0" y="37" font-family="'SF Mono', 'JetBrains Mono', Menlo, Consolas, monospace" font-size="12.5" fill="#a99380">Draft rows &gt;128 transpose + eliminates C8..C64 mHC DRAM contention</text>
-      <rect x="0" y="48" width="608" height="8" rx="4" fill="#261c16"/>
-      <rect x="0" y="48" width="165" height="8" rx="4" fill="url(#copperBar)"/>
-    </g>
-
-    <g transform="translate(28, 334)">
-      <text x="0" y="16" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Avenir Next', 'Helvetica Neue', Arial, sans-serif" font-size="16" font-weight="700" fill="#fbf6ef">Adaptive Mass-Coverage OEA (k_oea_hot_adapt)</text>
-      <text x="608" y="16" text-anchor="end" font-family="'SF Mono', 'JetBrains Mono', Menlo, Consolas, monospace" font-size="15" font-weight="700" fill="#f2cda3">+70 ns · 0 spills</text>
-      <text x="0" y="37" font-family="'SF Mono', 'JetBrains Mono', Menlo, Consolas, monospace" font-size="12.5" fill="#a99380">48 regs · per-layer tau_mass [x0.35..x1.35] · Concave allocator · BF16 RS</text>
-      <rect x="0" y="48" width="608" height="8" rx="4" fill="#261c16"/>
-      <rect x="0" y="48" width="540" height="8" rx="4" fill="url(#copperBar)"/>
-    </g>
-
-    <!-- Bottom Callout Box -->
-    <rect x="28" y="424" width="608" height="106" rx="12" fill="#17110d" stroke="#dfa874" stroke-opacity="0.24" stroke-width="1"/>
-    <text x="48" y="454" font-family="'SF Mono', 'JetBrains Mono', Menlo, Consolas, monospace" font-size="12.5" font-weight="700" letter-spacing="1.4" fill="#dfa36a">PRODUCTION SERVING COMPATIBILITY</text>
-    <text x="48" y="482" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Avenir Next', 'Helvetica Neue', Arial, sans-serif" font-size="14.5" fill="#e8d9c8">• Pre-body Bearer / x-api-key auth · 64 KiB header cap · Dual Steered/Stock IDs</text>
-    <text x="48" y="508" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Avenir Next', 'Helvetica Neue', Arial, sans-serif" font-size="14.5" fill="#e8d9c8">• Target-logit top_p / top_k / presence_penalty / logprobs · max_tokens=65,536</text>
-  </g>
-
-  <!-- RIGHT PANEL: Dual-Arm & Memory + Switchless Ring -->
-  <g transform="translate(744, 184)">
-    <!-- Top box: Single Binary, Two Arms -->
-    <rect width="640" height="264" rx="16" fill="url(#cardBg)" stroke="#dfa874" stroke-opacity="0.24" stroke-width="1.2"/>
-    <text x="28" y="42" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Avenir Next', 'Helvetica Neue', Arial, sans-serif" font-size="20" font-weight="700" fill="#fbf6ef">One Binary · Two Serving Arms</text>
-    <rect x="444" y="20" width="168" height="28" rx="14" fill="#241810" stroke="#dfa874" stroke-opacity="0.40" stroke-width="1"/>
-    <text x="528" y="39" text-anchor="middle" font-family="'SF Mono', 'JetBrains Mono', Menlo, Consolas, monospace" font-size="11.5" font-weight="600" fill="#f2cda3">0-ULP C1 BOTH</text>
-
-    <!-- Lossless Pill Box -->
-    <rect x="28" y="66" width="282" height="114" rx="12" fill="#19120e" stroke="#dfa874" stroke-opacity="0.22" stroke-width="1"/>
-    <text x="46" y="94" font-family="'SF Mono', 'JetBrains Mono', Menlo, Consolas, monospace" font-size="13" font-weight="700" fill="#fbf6ef">--arm lossless (Default)</text>
-    <text x="46" y="120" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Avenir Next', 'Helvetica Neue', Arial, sans-serif" font-size="14" fill="#ccb9a8">Exact routing · 0.000000 KL ref</text>
-    <text x="46" y="142" font-family="'SF Mono', 'JetBrains Mono', Menlo, Consolas, monospace" font-size="12.5" fill="#a99380">C1: 334.8 t/s · C32: 361.7 t/s</text>
-    <text x="46" y="164" font-family="'SF Mono', 'JetBrains Mono', Menlo, Consolas, monospace" font-size="12.5" fill="#a99380">85K prefill: 14,236 t/s</text>
-
-    <!-- Turbo Pill Box -->
-    <rect x="330" y="66" width="282" height="114" rx="12" fill="#21160f" stroke="#dfa874" stroke-opacity="0.50" stroke-width="1.2"/>
-    <text x="348" y="94" font-family="'SF Mono', 'JetBrains Mono', Menlo, Consolas, monospace" font-size="13" font-weight="700" fill="#f2cda3">--arm turbo (Opt-in)</text>
-    <text x="348" y="120" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Avenir Next', 'Helvetica Neue', Arial, sans-serif" font-size="14" fill="#fbf6ef">Adaptive OEA + BF16 RS</text>
-    <text x="348" y="142" font-family="'SF Mono', 'JetBrains Mono', Menlo, Consolas, monospace" font-size="12.5" fill="#efd2b1">C8: 412 · C32: 789 · C64: 1,103</text>
-    <text x="348" y="164" font-family="'SF Mono', 'JetBrains Mono', Menlo, Consolas, monospace" font-size="12.5" fill="#efd2b1">32/32 gate32 · cal32 KL 0.086</text>
-
-    <!-- Bottom specs line -->
-    <text x="28" y="212" font-family="'SF Mono', 'JetBrains Mono', Menlo, Consolas, monospace" font-size="13" fill="#d8c6b5">● <tspan fill="#fbf6ef" font-weight="600">DS41ENG2 Balanced-v2 Engram:</tspan> 2+2+2 heads/rank (55.9% symmetric hit)</text>
-    <text x="28" y="238" font-family="'SF Mono', 'JetBrains Mono', Menlo, Consolas, monospace" font-size="13" fill="#d8c6b5">● <tspan fill="#fbf6ef" font-weight="600">16M Packed KV Pool:</tspan> 64 slots · 1M ctx · GLP-27 fused ping-pong fold</text>
-
-    <!-- Bottom box: Switchless 4x DGX Spark RoCE Ring -->
-    <rect y="284" width="640" height="274" rx="16" fill="url(#cardBg)" stroke="#dfa874" stroke-opacity="0.24" stroke-width="1.2"/>
-    <text x="28" y="324" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Avenir Next', 'Helvetica Neue', Arial, sans-serif" font-size="19" font-weight="700" fill="#fbf6ef">Switchless 4× DGX Spark RoCEv2 Ring</text>
-    <text x="612" y="324" text-anchor="end" font-family="'SF Mono', 'JetBrains Mono', Menlo, Consolas, monospace" font-size="12.5" fill="#c2a78e">4× QSFP56 DAC · 200 GbE/link</text>
-
-    <!-- Ring Diagram -->
-    <!-- Solid copper connectors (avoid zero-bbox SVG gradient collapse on axis-aligned lines) -->
-    <line x1="258" y1="382" x2="382" y2="382" stroke="#d89659" stroke-width="2.5"/>
-    <line x1="258" y1="506" x2="382" y2="506" stroke="#d89659" stroke-width="2.5"/>
-    <line x1="143" y1="414" x2="143" y2="474" stroke="#d89659" stroke-width="2.5"/>
-    <line x1="497" y1="414" x2="497" y2="474" stroke="#d89659" stroke-width="2.5"/>
-
-    <!-- Center & Link Labels -->
-    <text x="320" y="372" text-anchor="middle" font-family="'SF Mono', 'JetBrains Mono', Menlo, Consolas, monospace" font-size="11.5" font-weight="600" fill="#dfa36a">200 GbE · TC=106</text>
-    <text x="320" y="440" text-anchor="middle" font-family="'SF Mono', 'JetBrains Mono', Menlo, Consolas, monospace" font-size="13.5" font-weight="700" letter-spacing="2" fill="#e4b584">RING4 · DIRECT-MR</text>
-    <text x="320" y="459" text-anchor="middle" font-family="'SF Mono', 'JetBrains Mono', Menlo, Consolas, monospace" font-size="11" fill="#a99380">sparknet v0.9.3 · HOST_WAKE=0</text>
-    <text x="320" y="527" text-anchor="middle" font-family="'SF Mono', 'JetBrains Mono', Menlo, Consolas, monospace" font-size="11.5" font-weight="600" fill="#dfa36a">200 GbE · 0 PSE</text>
-
-    <!-- Rank 0 -->
-    <rect x="28" y="350" width="230" height="64" rx="12" fill="#241810" stroke="#dfa874" stroke-opacity="0.65" stroke-width="1.5"/>
-    <text x="46" y="378" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Avenir Next', 'Helvetica Neue', Arial, sans-serif" font-size="16" font-weight="700" fill="#fbf6ef">Rank 0 (Head)</text>
-    <text x="46" y="400" font-family="'SF Mono', 'JetBrains Mono', Menlo, Consolas, monospace" font-size="12" fill="#f2cda3">OpenAI · Anthropic · Auth</text>
-
-    <!-- Rank 1 -->
-    <rect x="382" y="350" width="230" height="64" rx="12" fill="#18120e" stroke="#dfa874" stroke-opacity="0.32" stroke-width="1.2"/>
-    <text x="400" y="378" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Avenir Next', 'Helvetica Neue', Arial, sans-serif" font-size="16" font-weight="700" fill="#fbf6ef">Rank 1</text>
-    <text x="400" y="400" font-family="'SF Mono', 'JetBrains Mono', Menlo, Consolas, monospace" font-size="12" fill="#a99380">TP4 Headless Worker</text>
-
-    <!-- Rank 3 -->
-    <rect x="28" y="474" width="230" height="64" rx="12" fill="#18120e" stroke="#dfa874" stroke-opacity="0.32" stroke-width="1.2"/>
-    <text x="46" y="502" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Avenir Next', 'Helvetica Neue', Arial, sans-serif" font-size="16" font-weight="700" fill="#fbf6ef">Rank 3</text>
-    <text x="46" y="524" font-family="'SF Mono', 'JetBrains Mono', Menlo, Consolas, monospace" font-size="12" fill="#a99380">TP4 Headless Worker</text>
-
-    <!-- Rank 2 -->
-    <rect x="382" y="474" width="230" height="64" rx="12" fill="#18120e" stroke="#dfa874" stroke-opacity="0.32" stroke-width="1.2"/>
-    <text x="400" y="502" font-family="-apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Avenir Next', 'Helvetica Neue', Arial, sans-serif" font-size="16" font-weight="700" fill="#fbf6ef">Rank 2</text>
-    <text x="400" y="524" font-family="'SF Mono', 'JetBrains Mono', Menlo, Consolas, monospace" font-size="12" fill="#a99380">TP4 Headless Worker</text>
-  </g>
-
-  <!-- Footer -->
-  <text x="56" y="782" font-family="'SF Mono', 'JetBrains Mono', Menlo, Consolas, monospace" font-size="13" font-weight="600" fill="#dfa36a">AGENTIC LABS <tspan fill="#9e8976" font-weight="400">· Built on knapcio/ds41-fast (MIT) + dgx-spark-networking v0.9.3 (Apache-2.0) · 0 odd-UR SASS</tspan></text>
-  <text x="1384" y="782" text-anchor="end" font-family="'SF Mono', 'JetBrains Mono', Menlo, Consolas, monospace" font-size="13" fill="#c2a78e">github.com/mjjjjaazing/SparkFlash · MIT</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000" role="img" aria-label="SparkFlash on a four-node switchless ring">
+<title>SparkFlash on a four-node switchless ring</title><defs><radialGradient id="wash" cx="70%" cy="36%" r="65%"><stop stop-color="#382114"/><stop offset="1" stop-color="#0b0806"/></radialGradient>
+<linearGradient id="foil"><stop stop-color="#b46b3a"/><stop offset=".42" stop-color="#ffdcad"/><stop offset="1" stop-color="#df9256"/></linearGradient>
+</defs><rect width="1600" height="1000" fill="url(#wash)"/>
+<g transform="translate(68 51)" stroke="#f5b578" fill="none" stroke-width="2.4"><rect width="42" height="42" rx="10"/><path d="M21 7 L34 21 21 35 8 21Z"/><circle cx="21" cy="21" r="2" fill="#f5b578"/></g>
+<text x="129" y="82" text-anchor="start" font-family="Menlo, Consolas, monospace" font-size="26" font-weight="600" letter-spacing="1" fill="#fbf6ef">AGENTIC LABS</text>
+<text x="1530" y="82" text-anchor="end" font-family="Menlo, Consolas, monospace" font-size="24" font-weight="600" letter-spacing="1" fill="#f5b578">SPARKFLASH  /  ARCHITECTURE</text>
+<text x="63" y="215" text-anchor="start" font-family="Helvetica Neue, Arial, sans-serif" font-size="83" font-weight="700" letter-spacing="-3" fill="#fbf6ef">One model across four Sparks</text>
+<text x="68" y="278" text-anchor="start" font-family="Helvetica Neue, Arial, sans-serif" font-size="38" font-weight="500" letter-spacing="0" fill="#c5b9b1">GB10  /  128 GB unified memory per node  /  200 GbE RoCEv2</text>
+<path d="M226 449L666 449" stroke="#f5b578" stroke-width="3"/>
+<path d="M226 459L666 459" stroke="#f5b578" stroke-width="3"/>
+<path d="M661 454L661 734" stroke="#f5b578" stroke-width="3"/>
+<path d="M671 454L671 734" stroke="#f5b578" stroke-width="3"/>
+<path d="M666 729L226 729" stroke="#f5b578" stroke-width="3"/>
+<path d="M666 739L226 739" stroke="#f5b578" stroke-width="3"/>
+<path d="M221 734L221 454" stroke="#f5b578" stroke-width="3"/>
+<path d="M231 734L231 454" stroke="#f5b578" stroke-width="3"/>
+<rect x="74" y="360" width="300" height="181" rx="24" fill="url(#foil)"/>
+<rect x="77" y="363" width="294" height="175" rx="22" fill="#241b17"/>
+<text x="96" y="410" text-anchor="start" font-family="Menlo, Consolas, monospace" font-size="23" font-weight="600" letter-spacing="1" fill="#f5b578">RANK 00</text>
+<text x="95" y="470" text-anchor="start" font-family="Helvetica Neue, Arial, sans-serif" font-size="45" font-weight="600" letter-spacing="0" fill="#fbf6ef">DGX Spark</text>
+<rect x="97" y="495" width="3" height="23" rx="1" fill="#b67c50"/>
+<rect x="103" y="495" width="3" height="23" rx="1" fill="#b67c50"/>
+<rect x="109" y="495" width="3" height="23" rx="1" fill="#b67c50"/>
+<rect x="115" y="495" width="3" height="23" rx="1" fill="#b67c50"/>
+<rect x="121" y="495" width="3" height="23" rx="1" fill="#b67c50"/>
+<rect x="127" y="495" width="3" height="23" rx="1" fill="#b67c50"/>
+<rect x="133" y="495" width="3" height="23" rx="1" fill="#b67c50"/>
+<rect x="139" y="495" width="3" height="23" rx="1" fill="#b67c50"/>
+<rect x="145" y="495" width="3" height="23" rx="1" fill="#b67c50"/>
+<rect x="151" y="495" width="3" height="23" rx="1" fill="#b67c50"/>
+<rect x="157" y="495" width="3" height="23" rx="1" fill="#b67c50"/>
+<rect x="163" y="495" width="3" height="23" rx="1" fill="#b67c50"/>
+<rect x="169" y="495" width="3" height="23" rx="1" fill="#b67c50"/>
+<rect x="175" y="495" width="3" height="23" rx="1" fill="#b67c50"/>
+<rect x="181" y="495" width="3" height="23" rx="1" fill="#b67c50"/>
+<rect x="187" y="495" width="3" height="23" rx="1" fill="#b67c50"/>
+<rect x="193" y="495" width="3" height="23" rx="1" fill="#b67c50"/>
+<rect x="199" y="495" width="3" height="23" rx="1" fill="#b67c50"/>
+<rect x="205" y="495" width="3" height="23" rx="1" fill="#b67c50"/>
+<rect x="211" y="495" width="3" height="23" rx="1" fill="#b67c50"/>
+<rect x="217" y="495" width="3" height="23" rx="1" fill="#b67c50"/>
+<rect x="223" y="495" width="3" height="23" rx="1" fill="#b67c50"/>
+<rect x="229" y="495" width="3" height="23" rx="1" fill="#b67c50"/>
+<rect x="235" y="495" width="3" height="23" rx="1" fill="#b67c50"/>
+<rect x="241" y="495" width="3" height="23" rx="1" fill="#b67c50"/>
+<rect x="247" y="495" width="3" height="23" rx="1" fill="#b67c50"/>
+<rect x="253" y="495" width="3" height="23" rx="1" fill="#b67c50"/>
+<rect x="259" y="495" width="3" height="23" rx="1" fill="#b67c50"/>
+<rect x="265" y="495" width="3" height="23" rx="1" fill="#b67c50"/>
+<rect x="271" y="495" width="3" height="23" rx="1" fill="#b67c50"/>
+<rect x="277" y="495" width="3" height="23" rx="1" fill="#b67c50"/>
+<rect x="283" y="495" width="3" height="23" rx="1" fill="#b67c50"/>
+<rect x="289" y="495" width="3" height="23" rx="1" fill="#b67c50"/>
+<rect x="295" y="495" width="3" height="23" rx="1" fill="#b67c50"/>
+<rect x="301" y="495" width="3" height="23" rx="1" fill="#b67c50"/>
+<rect x="307" y="495" width="3" height="23" rx="1" fill="#b67c50"/>
+<rect x="313" y="495" width="3" height="23" rx="1" fill="#b67c50"/>
+<rect x="319" y="495" width="3" height="23" rx="1" fill="#b67c50"/>
+<rect x="325" y="495" width="3" height="23" rx="1" fill="#b67c50"/>
+<rect x="331" y="495" width="3" height="23" rx="1" fill="#b67c50"/>
+<rect x="337" y="495" width="3" height="23" rx="1" fill="#b67c50"/>
+<rect x="343" y="495" width="3" height="23" rx="1" fill="#b67c50"/>
+<rect x="518" y="360" width="300" height="181" rx="24" fill="url(#foil)"/>
+<rect x="521" y="363" width="294" height="175" rx="22" fill="#241b17"/>
+<text x="540" y="410" text-anchor="start" font-family="Menlo, Consolas, monospace" font-size="23" font-weight="600" letter-spacing="1" fill="#f5b578">RANK 01</text>
+<text x="539" y="470" text-anchor="start" font-family="Helvetica Neue, Arial, sans-serif" font-size="45" font-weight="600" letter-spacing="0" fill="#fbf6ef">DGX Spark</text>
+<rect x="541" y="495" width="3" height="23" rx="1" fill="#b67c50"/>
+<rect x="547" y="495" width="3" height="23" rx="1" fill="#b67c50"/>
+<rect x="553" y="495" width="3" height="23" rx="1" fill="#b67c50"/>
+<rect x="559" y="495" width="3" height="23" rx="1" fill="#b67c50"/>
+<rect x="565" y="495" width="3" height="23" rx="1" fill="#b67c50"/>
+<rect x="571" y="495" width="3" height="23" rx="1" fill="#b67c50"/>
+<rect x="577" y="495" width="3" height="23" rx="1" fill="#b67c50"/>
+<rect x="583" y="495" width="3" height="23" rx="1" fill="#b67c50"/>
+<rect x="589" y="495" width="3" height="23" rx="1" fill="#b67c50"/>
+<rect x="595" y="495" width="3" height="23" rx="1" fill="#b67c50"/>
+<rect x="601" y="495" width="3" height="23" rx="1" fill="#b67c50"/>
+<rect x="607" y="495" width="3" height="23" rx="1" fill="#b67c50"/>
+<rect x="613" y="495" width="3" height="23" rx="1" fill="#b67c50"/>
+<rect x="619" y="495" width="3" height="23" rx="1" fill="#b67c50"/>
+<rect x="625" y="495" width="3" height="23" rx="1" fill="#b67c50"/>
+<rect x="631" y="495" width="3" height="23" rx="1" fill="#b67c50"/>
+<rect x="637" y="495" width="3" height="23" rx="1" fill="#b67c50"/>
+<rect x="643" y="495" width="3" height="23" rx="1" fill="#b67c50"/>
+<rect x="649" y="495" width="3" height="23" rx="1" fill="#b67c50"/>
+<rect x="655" y="495" width="3" height="23" rx="1" fill="#b67c50"/>
+<rect x="661" y="495" width="3" height="23" rx="1" fill="#b67c50"/>
+<rect x="667" y="495" width="3" height="23" rx="1" fill="#b67c50"/>
+<rect x="673" y="495" width="3" height="23" rx="1" fill="#b67c50"/>
+<rect x="679" y="495" width="3" height="23" rx="1" fill="#b67c50"/>
+<rect x="685" y="495" width="3" height="23" rx="1" fill="#b67c50"/>
+<rect x="691" y="495" width="3" height="23" rx="1" fill="#b67c50"/>
+<rect x="697" y="495" width="3" height="23" rx="1" fill="#b67c50"/>
+<rect x="703" y="495" width="3" height="23" rx="1" fill="#b67c50"/>
+<rect x="709" y="495" width="3" height="23" rx="1" fill="#b67c50"/>
+<rect x="715" y="495" width="3" height="23" rx="1" fill="#b67c50"/>
+<rect x="721" y="495" width="3" height="23" rx="1" fill="#b67c50"/>
+<rect x="727" y="495" width="3" height="23" rx="1" fill="#b67c50"/>
+<rect x="733" y="495" width="3" height="23" rx="1" fill="#b67c50"/>
+<rect x="739" y="495" width="3" height="23" rx="1" fill="#b67c50"/>
+<rect x="745" y="495" width="3" height="23" rx="1" fill="#b67c50"/>
+<rect x="751" y="495" width="3" height="23" rx="1" fill="#b67c50"/>
+<rect x="757" y="495" width="3" height="23" rx="1" fill="#b67c50"/>
+<rect x="763" y="495" width="3" height="23" rx="1" fill="#b67c50"/>
+<rect x="769" y="495" width="3" height="23" rx="1" fill="#b67c50"/>
+<rect x="775" y="495" width="3" height="23" rx="1" fill="#b67c50"/>
+<rect x="781" y="495" width="3" height="23" rx="1" fill="#b67c50"/>
+<rect x="787" y="495" width="3" height="23" rx="1" fill="#b67c50"/>
+<rect x="518" y="637" width="300" height="181" rx="24" fill="url(#foil)"/>
+<rect x="521" y="640" width="294" height="175" rx="22" fill="#241b17"/>
+<text x="540" y="687" text-anchor="start" font-family="Menlo, Consolas, monospace" font-size="23" font-weight="600" letter-spacing="1" fill="#f5b578">RANK 02</text>
+<text x="539" y="747" text-anchor="start" font-family="Helvetica Neue, Arial, sans-serif" font-size="45" font-weight="600" letter-spacing="0" fill="#fbf6ef">DGX Spark</text>
+<rect x="541" y="772" width="3" height="23" rx="1" fill="#b67c50"/>
+<rect x="547" y="772" width="3" height="23" rx="1" fill="#b67c50"/>
+<rect x="553" y="772" width="3" height="23" rx="1" fill="#b67c50"/>
+<rect x="559" y="772" width="3" height="23" rx="1" fill="#b67c50"/>
+<rect x="565" y="772" width="3" height="23" rx="1" fill="#b67c50"/>
+<rect x="571" y="772" width="3" height="23" rx="1" fill="#b67c50"/>
+<rect x="577" y="772" width="3" height="23" rx="1" fill="#b67c50"/>
+<rect x="583" y="772" width="3" height="23" rx="1" fill="#b67c50"/>
+<rect x="589" y="772" width="3" height="23" rx="1" fill="#b67c50"/>
+<rect x="595" y="772" width="3" height="23" rx="1" fill="#b67c50"/>
+<rect x="601" y="772" width="3" height="23" rx="1" fill="#b67c50"/>
+<rect x="607" y="772" width="3" height="23" rx="1" fill="#b67c50"/>
+<rect x="613" y="772" width="3" height="23" rx="1" fill="#b67c50"/>
+<rect x="619" y="772" width="3" height="23" rx="1" fill="#b67c50"/>
+<rect x="625" y="772" width="3" height="23" rx="1" fill="#b67c50"/>
+<rect x="631" y="772" width="3" height="23" rx="1" fill="#b67c50"/>
+<rect x="637" y="772" width="3" height="23" rx="1" fill="#b67c50"/>
+<rect x="643" y="772" width="3" height="23" rx="1" fill="#b67c50"/>
+<rect x="649" y="772" width="3" height="23" rx="1" fill="#b67c50"/>
+<rect x="655" y="772" width="3" height="23" rx="1" fill="#b67c50"/>
+<rect x="661" y="772" width="3" height="23" rx="1" fill="#b67c50"/>
+<rect x="667" y="772" width="3" height="23" rx="1" fill="#b67c50"/>
+<rect x="673" y="772" width="3" height="23" rx="1" fill="#b67c50"/>
+<rect x="679" y="772" width="3" height="23" rx="1" fill="#b67c50"/>
+<rect x="685" y="772" width="3" height="23" rx="1" fill="#b67c50"/>
+<rect x="691" y="772" width="3" height="23" rx="1" fill="#b67c50"/>
+<rect x="697" y="772" width="3" height="23" rx="1" fill="#b67c50"/>
+<rect x="703" y="772" width="3" height="23" rx="1" fill="#b67c50"/>
+<rect x="709" y="772" width="3" height="23" rx="1" fill="#b67c50"/>
+<rect x="715" y="772" width="3" height="23" rx="1" fill="#b67c50"/>
+<rect x="721" y="772" width="3" height="23" rx="1" fill="#b67c50"/>
+<rect x="727" y="772" width="3" height="23" rx="1" fill="#b67c50"/>
+<rect x="733" y="772" width="3" height="23" rx="1" fill="#b67c50"/>
+<rect x="739" y="772" width="3" height="23" rx="1" fill="#b67c50"/>
+<rect x="745" y="772" width="3" height="23" rx="1" fill="#b67c50"/>
+<rect x="751" y="772" width="3" height="23" rx="1" fill="#b67c50"/>
+<rect x="757" y="772" width="3" height="23" rx="1" fill="#b67c50"/>
+<rect x="763" y="772" width="3" height="23" rx="1" fill="#b67c50"/>
+<rect x="769" y="772" width="3" height="23" rx="1" fill="#b67c50"/>
+<rect x="775" y="772" width="3" height="23" rx="1" fill="#b67c50"/>
+<rect x="781" y="772" width="3" height="23" rx="1" fill="#b67c50"/>
+<rect x="787" y="772" width="3" height="23" rx="1" fill="#b67c50"/>
+<rect x="74" y="637" width="300" height="181" rx="24" fill="url(#foil)"/>
+<rect x="77" y="640" width="294" height="175" rx="22" fill="#241b17"/>
+<text x="96" y="687" text-anchor="start" font-family="Menlo, Consolas, monospace" font-size="23" font-weight="600" letter-spacing="1" fill="#f5b578">RANK 03</text>
+<text x="95" y="747" text-anchor="start" font-family="Helvetica Neue, Arial, sans-serif" font-size="45" font-weight="600" letter-spacing="0" fill="#fbf6ef">DGX Spark</text>
+<rect x="97" y="772" width="3" height="23" rx="1" fill="#b67c50"/>
+<rect x="103" y="772" width="3" height="23" rx="1" fill="#b67c50"/>
+<rect x="109" y="772" width="3" height="23" rx="1" fill="#b67c50"/>
+<rect x="115" y="772" width="3" height="23" rx="1" fill="#b67c50"/>
+<rect x="121" y="772" width="3" height="23" rx="1" fill="#b67c50"/>
+<rect x="127" y="772" width="3" height="23" rx="1" fill="#b67c50"/>
+<rect x="133" y="772" width="3" height="23" rx="1" fill="#b67c50"/>
+<rect x="139" y="772" width="3" height="23" rx="1" fill="#b67c50"/>
+<rect x="145" y="772" width="3" height="23" rx="1" fill="#b67c50"/>
+<rect x="151" y="772" width="3" height="23" rx="1" fill="#b67c50"/>
+<rect x="157" y="772" width="3" height="23" rx="1" fill="#b67c50"/>
+<rect x="163" y="772" width="3" height="23" rx="1" fill="#b67c50"/>
+<rect x="169" y="772" width="3" height="23" rx="1" fill="#b67c50"/>
+<rect x="175" y="772" width="3" height="23" rx="1" fill="#b67c50"/>
+<rect x="181" y="772" width="3" height="23" rx="1" fill="#b67c50"/>
+<rect x="187" y="772" width="3" height="23" rx="1" fill="#b67c50"/>
+<rect x="193" y="772" width="3" height="23" rx="1" fill="#b67c50"/>
+<rect x="199" y="772" width="3" height="23" rx="1" fill="#b67c50"/>
+<rect x="205" y="772" width="3" height="23" rx="1" fill="#b67c50"/>
+<rect x="211" y="772" width="3" height="23" rx="1" fill="#b67c50"/>
+<rect x="217" y="772" width="3" height="23" rx="1" fill="#b67c50"/>
+<rect x="223" y="772" width="3" height="23" rx="1" fill="#b67c50"/>
+<rect x="229" y="772" width="3" height="23" rx="1" fill="#b67c50"/>
+<rect x="235" y="772" width="3" height="23" rx="1" fill="#b67c50"/>
+<rect x="241" y="772" width="3" height="23" rx="1" fill="#b67c50"/>
+<rect x="247" y="772" width="3" height="23" rx="1" fill="#b67c50"/>
+<rect x="253" y="772" width="3" height="23" rx="1" fill="#b67c50"/>
+<rect x="259" y="772" width="3" height="23" rx="1" fill="#b67c50"/>
+<rect x="265" y="772" width="3" height="23" rx="1" fill="#b67c50"/>
+<rect x="271" y="772" width="3" height="23" rx="1" fill="#b67c50"/>
+<rect x="277" y="772" width="3" height="23" rx="1" fill="#b67c50"/>
+<rect x="283" y="772" width="3" height="23" rx="1" fill="#b67c50"/>
+<rect x="289" y="772" width="3" height="23" rx="1" fill="#b67c50"/>
+<rect x="295" y="772" width="3" height="23" rx="1" fill="#b67c50"/>
+<rect x="301" y="772" width="3" height="23" rx="1" fill="#b67c50"/>
+<rect x="307" y="772" width="3" height="23" rx="1" fill="#b67c50"/>
+<rect x="313" y="772" width="3" height="23" rx="1" fill="#b67c50"/>
+<rect x="319" y="772" width="3" height="23" rx="1" fill="#b67c50"/>
+<rect x="325" y="772" width="3" height="23" rx="1" fill="#b67c50"/>
+<rect x="331" y="772" width="3" height="23" rx="1" fill="#b67c50"/>
+<rect x="337" y="772" width="3" height="23" rx="1" fill="#b67c50"/>
+<rect x="343" y="772" width="3" height="23" rx="1" fill="#b67c50"/>
+<text x="448" y="601" text-anchor="middle" font-family="Menlo, Consolas, monospace" font-size="28" font-weight="600" letter-spacing="1" fill="#65e8c2">NO SWITCH</text>
+<text x="900" y="381" text-anchor="start" font-family="Helvetica Neue, Arial, sans-serif" font-size="41" font-weight="700" letter-spacing="0" fill="#f5b578">Tensor parallelism</text>
+<text x="900" y="432" text-anchor="start" font-family="Helvetica Neue, Arial, sans-serif" font-size="32" font-weight="500" letter-spacing="0" fill="#fbf6ef">Four ranks share the model.</text>
+<text x="900" y="476" text-anchor="start" font-family="Helvetica Neue, Arial, sans-serif" font-size="32" font-weight="500" letter-spacing="0" fill="#fbf6ef">No network switch between nodes.</text>
+<text x="900" y="556" text-anchor="start" font-family="Helvetica Neue, Arial, sans-serif" font-size="41" font-weight="700" letter-spacing="0" fill="#f5b578">GLP-27 steering</text>
+<text x="900" y="607" text-anchor="start" font-family="Helvetica Neue, Arial, sans-serif" font-size="32" font-weight="500" letter-spacing="0" fill="#fbf6ef">Stock and steered requests use</text>
+<text x="900" y="651" text-anchor="start" font-family="Helvetica Neue, Arial, sans-serif" font-size="32" font-weight="500" letter-spacing="0" fill="#fbf6ef">the same weights and separate caches.</text>
+<text x="900" y="731" text-anchor="start" font-family="Helvetica Neue, Arial, sans-serif" font-size="41" font-weight="700" letter-spacing="0" fill="#f5b578">One local endpoint</text>
+<text x="900" y="782" text-anchor="start" font-family="Helvetica Neue, Arial, sans-serif" font-size="32" font-weight="500" letter-spacing="0" fill="#fbf6ef">OpenAI chat and Anthropic messages,</text>
+<text x="900" y="826" text-anchor="start" font-family="Helvetica Neue, Arial, sans-serif" font-size="32" font-weight="500" letter-spacing="0" fill="#fbf6ef">image inputs and predicted edits.</text>
+<text x="70" y="873" text-anchor="start" font-family="Helvetica Neue, Arial, sans-serif" font-size="26" font-weight="500" letter-spacing="0" fill="#c5b9b1">Topology diagram   /   Built on ds41-fast and dgx-spark-networking</text>
+<path d="M68 900L1532 900" stroke="#49352a" stroke-width="2"/>
+<text x="68" y="960" text-anchor="start" font-family="Menlo, Consolas, monospace" font-size="25" font-weight="600" letter-spacing="1" fill="#f5b578">github.com/mjjjjaazing/SparkFlash</text>
+<text x="1532" y="960" text-anchor="end" font-family="Menlo, Consolas, monospace" font-size="23" font-weight="600" letter-spacing="1" fill="#c5b9b1">4 × DGX SPARK   /   MIT</text>
 </svg>

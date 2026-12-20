@@ -1,0 +1,1303 @@
+{
+  "schema": 1,
+  "arms": {
+    "oldlossless": {
+      "passed_tasks": 32,
+      "tasks": 32,
+      "task_results": {
+        "m01": 1,
+        "m02": 1,
+        "m03": 1,
+        "m04": 1,
+        "m05": 1,
+        "m06": 1,
+        "m07": 1,
+        "m08": 1,
+        "m09": 1,
+        "m10": 1,
+        "m11": 1,
+        "m12": 1,
+        "m13": 1,
+        "m14": 1,
+        "m15": 1,
+        "m16": 1,
+        "m17": 1,
+        "m18": 1,
+        "m19": 1,
+        "m20": 1,
+        "c01": 1,
+        "c02": 1,
+        "c03": 1,
+        "c04": 1,
+        "c05": 1,
+        "c06": 1,
+        "c07": 1,
+        "c08": 1,
+        "l01": 1,
+        "l02": 1,
+        "l03": 1,
+        "l04": 1
+      },
+      "solo": {
+        "prose_stock": "514478f30791c00a",
+        "prose_glp": "2ac58d54af3bb110",
+        "code_stock": "3ef28502254bb834",
+        "code_glp": "bf2153621999b1ef",
+        "structured_stock": "74c386d2a020cb75",
+        "structured_glp": "daae7bf44ba0e75e"
+      },
+      "decode": [
+        "4e70a7dd9630d4b3",
+        "9852e86c40a63dcd",
+        "a44baf7fadde040a",
+        "0658633190fd49dd",
+        "e87a1a33616218f9",
+        "b9f6cfc78bed0516",
+        "00781387439159de",
+        "de0cb853c2a031e3",
+        "acad4f23e1854e73"
+      ],
+      "pairs": [
+        {
+          "task": "prose",
+          "modes": [
+            "stock",
+            "stock"
+          ],
+          "logprobs": false,
+          "output_hashes": [
+            "514478f30791c00a",
+            "514478f30791c00a"
+          ],
+          "overlap_s": 1.71949
+        },
+        {
+          "task": "prose",
+          "modes": [
+            "glp",
+            "glp"
+          ],
+          "logprobs": false,
+          "output_hashes": [
+            "2ac58d54af3bb110",
+            "2ac58d54af3bb110"
+          ],
+          "overlap_s": 1.70611
+        },
+        {
+          "task": "code",
+          "modes": [
+            "stock",
+            "stock"
+          ],
+          "logprobs": false,
+          "output_hashes": [
+            "3ef28502254bb834",
+            "3ef28502254bb834"
+          ],
+          "overlap_s": 1.36905
+        },
+        {
+          "task": "code",
+          "modes": [
+            "glp",
+            "glp"
+          ],
+          "logprobs": false,
+          "output_hashes": [
+            "bf2153621999b1ef",
+            "bf2153621999b1ef"
+          ],
+          "overlap_s": 1.61232
+        },
+        {
+          "task": "structured",
+          "modes": [
+            "stock",
+            "stock"
+          ],
+          "logprobs": false,
+          "output_hashes": [
+            "74c386d2a020cb75",
+            "74c386d2a020cb75"
+          ],
+          "overlap_s": 1.13881
+        },
+        {
+          "task": "structured",
+          "modes": [
+            "glp",
+            "glp"
+          ],
+          "logprobs": false,
+          "output_hashes": [
+            "daae7bf44ba0e75e",
+            "daae7bf44ba0e75e"
+          ],
+          "overlap_s": 1.09184
+        }
+      ],
+      "retrieval": [],
+      "legacy_hits": 3,
+      "match_counts": {
+        "same": [
+          12,
+          12
+        ]
+      }
+    },
+    "newlossless": {
+      "passed_tasks": 32,
+      "tasks": 32,
+      "task_results": {
+        "m01": 1,
+        "m02": 1,
+        "m03": 1,
+        "m04": 1,
+        "m05": 1,
+        "m06": 1,
+        "m07": 1,
+        "m08": 1,
+        "m09": 1,
+        "m10": 1,
+        "m11": 1,
+        "m12": 1,
+        "m13": 1,
+        "m14": 1,
+        "m15": 1,
+        "m16": 1,
+        "m17": 1,
+        "m18": 1,
+        "m19": 1,
+        "m20": 1,
+        "c01": 1,
+        "c02": 1,
+        "c03": 1,
+        "c04": 1,
+        "c05": 1,
+        "c06": 1,
+        "c07": 1,
+        "c08": 1,
+        "l01": 1,
+        "l02": 1,
+        "l03": 1,
+        "l04": 1
+      },
+      "solo": {
+        "prose_stock": "514478f30791c00a",
+        "prose_glp": "2ac58d54af3bb110",
+        "code_stock": "3ef28502254bb834",
+        "code_glp": "bf2153621999b1ef",
+        "structured_stock": "74c386d2a020cb75",
+        "structured_glp": "daae7bf44ba0e75e"
+      },
+      "decode": [
+        "4e70a7dd9630d4b3",
+        "9852e86c40a63dcd",
+        "a44baf7fadde040a",
+        "0658633190fd49dd",
+        "e87a1a33616218f9",
+        "b9f6cfc78bed0516",
+        "00781387439159de",
+        "de0cb853c2a031e3",
+        "acad4f23e1854e73"
+      ],
+      "pairs": [
+        {
+          "task": "prose",
+          "modes": [
+            "stock",
+            "stock"
+          ],
+          "logprobs": false,
+          "output_hashes": [
+            "514478f30791c00a",
+            "514478f30791c00a"
+          ],
+          "overlap_s": 1.64701
+        },
+        {
+          "task": "prose",
+          "modes": [
+            "glp",
+            "glp"
+          ],
+          "logprobs": false,
+          "output_hashes": [
+            "2ac58d54af3bb110",
+            "2ac58d54af3bb110"
+          ],
+          "overlap_s": 1.71458
+        },
+        {
+          "task": "prose",
+          "modes": [
+            "glp",
+            "stock"
+          ],
+          "logprobs": false,
+          "output_hashes": [
+            "2ac58d54af3bb110",
+            "514478f30791c00a"
+          ],
+          "overlap_s": 1.98584
+        },
+        {
+          "task": "prose",
+          "modes": [
+            "stock",
+            "glp"
+          ],
+          "logprobs": false,
+          "output_hashes": [
+            "514478f30791c00a",
+            "2ac58d54af3bb110"
+          ],
+          "overlap_s": 1.97095
+        },
+        {
+          "task": "code",
+          "modes": [
+            "stock",
+            "stock"
+          ],
+          "logprobs": false,
+          "output_hashes": [
+            "3ef28502254bb834",
+            "3ef28502254bb834"
+          ],
+          "overlap_s": 1.33877
+        },
+        {
+          "task": "code",
+          "modes": [
+            "glp",
+            "glp"
+          ],
+          "logprobs": false,
+          "output_hashes": [
+            "bf2153621999b1ef",
+            "bf2153621999b1ef"
+          ],
+          "overlap_s": 1.63246
+        },
+        {
+          "task": "code",
+          "modes": [
+            "glp",
+            "stock"
+          ],
+          "logprobs": false,
+          "output_hashes": [
+            "bf2153621999b1ef",
+            "3ef28502254bb834"
+          ],
+          "overlap_s": 1.66717
+        },
+        {
+          "task": "code",
+          "modes": [
+            "stock",
+            "glp"
+          ],
+          "logprobs": false,
+          "output_hashes": [
+            "3ef28502254bb834",
+            "bf2153621999b1ef"
+          ],
+          "overlap_s": 1.66446
+        },
+        {
+          "task": "structured",
+          "modes": [
+            "stock",
+            "stock"
+          ],
+          "logprobs": false,
+          "output_hashes": [
+            "74c386d2a020cb75",
+            "74c386d2a020cb75"
+          ],
+          "overlap_s": 1.13583
+        },
+        {
+          "task": "structured",
+          "modes": [
+            "glp",
+            "glp"
+          ],
+          "logprobs": false,
+          "output_hashes": [
+            "daae7bf44ba0e75e",
+            "daae7bf44ba0e75e"
+          ],
+          "overlap_s": 1.09149
+        },
+        {
+          "task": "structured",
+          "modes": [
+            "glp",
+            "stock"
+          ],
+          "logprobs": false,
+          "output_hashes": [
+            "daae7bf44ba0e75e",
+            "74c386d2a020cb75"
+          ],
+          "overlap_s": 1.17549
+        },
+        {
+          "task": "structured",
+          "modes": [
+            "stock",
+            "glp"
+          ],
+          "logprobs": false,
+          "output_hashes": [
+            "74c386d2a020cb75",
+            "daae7bf44ba0e75e"
+          ],
+          "overlap_s": 1.16882
+        }
+      ],
+      "retrieval": [
+        {
+          "rep": 0,
+          "n": 8192,
+          "cap": 32,
+          "finish": "length",
+          "visible": 0,
+          "reason_chars": 128,
+          "contains": false,
+          "exact": false
+        },
+        {
+          "rep": 0,
+          "n": 8192,
+          "cap": 512,
+          "finish": "stop",
+          "visible": 15,
+          "reason_chars": 253,
+          "contains": true,
+          "exact": true
+        },
+        {
+          "rep": 0,
+          "n": 32768,
+          "cap": 32,
+          "finish": "length",
+          "visible": 0,
+          "reason_chars": 131,
+          "contains": false,
+          "exact": false
+        },
+        {
+          "rep": 0,
+          "n": 32768,
+          "cap": 512,
+          "finish": "stop",
+          "visible": 16,
+          "reason_chars": 195,
+          "contains": true,
+          "exact": true
+        },
+        {
+          "rep": 0,
+          "n": 65536,
+          "cap": 32,
+          "finish": "length",
+          "visible": 0,
+          "reason_chars": 128,
+          "contains": false,
+          "exact": false
+        },
+        {
+          "rep": 0,
+          "n": 65536,
+          "cap": 512,
+          "finish": "stop",
+          "visible": 16,
+          "reason_chars": 193,
+          "contains": true,
+          "exact": true
+        },
+        {
+          "rep": 1,
+          "n": 8192,
+          "cap": 32,
+          "finish": "length",
+          "visible": 0,
+          "reason_chars": 130,
+          "contains": false,
+          "exact": false
+        },
+        {
+          "rep": 1,
+          "n": 8192,
+          "cap": 512,
+          "finish": "stop",
+          "visible": 15,
+          "reason_chars": 172,
+          "contains": true,
+          "exact": true
+        },
+        {
+          "rep": 1,
+          "n": 32768,
+          "cap": 32,
+          "finish": "length",
+          "visible": 0,
+          "reason_chars": 129,
+          "contains": false,
+          "exact": false
+        },
+        {
+          "rep": 1,
+          "n": 32768,
+          "cap": 512,
+          "finish": "stop",
+          "visible": 16,
+          "reason_chars": 175,
+          "contains": true,
+          "exact": true
+        },
+        {
+          "rep": 1,
+          "n": 65536,
+          "cap": 32,
+          "finish": "length",
+          "visible": 0,
+          "reason_chars": 127,
+          "contains": false,
+          "exact": false
+        },
+        {
+          "rep": 1,
+          "n": 65536,
+          "cap": 512,
+          "finish": "stop",
+          "visible": 16,
+          "reason_chars": 180,
+          "contains": true,
+          "exact": true
+        },
+        {
+          "rep": 2,
+          "n": 8192,
+          "cap": 32,
+          "finish": "length",
+          "visible": 0,
+          "reason_chars": 142,
+          "contains": false,
+          "exact": false
+        },
+        {
+          "rep": 2,
+          "n": 8192,
+          "cap": 512,
+          "finish": "stop",
+          "visible": 15,
+          "reason_chars": 253,
+          "contains": true,
+          "exact": true
+        },
+        {
+          "rep": 2,
+          "n": 32768,
+          "cap": 32,
+          "finish": "length",
+          "visible": 0,
+          "reason_chars": 127,
+          "contains": false,
+          "exact": false
+        },
+        {
+          "rep": 2,
+          "n": 32768,
+          "cap": 512,
+          "finish": "stop",
+          "visible": 16,
+          "reason_chars": 191,
+          "contains": true,
+          "exact": true
+        },
+        {
+          "rep": 2,
+          "n": 65536,
+          "cap": 32,
+          "finish": "length",
+          "visible": 0,
+          "reason_chars": 128,
+          "contains": false,
+          "exact": false
+        },
+        {
+          "rep": 2,
+          "n": 65536,
+          "cap": 512,
+          "finish": "stop",
+          "visible": 16,
+          "reason_chars": 193,
+          "contains": true,
+          "exact": true
+        }
+      ],
+      "legacy_hits": 3,
+      "match_counts": {
+        "same": [
+          12,
+          12
+        ],
+        "mixed": [
+          12,
+          12
+        ]
+      }
+    },
+    "oldturbo": {
+      "passed_tasks": 32,
+      "tasks": 32,
+      "task_results": {
+        "m01": 1,
+        "m02": 1,
+        "m03": 1,
+        "m04": 1,
+        "m05": 1,
+        "m06": 1,
+        "m07": 1,
+        "m08": 1,
+        "m09": 1,
+        "m10": 1,
+        "m11": 1,
+        "m12": 1,
+        "m13": 1,
+        "m14": 1,
+        "m15": 1,
+        "m16": 1,
+        "m17": 1,
+        "m18": 1,
+        "m19": 1,
+        "m20": 1,
+        "c01": 1,
+        "c02": 1,
+        "c03": 1,
+        "c04": 1,
+        "c05": 1,
+        "c06": 1,
+        "c07": 1,
+        "c08": 1,
+        "l01": 1,
+        "l02": 1,
+        "l03": 1,
+        "l04": 1
+      },
+      "solo": {
+        "prose_stock": "514478f30791c00a",
+        "prose_glp": "2ac58d54af3bb110",
+        "code_stock": "3ef28502254bb834",
+        "code_glp": "bf2153621999b1ef",
+        "structured_stock": "74c386d2a020cb75",
+        "structured_glp": "daae7bf44ba0e75e"
+      },
+      "decode": [
+        "4e70a7dd9630d4b3",
+        "9852e86c40a63dcd",
+        "a44baf7fadde040a",
+        "0658633190fd49dd",
+        "e87a1a33616218f9",
+        "b9f6cfc78bed0516",
+        "00781387439159de",
+        "de0cb853c2a031e3",
+        "acad4f23e1854e73"
+      ],
+      "pairs": [
+        {
+          "task": "prose",
+          "modes": [
+            "stock",
+            "stock"
+          ],
+          "logprobs": false,
+          "output_hashes": [
+            "867dff3beb276c2d",
+            "5782cbf99a410d98"
+          ],
+          "overlap_s": 1.65062
+        },
+        {
+          "task": "prose",
+          "modes": [
+            "glp",
+            "glp"
+          ],
+          "logprobs": false,
+          "output_hashes": [
+            "70c7c7dde29c4052",
+            "70c7c7dde29c4052"
+          ],
+          "overlap_s": 1.4727
+        },
+        {
+          "task": "code",
+          "modes": [
+            "stock",
+            "stock"
+          ],
+          "logprobs": false,
+          "output_hashes": [
+            "015f8dc6e2fff761",
+            "015f8dc6e2fff761"
+          ],
+          "overlap_s": 1.43567
+        },
+        {
+          "task": "code",
+          "modes": [
+            "glp",
+            "glp"
+          ],
+          "logprobs": false,
+          "output_hashes": [
+            "2bb6ebeed685568b",
+            "2bb6ebeed685568b"
+          ],
+          "overlap_s": 1.24721
+        },
+        {
+          "task": "structured",
+          "modes": [
+            "stock",
+            "stock"
+          ],
+          "logprobs": false,
+          "output_hashes": [
+            "b60c31d13bc75528",
+            "b60c31d13bc75528"
+          ],
+          "overlap_s": 1.01257
+        },
+        {
+          "task": "structured",
+          "modes": [
+            "glp",
+            "glp"
+          ],
+          "logprobs": false,
+          "output_hashes": [
+            "52706d076392aa2d",
+            "52706d076392aa2d"
+          ],
+          "overlap_s": 1.0183
+        }
+      ],
+      "retrieval": [],
+      "legacy_hits": 3,
+      "match_counts": {
+        "same": [
+          0,
+          12
+        ]
+      }
+    },
+    "newturbo": {
+      "passed_tasks": 32,
+      "tasks": 32,
+      "task_results": {
+        "m01": 1,
+        "m02": 1,
+        "m03": 1,
+        "m04": 1,
+        "m05": 1,
+        "m06": 1,
+        "m07": 1,
+        "m08": 1,
+        "m09": 1,
+        "m10": 1,
+        "m11": 1,
+        "m12": 1,
+        "m13": 1,
+        "m14": 1,
+        "m15": 1,
+        "m16": 1,
+        "m17": 1,
+        "m18": 1,
+        "m19": 1,
+        "m20": 1,
+        "c01": 1,
+        "c02": 1,
+        "c03": 1,
+        "c04": 1,
+        "c05": 1,
+        "c06": 1,
+        "c07": 1,
+        "c08": 1,
+        "l01": 1,
+        "l02": 1,
+        "l03": 1,
+        "l04": 1
+      },
+      "solo": {
+        "prose_stock": "514478f30791c00a",
+        "prose_glp": "2ac58d54af3bb110",
+        "code_stock": "3ef28502254bb834",
+        "code_glp": "bf2153621999b1ef",
+        "structured_stock": "74c386d2a020cb75",
+        "structured_glp": "daae7bf44ba0e75e"
+      },
+      "decode": [
+        "4e70a7dd9630d4b3",
+        "9852e86c40a63dcd",
+        "a44baf7fadde040a",
+        "0658633190fd49dd",
+        "e87a1a33616218f9",
+        "b9f6cfc78bed0516",
+        "00781387439159de",
+        "de0cb853c2a031e3",
+        "acad4f23e1854e73"
+      ],
+      "pairs": [
+        {
+          "task": "prose",
+          "modes": [
+            "stock",
+            "stock"
+          ],
+          "logprobs": false,
+          "output_hashes": [
+            "5782cbf99a410d98",
+            "867dff3beb276c2d"
+          ],
+          "overlap_s": 1.65575
+        },
+        {
+          "task": "prose",
+          "modes": [
+            "glp",
+            "glp"
+          ],
+          "logprobs": false,
+          "output_hashes": [
+            "70c7c7dde29c4052",
+            "70c7c7dde29c4052"
+          ],
+          "overlap_s": 1.45778
+        },
+        {
+          "task": "prose",
+          "modes": [
+            "glp",
+            "stock"
+          ],
+          "logprobs": false,
+          "output_hashes": [
+            "b098c55e3f2290c2",
+            "1956e90bb9a0b8fe"
+          ],
+          "overlap_s": 1.90343
+        },
+        {
+          "task": "prose",
+          "modes": [
+            "stock",
+            "glp"
+          ],
+          "logprobs": false,
+          "output_hashes": [
+            "8a384509e7ca3ab3",
+            "fa4ad7466d6c3917"
+          ],
+          "overlap_s": 1.86053
+        },
+        {
+          "task": "prose",
+          "modes": [
+            "stock",
+            "stock"
+          ],
+          "logprobs": true,
+          "output_hashes": [
+            "514478f30791c00a",
+            "514478f30791c00a"
+          ],
+          "overlap_s": 2.83272
+        },
+        {
+          "task": "prose",
+          "modes": [
+            "glp",
+            "glp"
+          ],
+          "logprobs": true,
+          "output_hashes": [
+            "2ac58d54af3bb110",
+            "2ac58d54af3bb110"
+          ],
+          "overlap_s": 2.98673
+        },
+        {
+          "task": "prose",
+          "modes": [
+            "glp",
+            "stock"
+          ],
+          "logprobs": true,
+          "output_hashes": [
+            "2ac58d54af3bb110",
+            "514478f30791c00a"
+          ],
+          "overlap_s": 3.34042
+        },
+        {
+          "task": "prose",
+          "modes": [
+            "stock",
+            "glp"
+          ],
+          "logprobs": true,
+          "output_hashes": [
+            "514478f30791c00a",
+            "2ac58d54af3bb110"
+          ],
+          "overlap_s": 3.30404
+        },
+        {
+          "task": "code",
+          "modes": [
+            "stock",
+            "stock"
+          ],
+          "logprobs": false,
+          "output_hashes": [
+            "015f8dc6e2fff761",
+            "015f8dc6e2fff761"
+          ],
+          "overlap_s": 1.44938
+        },
+        {
+          "task": "code",
+          "modes": [
+            "glp",
+            "glp"
+          ],
+          "logprobs": false,
+          "output_hashes": [
+            "2bb6ebeed685568b",
+            "2bb6ebeed685568b"
+          ],
+          "overlap_s": 1.26766
+        },
+        {
+          "task": "code",
+          "modes": [
+            "glp",
+            "stock"
+          ],
+          "logprobs": false,
+          "output_hashes": [
+            "6dbb49cc455f2153",
+            "bfb3bef156f5f586"
+          ],
+          "overlap_s": 1.29381
+        },
+        {
+          "task": "code",
+          "modes": [
+            "stock",
+            "glp"
+          ],
+          "logprobs": false,
+          "output_hashes": [
+            "bfb3bef156f5f586",
+            "6dbb49cc455f2153"
+          ],
+          "overlap_s": 1.31947
+        },
+        {
+          "task": "code",
+          "modes": [
+            "stock",
+            "stock"
+          ],
+          "logprobs": true,
+          "output_hashes": [
+            "3ef28502254bb834",
+            "3ef28502254bb834"
+          ],
+          "overlap_s": 2.82624
+        },
+        {
+          "task": "code",
+          "modes": [
+            "glp",
+            "glp"
+          ],
+          "logprobs": true,
+          "output_hashes": [
+            "bf2153621999b1ef",
+            "bf2153621999b1ef"
+          ],
+          "overlap_s": 2.97038
+        },
+        {
+          "task": "code",
+          "modes": [
+            "glp",
+            "stock"
+          ],
+          "logprobs": true,
+          "output_hashes": [
+            "bf2153621999b1ef",
+            "3ef28502254bb834"
+          ],
+          "overlap_s": 3.46
+        },
+        {
+          "task": "code",
+          "modes": [
+            "stock",
+            "glp"
+          ],
+          "logprobs": true,
+          "output_hashes": [
+            "3ef28502254bb834",
+            "bf2153621999b1ef"
+          ],
+          "overlap_s": 3.44248
+        },
+        {
+          "task": "structured",
+          "modes": [
+            "stock",
+            "stock"
+          ],
+          "logprobs": false,
+          "output_hashes": [
+            "b60c31d13bc75528",
+            "b60c31d13bc75528"
+          ],
+          "overlap_s": 1.01312
+        },
+        {
+          "task": "structured",
+          "modes": [
+            "glp",
+            "glp"
+          ],
+          "logprobs": false,
+          "output_hashes": [
+            "52706d076392aa2d",
+            "52706d076392aa2d"
+          ],
+          "overlap_s": 1.01474
+        },
+        {
+          "task": "structured",
+          "modes": [
+            "glp",
+            "stock"
+          ],
+          "logprobs": false,
+          "output_hashes": [
+            "920b76a5de7bd604",
+            "e0c6fc5565e6c674"
+          ],
+          "overlap_s": 1.04632
+        },
+        {
+          "task": "structured",
+          "modes": [
+            "stock",
+            "glp"
+          ],
+          "logprobs": false,
+          "output_hashes": [
+            "e0c6fc5565e6c674",
+            "920b76a5de7bd604"
+          ],
+          "overlap_s": 1.04419
+        },
+        {
+          "task": "structured",
+          "modes": [
+            "stock",
+            "stock"
+          ],
+          "logprobs": true,
+          "output_hashes": [
+            "74c386d2a020cb75",
+            "74c386d2a020cb75"
+          ],
+          "overlap_s": 2.83417
+        },
+        {
+          "task": "structured",
+          "modes": [
+            "glp",
+            "glp"
+          ],
+          "logprobs": true,
+          "output_hashes": [
+            "daae7bf44ba0e75e",
+            "daae7bf44ba0e75e"
+          ],
+          "overlap_s": 2.97782
+        },
+        {
+          "task": "structured",
+          "modes": [
+            "glp",
+            "stock"
+          ],
+          "logprobs": true,
+          "output_hashes": [
+            "daae7bf44ba0e75e",
+            "74c386d2a020cb75"
+          ],
+          "overlap_s": 3.08537
+        },
+        {
+          "task": "structured",
+          "modes": [
+            "stock",
+            "glp"
+          ],
+          "logprobs": true,
+          "output_hashes": [
+            "74c386d2a020cb75",
+            "daae7bf44ba0e75e"
+          ],
+          "overlap_s": 3.10142
+        }
+      ],
+      "retrieval": [
+        {
+          "rep": 0,
+          "n": 8192,
+          "cap": 32,
+          "finish": "length",
+          "visible": 0,
+          "reason_chars": 128,
+          "contains": false,
+          "exact": false
+        },
+        {
+          "rep": 0,
+          "n": 8192,
+          "cap": 512,
+          "finish": "stop",
+          "visible": 15,
+          "reason_chars": 253,
+          "contains": true,
+          "exact": true
+        },
+        {
+          "rep": 0,
+          "n": 32768,
+          "cap": 32,
+          "finish": "length",
+          "visible": 0,
+          "reason_chars": 131,
+          "contains": false,
+          "exact": false
+        },
+        {
+          "rep": 0,
+          "n": 32768,
+          "cap": 512,
+          "finish": "stop",
+          "visible": 16,
+          "reason_chars": 195,
+          "contains": true,
+          "exact": true
+        },
+        {
+          "rep": 0,
+          "n": 65536,
+          "cap": 32,
+          "finish": "length",
+          "visible": 0,
+          "reason_chars": 128,
+          "contains": false,
+          "exact": false
+        },
+        {
+          "rep": 0,
+          "n": 65536,
+          "cap": 512,
+          "finish": "stop",
+          "visible": 16,
+          "reason_chars": 193,
+          "contains": true,
+          "exact": true
+        },
+        {
+          "rep": 1,
+          "n": 8192,
+          "cap": 32,
+          "finish": "length",
+          "visible": 0,
+          "reason_chars": 130,
+          "contains": false,
+          "exact": false
+        },
+        {
+          "rep": 1,
+          "n": 8192,
+          "cap": 512,
+          "finish": "stop",
+          "visible": 15,
+          "reason_chars": 172,
+          "contains": true,
+          "exact": true
+        },
+        {
+          "rep": 1,
+          "n": 32768,
+          "cap": 32,
+          "finish": "length",
+          "visible": 0,
+          "reason_chars": 129,
+          "contains": false,
+          "exact": false
+        },
+        {
+          "rep": 1,
+          "n": 32768,
+          "cap": 512,
+          "finish": "stop",
+          "visible": 16,
+          "reason_chars": 175,
+          "contains": true,
+          "exact": true
+        },
+        {
+          "rep": 1,
+          "n": 65536,
+          "cap": 32,
+          "finish": "length",
+          "visible": 0,
+          "reason_chars": 127,
+          "contains": false,
+          "exact": false
+        },
+        {
+          "rep": 1,
+          "n": 65536,
+          "cap": 512,
+          "finish": "stop",
+          "visible": 16,
+          "reason_chars": 180,
+          "contains": true,
+          "exact": true
+        },
+        {
+          "rep": 2,
+          "n": 8192,
+          "cap": 32,
+          "finish": "length",
+          "visible": 0,
+          "reason_chars": 142,
+          "contains": false,
+          "exact": false
+        },
+        {
+          "rep": 2,
+          "n": 8192,
+          "cap": 512,
+          "finish": "stop",
+          "visible": 15,
+          "reason_chars": 253,
+          "contains": true,
+          "exact": true
+        },
+        {
+          "rep": 2,
+          "n": 32768,
+          "cap": 32,
+          "finish": "length",
+          "visible": 0,
+          "reason_chars": 127,
+          "contains": false,
+          "exact": false
+        },
+        {
+          "rep": 2,
+          "n": 32768,
+          "cap": 512,
+          "finish": "stop",
+          "visible": 16,
+          "reason_chars": 191,
+          "contains": true,
+          "exact": true
+        },
+        {
+          "rep": 2,
+          "n": 65536,
+          "cap": 32,
+          "finish": "length",
+          "visible": 0,
+          "reason_chars": 128,
+          "contains": false,
+          "exact": false
+        },
+        {
+          "rep": 2,
+          "n": 65536,
+          "cap": 512,
+          "finish": "stop",
+          "visible": 16,
+          "reason_chars": 193,
+          "contains": true,
+          "exact": true
+        }
+      ],
+      "legacy_hits": 3,
+      "match_counts": {
+        "same": [
+          0,
+          12
+        ],
+        "mixed": [
+          0,
+          12
+        ],
+        "same_logprobs": [
+          12,
+          12
+        ],
+        "mixed_logprobs": [
+          12,
+          12
+        ]
+      }
+    }
+  },
+  "stock_kl": {
+    "cal32": {
+      "mean": 0.086424,
+      "med": 0.005641,
+      "p95": 0.402138,
+      "p99": 1.098576,
+      "max": 3.862542,
+      "top1": 91.504,
+      "ci95": [
+        0.061715,
+        0.116419
+      ]
+    },
+    "val32": {
+      "mean": 0.060948,
+      "med": 0.004403,
+      "p95": 0.33393,
+      "p99": 0.957496,
+      "max": 1.305714,
+      "top1": 93.555,
+      "ci95": [
+        0.047087,
+        0.07558
+      ]
+    }
+  },
+  "rows_per_split": 1024,
+  "vocabulary": 129280
+}

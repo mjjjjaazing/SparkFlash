@@ -1,0 +1,67 @@
+{
+  "schema": 1,
+  "streams": 32,
+  "output_budget": 384,
+  "recipes": [
+    {
+      "recipe": "SparkFlash Turbo",
+      "wall_s": 17.803,
+      "total_prompt_tokens": 3253,
+      "total_completion_tokens": 12288,
+      "agg_e2e_tps": 690.22,
+      "ttft_p95_ms": 1165.78,
+      "per_stream_decode_median_tps": 24.91,
+      "pse_delta": 0
+    },
+    {
+      "recipe": "SparkFlash Lossless",
+      "wall_s": 35.406,
+      "total_prompt_tokens": 3247,
+      "total_completion_tokens": 12288,
+      "agg_e2e_tps": 347.06,
+      "ttft_p95_ms": 1518.38,
+      "per_stream_decode_median_tps": 11.59,
+      "pse_delta": 0
+    },
+    {
+      "recipe": "pico E22",
+      "wall_s": 25.792,
+      "total_prompt_tokens": 3236,
+      "total_completion_tokens": 12288,
+      "agg_e2e_tps": 476.42,
+      "ttft_p95_ms": 5666.36,
+      "per_stream_decode_median_tps": 18.63,
+      "pse_delta": 0
+    },
+    {
+      "recipe": "spark-ds41f 1126",
+      "wall_s": 31.829,
+      "total_prompt_tokens": 3245,
+      "total_completion_tokens": 12288,
+      "agg_e2e_tps": 386.07,
+      "ttft_p95_ms": 1779.93,
+      "per_stream_decode_median_tps": 13.41,
+      "pse_delta": 101
+    },
+    {
+      "recipe": "ds41-fast 0.7.7",
+      "wall_s": 39.904,
+      "total_prompt_tokens": 3251,
+      "total_completion_tokens": 12288,
+      "agg_e2e_tps": 307.94,
+      "ttft_p95_ms": 1592.81,
+      "per_stream_decode_median_tps": 10.0,
+      "pse_delta": 0
+    },
+    {
+      "recipe": "MiaAI 1.5.2",
+      "wall_s": 64.401,
+      "total_prompt_tokens": 3255,
+      "total_completion_tokens": 12288,
+      "agg_e2e_tps": 190.8,
+      "ttft_p95_ms": 9452.69,
+      "per_stream_decode_median_tps": 6.55,
+      "pse_delta": 209
+    }
+  ]
+}

@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000" role="img" aria-label="SparkFlash quality checks and mode selection">
+<title>SparkFlash quality checks and mode selection</title><defs><radialGradient id="wash" cx="70%" cy="36%" r="65%"><stop stop-color="#382114"/><stop offset="1" stop-color="#0b0806"/></radialGradient>
+<linearGradient id="foil"><stop stop-color="#b46b3a"/><stop offset=".42" stop-color="#ffdcad"/><stop offset="1" stop-color="#df9256"/></linearGradient>
+</defs><rect width="1600" height="1000" fill="url(#wash)"/>
+<g transform="translate(68 51)" stroke="#f5b578" fill="none" stroke-width="2.4"><rect width="42" height="42" rx="10"/><path d="M21 7 L34 21 21 35 8 21Z"/><circle cx="21" cy="21" r="2" fill="#f5b578"/></g>
+<text x="129" y="82" text-anchor="start" font-family="Menlo, Consolas, monospace" font-size="26" font-weight="600" letter-spacing="1" fill="#fbf6ef">AGENTIC LABS</text>
+<text x="1530" y="82" text-anchor="end" font-family="Menlo, Consolas, monospace" font-size="24" font-weight="600" letter-spacing="1" fill="#f5b578">SPARKFLASH  /  QUALITY</text>
+<text x="64" y="219" text-anchor="start" font-family="Helvetica Neue, Arial, sans-serif" font-size="86" font-weight="700" letter-spacing="-3" fill="#fbf6ef">Which mode would you run?</text>
+<text x="68" y="287" text-anchor="start" font-family="Helvetica Neue, Arial, sans-serif" font-size="39" font-weight="500" letter-spacing="0" fill="#c5b9b1">We compared each concurrent answer with its solo output.</text>
+<text x="74" y="419" text-anchor="start" font-family="Helvetica Neue, Arial, sans-serif" font-size="74" font-weight="700" letter-spacing="0" fill="#65e8c2">Lossless</text>
+<text x="74" y="474" text-anchor="start" font-family="Helvetica Neue, Arial, sans-serif" font-size="32" font-weight="500" letter-spacing="0" fill="#fbf6ef">Default · exact routing</text>
+<text x="74" y="604" text-anchor="start" font-family="Helvetica Neue, Arial, sans-serif" font-size="91" font-weight="700" letter-spacing="0" fill="#fbf6ef">389.3</text>
+<text x="74" y="649" text-anchor="start" font-family="Helvetica Neue, Arial, sans-serif" font-size="32" font-weight="500" letter-spacing="0" fill="#c5b9b1">tok/s · C32 steady aggregate</text>
+<text x="74" y="762" text-anchor="start" font-family="Helvetica Neue, Arial, sans-serif" font-size="76" font-weight="700" letter-spacing="0" fill="#65e8c2">12 / 12</text>
+<text x="74" y="811" text-anchor="start" font-family="Helvetica Neue, Arial, sans-serif" font-size="31" font-weight="500" letter-spacing="0" fill="#c5b9b1">matched solo · stock + GLP at C2</text>
+<text x="838" y="419" text-anchor="start" font-family="Helvetica Neue, Arial, sans-serif" font-size="74" font-weight="700" letter-spacing="0" fill="#f5b578">Turbo</text>
+<text x="838" y="474" text-anchor="start" font-family="Helvetica Neue, Arial, sans-serif" font-size="32" font-weight="500" letter-spacing="0" fill="#fbf6ef">Opt-in · approximate routing</text>
+<text x="838" y="604" text-anchor="start" font-family="Helvetica Neue, Arial, sans-serif" font-size="91" font-weight="700" letter-spacing="0" fill="#fbf6ef">900.5</text>
+<text x="838" y="649" text-anchor="start" font-family="Helvetica Neue, Arial, sans-serif" font-size="32" font-weight="500" letter-spacing="0" fill="#c5b9b1">tok/s · C32 steady aggregate</text>
+<text x="838" y="762" text-anchor="start" font-family="Helvetica Neue, Arial, sans-serif" font-size="76" font-weight="700" letter-spacing="0" fill="#f5b578">0 / 12</text>
+<text x="838" y="811" text-anchor="start" font-family="Helvetica Neue, Arial, sans-serif" font-size="31" font-weight="500" letter-spacing="0" fill="#c5b9b1">matched solo · stock + GLP at C2</text>
+<path d="M787 344L787 818" stroke="#49352a" stroke-width="2"/>
+<text x="70" y="875" text-anchor="start" font-family="Helvetica Neue, Arial, sans-serif" font-size="28" font-weight="500" letter-spacing="0" fill="#c5b9b1">Both modes passed 32/32 short tasks. Text agreement measures repeatability, not correctness.</text>
+<path d="M68 900L1532 900" stroke="#49352a" stroke-width="2"/>
+<text x="68" y="960" text-anchor="start" font-family="Menlo, Consolas, monospace" font-size="25" font-weight="600" letter-spacing="1" fill="#f5b578">github.com/mjjjjaazing/SparkFlash</text>
+<text x="1532" y="960" text-anchor="end" font-family="Menlo, Consolas, monospace" font-size="23" font-weight="600" letter-spacing="1" fill="#c5b9b1">4 × DGX SPARK   /   MIT</text>
+</svg>

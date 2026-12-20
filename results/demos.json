@@ -1,0 +1,30 @@
+{
+  "visualizer_write": {
+    "seconds": 18.205,
+    "lines": 155,
+    "completion_tokens": 2343,
+    "sha256": "6ac6598e0ee53c34428c33f8db350d1c21973ac326bb65ba609473b38ca0fd22"
+  },
+  "browser": {
+    "2": {
+      "verified_totals": 2
+    },
+    "8": {
+      "verified_totals": 8
+    }
+  },
+  "sql": {
+    "32": {
+      "initial_pass": 30,
+      "after_clarification": 32,
+      "initial_wall_s": 10.47,
+      "cases_per_report": 6
+    },
+    "64": {
+      "initial_pass": 64,
+      "after_clarification": null,
+      "initial_wall_s": 14.43,
+      "cases_per_report": 6
+    }
+  }
+}
