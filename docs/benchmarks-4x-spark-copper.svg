@@ -1,45 +1,45 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000" role="img" aria-label="Turbo steady aggregate at 8 to 64 streams of 1,024 tokens, v7.1 against v8">
-<title>Turbo steady aggregate at 8 to 64 streams of 1,024 tokens, v7.1 against v8</title><defs><radialGradient id="wash" cx="70%" cy="36%" r="65%"><stop stop-color="#382114"/><stop offset="1" stop-color="#0b0806"/></radialGradient>
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000" role="img" aria-label="Turbo steady aggregate at 8 to 64 streams of 1,024 tokens, v8 against v9">
+<title>Turbo steady aggregate at 8 to 64 streams of 1,024 tokens, v8 against v9</title><defs><radialGradient id="wash" cx="70%" cy="36%" r="65%"><stop stop-color="#382114"/><stop offset="1" stop-color="#0b0806"/></radialGradient>
 <linearGradient id="foil"><stop stop-color="#b46b3a"/><stop offset=".42" stop-color="#ffdcad"/><stop offset="1" stop-color="#df9256"/></linearGradient>
 </defs><rect width="1600" height="1000" fill="url(#wash)"/>
 <g transform="translate(68 51)" stroke="#f5b578" fill="none" stroke-width="2.4"><rect width="42" height="42" rx="10"/><path d="M21 7 L34 21 21 35 8 21Z"/><circle cx="21" cy="21" r="2" fill="#f5b578"/></g>
 <text x="129" y="82" text-anchor="start" font-family="Menlo, Consolas, monospace" font-size="26" font-weight="600" letter-spacing="1" fill="#fbf6ef">AGENTIC LABS</text>
-<text x="1530" y="82" text-anchor="end" font-family="Menlo, Consolas, monospace" font-size="24" font-weight="600" letter-spacing="1" fill="#f5b578">SPARKFLASH  /  V8 VS V7.1</text>
-<text x="64" y="220" text-anchor="start" font-family="Helvetica Neue, Arial, sans-serif" font-size="87" font-weight="700" letter-spacing="-3" fill="#fbf6ef">Same workload. v7.1 vs v8.</text>
+<text x="1530" y="82" text-anchor="end" font-family="Menlo, Consolas, monospace" font-size="24" font-weight="600" letter-spacing="1" fill="#f5b578">SPARKFLASH  /  V9 VS V8</text>
+<text x="64" y="220" text-anchor="start" font-family="Helvetica Neue, Arial, sans-serif" font-size="87" font-weight="700" letter-spacing="-3" fill="#fbf6ef">Same workload. v8 vs v9.</text>
 <text x="69" y="287" text-anchor="start" font-family="Helvetica Neue, Arial, sans-serif" font-size="39" font-weight="500" letter-spacing="0" fill="#c5b9b1">Turbo steady tok/s · 1,024 output tokens per stream</text>
 <text x="70" y="381" text-anchor="start" font-family="Menlo, Consolas, monospace" font-size="23" font-weight="600" letter-spacing="1" fill="#c5b9b1">STREAMS</text>
 <text x="544" y="381" text-anchor="start" font-family="Menlo, Consolas, monospace" font-size="23" font-weight="600" letter-spacing="1" fill="#c5b9b1">STEADY TOK/S   /   LONGER IS FASTER</text>
 <text x="1532" y="381" text-anchor="end" font-family="Menlo, Consolas, monospace" font-size="22" font-weight="600" letter-spacing="1" fill="#c5b9b1">CHANGE</text>
 <text x="70" y="451" text-anchor="start" font-family="Helvetica Neue, Arial, sans-serif" font-size="36" font-weight="700" letter-spacing="-0.6" fill="#fbf6ef">C8</text>
-<rect x="544" y="411" width="178.830" height="20" rx="4" fill="#887e78"/>
-<text x="738.83" y="428" text-anchor="start" font-family="Helvetica Neue, Arial, sans-serif" font-size="22" font-weight="500" letter-spacing="0" fill="#c5b9b1">389.18</text>
-<rect x="544" y="437" width="193.550" height="20" rx="4" fill="url(#foil)"/>
-<text x="753.55" y="454" text-anchor="start" font-family="Helvetica Neue, Arial, sans-serif" font-size="24" font-weight="600" letter-spacing="0" fill="#f5b578">421.21</text>
-<text x="1531" y="451" text-anchor="end" font-family="Helvetica Neue, Arial, sans-serif" font-size="40" font-weight="700" letter-spacing="0" fill="#f5b578">+8.23%</text>
+<rect x="544" y="411" width="184.706" height="20" rx="4" fill="#887e78"/>
+<text x="744.706" y="428" text-anchor="start" font-family="Helvetica Neue, Arial, sans-serif" font-size="22" font-weight="500" letter-spacing="0" fill="#c5b9b1">421.21</text>
+<rect x="544" y="437" width="186.403" height="20" rx="4" fill="url(#foil)"/>
+<text x="746.403" y="454" text-anchor="start" font-family="Helvetica Neue, Arial, sans-serif" font-size="24" font-weight="600" letter-spacing="0" fill="#f5b578">425.08</text>
+<text x="1531" y="451" text-anchor="end" font-family="Helvetica Neue, Arial, sans-serif" font-size="40" font-weight="700" letter-spacing="0" fill="#f5b578">+0.92%</text>
 <text x="70" y="540" text-anchor="start" font-family="Helvetica Neue, Arial, sans-serif" font-size="36" font-weight="700" letter-spacing="-0.6" fill="#fbf6ef">C16</text>
-<rect x="544" y="500" width="246.717" height="20" rx="4" fill="#887e78"/>
-<text x="806.717" y="517" text-anchor="start" font-family="Helvetica Neue, Arial, sans-serif" font-size="22" font-weight="500" letter-spacing="0" fill="#c5b9b1">536.92</text>
-<rect x="544" y="526" width="275.677" height="20" rx="4" fill="url(#foil)"/>
-<text x="835.677" y="543" text-anchor="start" font-family="Helvetica Neue, Arial, sans-serif" font-size="24" font-weight="600" letter-spacing="0" fill="#f5b578">599.95</text>
-<text x="1531" y="540" text-anchor="end" font-family="Helvetica Neue, Arial, sans-serif" font-size="40" font-weight="700" letter-spacing="0" fill="#f5b578">+11.74%</text>
+<rect x="544" y="500" width="263.089" height="20" rx="4" fill="#887e78"/>
+<text x="823.089" y="517" text-anchor="start" font-family="Helvetica Neue, Arial, sans-serif" font-size="22" font-weight="500" letter-spacing="0" fill="#c5b9b1">599.95</text>
+<rect x="544" y="526" width="265.825" height="20" rx="4" fill="url(#foil)"/>
+<text x="825.825" y="543" text-anchor="start" font-family="Helvetica Neue, Arial, sans-serif" font-size="24" font-weight="600" letter-spacing="0" fill="#f5b578">606.19</text>
+<text x="1531" y="540" text-anchor="end" font-family="Helvetica Neue, Arial, sans-serif" font-size="40" font-weight="700" letter-spacing="0" fill="#f5b578">+1.04%</text>
 <text x="70" y="629" text-anchor="start" font-family="Helvetica Neue, Arial, sans-serif" font-size="36" font-weight="700" letter-spacing="-0.6" fill="#fbf6ef">C32</text>
-<rect x="544" y="589" width="351.456" height="20" rx="4" fill="#887e78"/>
-<text x="911.456" y="606" text-anchor="start" font-family="Helvetica Neue, Arial, sans-serif" font-size="22" font-weight="500" letter-spacing="0" fill="#c5b9b1">764.86</text>
-<rect x="544" y="615" width="387.118" height="20" rx="4" fill="url(#foil)"/>
-<text x="947.118" y="632" text-anchor="start" font-family="Helvetica Neue, Arial, sans-serif" font-size="24" font-weight="600" letter-spacing="0" fill="#f5b578">842.47</text>
-<text x="1531" y="629" text-anchor="end" font-family="Helvetica Neue, Arial, sans-serif" font-size="40" font-weight="700" letter-spacing="0" fill="#f5b578">+10.15%</text>
+<rect x="544" y="589" width="369.438" height="20" rx="4" fill="#887e78"/>
+<text x="929.438" y="606" text-anchor="start" font-family="Helvetica Neue, Arial, sans-serif" font-size="22" font-weight="500" letter-spacing="0" fill="#c5b9b1">842.47</text>
+<rect x="544" y="615" width="389.105" height="20" rx="4" fill="url(#foil)"/>
+<text x="949.105" y="632" text-anchor="start" font-family="Helvetica Neue, Arial, sans-serif" font-size="24" font-weight="600" letter-spacing="0" fill="#f5b578">887.32</text>
+<text x="1531" y="629" text-anchor="end" font-family="Helvetica Neue, Arial, sans-serif" font-size="40" font-weight="700" letter-spacing="0" fill="#f5b578">+5.32%</text>
 <text x="70" y="718" text-anchor="start" font-family="Helvetica Neue, Arial, sans-serif" font-size="36" font-weight="700" letter-spacing="-0.6" fill="#fbf6ef">C64</text>
-<rect x="544" y="678" width="509.305" height="20" rx="4" fill="#887e78"/>
-<text x="1069.305" y="695" text-anchor="start" font-family="Helvetica Neue, Arial, sans-serif" font-size="22" font-weight="500" letter-spacing="0" fill="#c5b9b1">1,108.38</text>
+<rect x="544" y="678" width="534.421" height="20" rx="4" fill="#887e78"/>
+<text x="1094.421" y="695" text-anchor="start" font-family="Helvetica Neue, Arial, sans-serif" font-size="22" font-weight="500" letter-spacing="0" fill="#c5b9b1">1,218.70</text>
 <rect x="544" y="704" width="560.000" height="20" rx="4" fill="url(#foil)"/>
-<text x="1120.0" y="721" text-anchor="start" font-family="Helvetica Neue, Arial, sans-serif" font-size="24" font-weight="600" letter-spacing="0" fill="#f5b578">1,218.70</text>
-<text x="1531" y="718" text-anchor="end" font-family="Helvetica Neue, Arial, sans-serif" font-size="40" font-weight="700" letter-spacing="0" fill="#f5b578">+9.95%</text>
+<text x="1120.0" y="721" text-anchor="start" font-family="Helvetica Neue, Arial, sans-serif" font-size="24" font-weight="600" letter-spacing="0" fill="#f5b578">1,277.03</text>
+<text x="1531" y="718" text-anchor="end" font-family="Helvetica Neue, Arial, sans-serif" font-size="40" font-weight="700" letter-spacing="0" fill="#f5b578">+4.79%</text>
 <path d="M68 808L1532 808" stroke="#49352a" stroke-width="2"/>
 <rect x="70" y="840" width="34" height="20" rx="4" fill="#887e78"/>
-<text x="116" y="858" text-anchor="start" font-family="Helvetica Neue, Arial, sans-serif" font-size="26" font-weight="500" letter-spacing="0" fill="#c5b9b1">v7.1 Turbo, one run</text>
-<rect x="440" y="840" width="34" height="20" rx="4" fill="url(#foil)"/>
-<text x="486" y="858" text-anchor="start" font-family="Helvetica Neue, Arial, sans-serif" font-size="26" font-weight="500" letter-spacing="0" fill="#c5b9b1">v8 Turbo, mean of two runs</text>
-<text x="1532" y="858" text-anchor="end" font-family="Helvetica Neue, Arial, sans-serif" font-size="26" font-weight="500" letter-spacing="0" fill="#c5b9b1">Same four Sparks · 20 Dec 2026</text>
+<text x="116" y="858" text-anchor="start" font-family="Helvetica Neue, Arial, sans-serif" font-size="26" font-weight="500" letter-spacing="0" fill="#c5b9b1">v8 Turbo, mean of two runs</text>
+<rect x="490" y="840" width="34" height="20" rx="4" fill="url(#foil)"/>
+<text x="536" y="858" text-anchor="start" font-family="Helvetica Neue, Arial, sans-serif" font-size="26" font-weight="500" letter-spacing="0" fill="#c5b9b1">v9 Turbo, CUDA 13.5.79</text>
+<text x="1532" y="858" text-anchor="end" font-family="Helvetica Neue, Arial, sans-serif" font-size="26" font-weight="500" letter-spacing="0" fill="#c5b9b1">Same four Sparks · 21 Dec 2026</text>
 <path d="M68 900L1532 900" stroke="#49352a" stroke-width="2"/>
 <text x="68" y="960" text-anchor="start" font-family="Menlo, Consolas, monospace" font-size="25" font-weight="600" letter-spacing="1" fill="#f5b578">github.com/mjjjjaazing/SparkFlash</text>
 <text x="1532" y="960" text-anchor="end" font-family="Menlo, Consolas, monospace" font-size="23" font-weight="600" letter-spacing="1" fill="#c5b9b1">4 × DGX SPARK   /   MITNC-1.0</text>

@@ -1,5 +1,5 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000" role="img" aria-label="SparkFlash v8 for DeepSeek V4.1 Flash on four DGX Sparks">
-<title>SparkFlash v8 for DeepSeek V4.1 Flash on four DGX Sparks</title><defs><radialGradient id="wash" cx="70%" cy="36%" r="65%"><stop stop-color="#382114"/><stop offset="1" stop-color="#0b0806"/></radialGradient>
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000" role="img" aria-label="SparkFlash v9 for DeepSeek V4.1 Flash on four DGX Sparks">
+<title>SparkFlash v9 for DeepSeek V4.1 Flash on four DGX Sparks</title><defs><radialGradient id="wash" cx="70%" cy="36%" r="65%"><stop stop-color="#382114"/><stop offset="1" stop-color="#0b0806"/></radialGradient>
 <linearGradient id="foil"><stop stop-color="#b46b3a"/><stop offset=".42" stop-color="#ffdcad"/><stop offset="1" stop-color="#df9256"/></linearGradient>
 </defs><rect width="1600" height="1000" fill="url(#wash)"/>
 <g transform="translate(68 51)" stroke="#f5b578" fill="none" stroke-width="2.4"><rect width="42" height="42" rx="10"/><path d="M21 7 L34 21 21 35 8 21Z"/><circle cx="21" cy="21" r="2" fill="#f5b578"/></g>
@@ -402,27 +402,27 @@
 <circle cx="889" cy="603" r="1.1" fill="#ffe5c5" opacity=".90"/>
 </g>
 <text x="59" y="274" text-anchor="start" font-family="Helvetica Neue, Arial, sans-serif" font-size="136" font-weight="700" letter-spacing="-6" fill="#fbf6ef">SparkFlash</text>
-<text x="69" y="344" text-anchor="start" font-family="Helvetica Neue, Arial, sans-serif" font-size="36" font-weight="500" letter-spacing="-1" fill="#c5b9b1">4 × NVIDIA DGX Spark  /  v8</text>
-<text x="56" y="551" text-anchor="start" font-family="Helvetica Neue, Arial, sans-serif" font-size="195" font-weight="700" letter-spacing="-7" fill="#f5b578">1,219</text>
+<text x="69" y="344" text-anchor="start" font-family="Helvetica Neue, Arial, sans-serif" font-size="36" font-weight="500" letter-spacing="-1" fill="#c5b9b1">4 × NVIDIA DGX Spark  /  v9</text>
+<text x="56" y="551" text-anchor="start" font-family="Helvetica Neue, Arial, sans-serif" font-size="195" font-weight="700" letter-spacing="-7" fill="#f5b578">1,277</text>
 <text x="609" y="539" text-anchor="start" font-family="Helvetica Neue, Arial, sans-serif" font-size="58" font-weight="600" letter-spacing="0" fill="#fbf6ef">tok/s</text>
 <text x="69" y="629" text-anchor="start" font-family="Helvetica Neue, Arial, sans-serif" font-size="35" font-weight="550" letter-spacing="0" fill="#fbf6ef">Turbo · 64 streams · 1,024 tokens each</text>
 <path d="M68 679L1532 679" stroke="#49352a" stroke-width="2"/>
-<text x="69" y="731" text-anchor="start" font-family="Menlo, Consolas, monospace" font-size="22" font-weight="600" letter-spacing="1" fill="#fbf6ef">VS V7.1</text>
-<text x="66" y="803" text-anchor="start" font-family="Helvetica Neue, Arial, sans-serif" font-size="70" font-weight="700" letter-spacing="-1" fill="#fbf6ef">+9.95%</text>
-<text x="69" y="844" text-anchor="start" font-family="Helvetica Neue, Arial, sans-serif" font-size="29" font-weight="500" letter-spacing="0" fill="#c5b9b1">C64 steady · same test</text>
+<text x="69" y="731" text-anchor="start" font-family="Menlo, Consolas, monospace" font-size="22" font-weight="600" letter-spacing="1" fill="#65e8c2">LOSSLESS C1</text>
+<text x="66" y="803" text-anchor="start" font-family="Helvetica Neue, Arial, sans-serif" font-size="70" font-weight="700" letter-spacing="-1" fill="#65e8c2">89.71</text>
+<text x="69" y="844" text-anchor="start" font-family="Helvetica Neue, Arial, sans-serif" font-size="29" font-weight="500" letter-spacing="0" fill="#c5b9b1">tok/s · Sonar 1.1.0 (+7.6%)</text>
 <path d="M403 709L403 837" stroke="#49352a" stroke-width="2"/>
 <text x="438" y="731" text-anchor="start" font-family="Menlo, Consolas, monospace" font-size="22" font-weight="600" letter-spacing="1" fill="#8fcdff">COLD PREFILL</text>
-<text x="435" y="803" text-anchor="start" font-family="Helvetica Neue, Arial, sans-serif" font-size="70" font-weight="700" letter-spacing="-1" fill="#8fcdff">15,029</text>
-<text x="438" y="844" text-anchor="start" font-family="Helvetica Neue, Arial, sans-serif" font-size="29" font-weight="500" letter-spacing="0" fill="#c5b9b1">tok/s · 85K prompt</text>
+<text x="435" y="803" text-anchor="start" font-family="Helvetica Neue, Arial, sans-serif" font-size="70" font-weight="700" letter-spacing="-1" fill="#8fcdff">15,841</text>
+<text x="438" y="844" text-anchor="start" font-family="Helvetica Neue, Arial, sans-serif" font-size="29" font-weight="500" letter-spacing="0" fill="#c5b9b1">tok/s · 85K Turbo (15.1K LL)</text>
 <path d="M799 709L799 837" stroke="#49352a" stroke-width="2"/>
-<text x="834" y="731" text-anchor="start" font-family="Menlo, Consolas, monospace" font-size="22" font-weight="600" letter-spacing="1" fill="#65e8c2">SAMPLED EDIT</text>
-<text x="831" y="803" text-anchor="start" font-family="Helvetica Neue, Arial, sans-serif" font-size="70" font-weight="700" letter-spacing="-1" fill="#65e8c2">2.38×</text>
-<text x="834" y="844" text-anchor="start" font-family="Helvetica Neue, Arial, sans-serif" font-size="29" font-weight="500" letter-spacing="0" fill="#c5b9b1">T=1 · with prediction</text>
+<text x="834" y="731" text-anchor="start" font-family="Menlo, Consolas, monospace" font-size="22" font-weight="600" letter-spacing="1" fill="#65e8c2">LOSSLESS C32</text>
+<text x="831" y="803" text-anchor="start" font-family="Helvetica Neue, Arial, sans-serif" font-size="70" font-weight="700" letter-spacing="-1" fill="#65e8c2">446.2</text>
+<text x="834" y="844" text-anchor="start" font-family="Helvetica Neue, Arial, sans-serif" font-size="29" font-weight="500" letter-spacing="0" fill="#c5b9b1">tok/s · +20.5% vs v8 (0-ULP)</text>
 <path d="M1175 709L1175 837" stroke="#49352a" stroke-width="2"/>
 <text x="1210" y="731" text-anchor="start" font-family="Menlo, Consolas, monospace" font-size="22" font-weight="600" letter-spacing="1" fill="#fbf6ef">END TO END</text>
-<text x="1207" y="803" text-anchor="start" font-family="Helvetica Neue, Arial, sans-serif" font-size="70" font-weight="700" letter-spacing="-1" fill="#fbf6ef">1,098</text>
-<text x="1210" y="844" text-anchor="start" font-family="Helvetica Neue, Arial, sans-serif" font-size="29" font-weight="500" letter-spacing="0" fill="#c5b9b1">tok/s · 64 streams</text>
-<text x="69" y="884" text-anchor="start" font-family="Helvetica Neue, Arial, sans-serif" font-size="25" font-weight="400" letter-spacing="0" fill="#c5b9b1">v8 Turbo · mean of 2 runs vs one v7.1 run · 20 Dec 2026 · Lossless is the default</text>
+<text x="1207" y="803" text-anchor="start" font-family="Helvetica Neue, Arial, sans-serif" font-size="70" font-weight="700" letter-spacing="-1" fill="#fbf6ef">1,150</text>
+<text x="1210" y="844" text-anchor="start" font-family="Helvetica Neue, Arial, sans-serif" font-size="29" font-weight="500" letter-spacing="0" fill="#c5b9b1">tok/s · Turbo 64 streams</text>
+<text x="69" y="884" text-anchor="start" font-family="Helvetica Neue, Arial, sans-serif" font-size="25" font-weight="400" letter-spacing="0" fill="#c5b9b1">v9 on ds41-fast v0.9.0 + CUDA 13.5.79 · 21 Dec 2026 · Lossless is the default (0-ULP)</text>
 <path d="M68 900L1532 900" stroke="#49352a" stroke-width="2"/>
 <text x="68" y="960" text-anchor="start" font-family="Menlo, Consolas, monospace" font-size="25" font-weight="600" letter-spacing="1" fill="#f5b578">github.com/mjjjjaazing/SparkFlash</text>
 <text x="1532" y="960" text-anchor="end" font-family="Menlo, Consolas, monospace" font-size="23" font-weight="600" letter-spacing="1" fill="#c5b9b1">4 × DGX SPARK   /   MITNC-1.0</text>

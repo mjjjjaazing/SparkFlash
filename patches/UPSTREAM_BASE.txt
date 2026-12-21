@@ -1,10 +1,12 @@
 ds41-fast remote: https://github.com/knapcio/ds41-fast.git
-ds41-fast base commit: 88644c2fb8aa88f8f4bbeaf0432fc846b30971bd (v0.8.0 line; git describe: v0.8.0)
+ds41-fast base commit: 2e98b75474b2ee64442a08812d5720d884ecd0fc (v0.9.0 line; git describe: v0.9.0-5-g2e98b75)
 ds41-fast license: MIT (LICENSES/ds41-fast-MIT.txt)
-patch: patches/ds41-fast-v8-upstream-88644c2f.diff (83 files changed: 61 modified, 22 added; 11516 insertions(+), 496 deletions(-))
-apply: git checkout 88644c2fb8aa88f8f4bbeaf0432fc846b30971bd && git apply --check <patch> && git apply <patch>
+patch: patches/ds41-fast-v9-upstream-2e98b754.diff (99 files changed: 74 modified, 25 added; 12258 insertions(+), 585 deletions(-))
+apply: git checkout 2e98b75474b2ee64442a08812d5720d884ecd0fc && git apply --check <patch> && git apply <patch>
 
 dgx-spark-networking remote: https://github.com/christopherowen/dgx-spark-networking.git
-dgx-spark-networking commit: 435fbe96f8707efa9ff0fa8c89f87ace888d992d (v0.9.3)
+dgx-spark-networking commit: af9b91502e7208d1e9d18947d6cac061193f450e (v0.8.0)
 dgx-spark-networking license: Apache-2.0 (external build dependency, not redistributed)
-dgx-spark-networking note: v0.9.3 is the tested version; v0.9.4 was not adopted for this release
+dgx-spark-networking note: v0.8.0 is the tested version for v9 alongside ds41-fast v0.9.0 with host_wake=0
+
+cuda build toolchain: side-by-side CUDA 13.5.79 (PTX 9.1/9.2, --cudart=static -gencode arch=compute_121a,code=sm_121a) with pinned runtime libcublasLt.so.13.1.1.3 from /usr/local/cuda-13.0/lib64 on driver 580.178.04

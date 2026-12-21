@@ -1,17 +1,17 @@
 # Reproducing the SparkFlash tests
 
-**SparkFlash v8 | Methods and demonstration record | 20 December 2026 | Agentic Labs**
+**SparkFlash v9 | Methods and demonstration record | 21 December 2026 | Agentic Labs**
 
 ## Check the published evidence offline
 
-Start in the SparkFlash repository root. The first command checks the v7 trials, the v8 summary and the source manifest. For v8 it recomputes the Turbo mean from both runs, every change against v7.1, end-to-end and prefill rates and all KL gates. The second runs the source hygiene check. These commands do not contact the Sparks.
+Start in the SparkFlash repository root. The first command checks the v7 trials, the v8 summary, the v9 summary and the source manifest. For v9 it recomputes all steady and prefill rates, deltas against v8, Sonar 1.1.0 request sums, all 266,833,920-logit bitwise 0-ULP KL checks, and quality gates. The second runs the source hygiene check. These commands do not contact the Sparks.
 
 ```bash
 python3 -B scripts/check_results.py
 python3 -B scripts/verify_public_release.py
 ```
 
-To check patch application, pass the path to a separate clean checkout of ds41-fast at `88644c2fb8aa88f8f4bbeaf0432fc846b30971bd`. The verifier applies its check to a temporary copy. It requires the Git metadata from a clone.
+To check patch application, pass the path to a separate clean checkout of ds41-fast at `2e98b75474b2ee64442a08812d5720d884ecd0fc`. The verifier applies its check to a temporary copy. It requires the Git metadata from a clone.
 
 ```bash
 python3 -B scripts/verify_public_release.py \
@@ -22,8 +22,9 @@ python3 -B scripts/verify_public_release.py \
 
 | Publication file | What it contains |
 |---|---|
-| results/v8_benchmarks_summary.json | v7.1 anchor, two v8 Turbo runs and their mean, v8 Lossless, prefill, prediction, KL and quality gates |
-| results/build.json | Pins, hashes and verification counts for v7 and v8 |
+| results/v9_benchmarks_summary.json | v9 Lossless & Turbo 1,024-token steady, Sonar 1.1.0 fixed-length 256, cold prefill A/B, 0-ULP KL and quality gates |
+| results/v8_benchmarks_summary.json | Historical v7.1 anchor, two v8 Turbo runs and their mean, v8 Lossless, prefill, prediction, KL and quality gates |
+| results/build.json | Pins, hashes and verification counts for v9 (plus v8 and v7 historical records) |
 | results/matched.json | Historical v7 256-token solo, batch, cold, warm and mixed observations |
 | results/quality.json | Historical v7 fingerprints, task pass flags, retrieval, KL statistics |
 | results/comparison.json | One historical C32 batch per recipe and mode |

@@ -10,10 +10,10 @@ following third-party components are used or included.
 --------------------------------------------------------------------------------
 1. ds41-fast
    Project:   https://github.com/knapcio/ds41-fast
-   Version:   v0.8.0 line, base commit 88644c2fb8aa88f8f4bbeaf0432fc846b30971bd
+   Version:   v0.9.0 line, base commit 2e98b75474b2ee64442a08812d5720d884ecd0fc
    License:   MIT
    Copyright: Copyright (c) 2026 ds41-fast contributors
-   Included:  Yes. patches/ds41-fast-v8-upstream-88644c2f.diff contains context
+   Included:  Yes. patches/ds41-fast-v9-upstream-2e98b754.diff contains context
               lines and modifications of ds41-fast source, and ds41_turbo_src/
               holds copies of three files that the patch adds. The upstream
               license is reproduced verbatim in LICENSES/ds41-fast-MIT.txt and
@@ -22,7 +22,7 @@ following third-party components are used or included.
 --------------------------------------------------------------------------------
 2. dgx-spark-networking (sparknet)
    Project:   https://github.com/christopherowen/dgx-spark-networking
-   Version:   v0.9.3, commit 435fbe96f8707efa9ff0fa8c89f87ace888d992d
+   Version:   v0.8.0, commit af9b91502e7208d1e9d18947d6cac061193f450e
    License:   Apache License 2.0
    Included:  No. External build dependency, passed to the ds41-fast build as
               SPARKNET_DIR. Not redistributed in this repository. Obtain it from

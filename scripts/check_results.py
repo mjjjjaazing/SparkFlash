@@ -95,6 +95,7 @@ def verify():
         require(r["total_completion_tokens"] == 12288 and
                 abs(12288 / r["wall_s"] - r["agg_e2e_tps"]) < .04, r["recipe"])
     verify_v8(read("v8_benchmarks_summary.json"))
+    verify_v9(read("v9_benchmarks_summary.json"), read("v8_benchmarks_summary.json"))
     manifest = read("build.json")
     for file, digest in manifest["source_sha256"].items():
         require(hashlib.sha256((ROOT / file).read_bytes()).hexdigest() == digest, file)
@@ -202,6 +203,74 @@ def verify_v8(v8):
     print("v8 Turbo C64 steady", c64["steady_window_tps"], "end-to-end", c64["agg_e2e_tps"],
           "vs v7.1", deltas["turbo_mean_steady_1024"]["c64"], "Lossless KL",
           kl["lossless_vs_reference_val32_m256"]["mean"], "compat", compat)
+
+
+def verify_v9(v9, v8):
+    require(numeric(v9), "v9 summary must hold only finite numbers")
+    tokens = v9["workload"]["max_tokens_steady"]
+    for arm in ("v9_lossless", "v9_turbo"):
+        rows = v9[arm]["steady_1024"]
+        require(sorted(rows) == ["c16", "c32", "c64", "c8"], arm + " concurrencies")
+        for c, r in rows.items():
+            n = int(c[1:])
+            require(r["ok"] == n and r["max_tokens"] == tokens and
+                    r["total_completion_tokens"] == n * tokens, f"{arm} {c} token count")
+            require(abs(r["total_completion_tokens"] / r["wall_s"] - r["agg_e2e_tps"]) < .05,
+                    f"{arm} {c} end-to-end rate")
+            require(0 < r["steady_window_s"] < r["wall_s"] and r["ttft_p50_ms"] <= r["ttft_p95_ms"],
+                    f"{arm} {c} window and TTFT order")
+        for n, r in v9[arm]["cold_prefill"].items():
+            require(abs(int(n) * 1000 / r["ttft_ms"] - r["prefill_tps"]) < .1, f"{arm} {n} prefill rate")
+        cached = v9[arm]["cached_prefix"]
+        require(abs(cached["cold_ttft_ms"] / cached["warm_ttft_ms"] - cached["speedup"]) < .02 and
+                cached["parity"] == 1, arm + " cached prefix")
+        require(v9[arm]["packet_seq_err_delta"] == 0 and v9[arm]["roce_ports_verified"] == 16,
+                arm + " RoCE telemetry")
+    for c in ("c8", "c16", "c32", "c64"):
+        for key in ("steady_window_tps", "agg_e2e_tps"):
+            require(pct(v9["v9_lossless"]["steady_1024"][c][key],
+                        v8["v8_lossless"]["steady_1024"][c][key]) ==
+                    v9["v9_vs_v8_pct"]["lossless_steady_1024"][c][key], f"v9 lossless delta {c} {key}")
+            require(pct(v9["v9_turbo"]["steady_1024"][c][key],
+                        v8["v8_turbo_mean"]["steady_1024"][c][key]) ==
+                    v9["v9_vs_v8_pct"]["turbo_vs_v8_mean_steady_1024"][c][key], f"v9 turbo delta {c} {key}")
+    sonar = v9["sonar_110_fixed_256"]
+    require(sonar["packet_seq_err_delta"] == 0 and sonar["roce_ports_verified"] == 16 and
+            sonar["total_failed"] == 0, "v9 sonar telemetry")
+    total_reqs = 0
+    for case, row in sonar["v9_lossless"].items():
+        total_reqs += row["reqs"]
+        require(row["failed"] == 0 and row["numerical_faults"] == 0, "sonar " + case)
+        require(pct(row["output_tps"], sonar["v8_lossless_ref"][case]) ==
+                v9["v9_vs_v8_pct"]["sonar_lossless_vs_v8"][case], "sonar delta " + case)
+    require(total_reqs == sonar["total_reqs"], "sonar request sum")
+    kl = v9["v9_kl"]
+    total_exact_logits = 0
+    for name, q in kl.items():
+        require(q["vocab"] == v9["workload"]["kl_vocab"] and
+                q["median"] <= q["p95"] <= q["p99"] <= q["max"], name + " KL order")
+        if name.startswith("lossless_vs_stock_v090_"):
+            require(q["mean"] == q["max"] == q["max_logit_diff"] == 0.0 and
+                    q["top1_pct"] == 100.0 and q["bit_diffs"] == 0 and
+                    q["total_logits"] == q["rows"] * q["vocab"] and q["pass"] == 1,
+                    name + " exact 0-ULP")
+            total_exact_logits += q["total_logits"]
+    require(total_exact_logits == 266833920, "v9 total 0-ULP logit count")
+    require(0 < kl["turbo_vs_stock_v090_m256"]["mean"] <= .061 and
+            kl["turbo_vs_stock_v090_m256"]["pass"] == 1, "v9 turbo M256 KL gate")
+    require(0 < kl["turbo_prefill_tp1_2x14k"]["mean"] <= .02 and
+            kl["turbo_prefill_tp1_2x14k"]["pass"] == 1, "v9 turbo prefill KL gate")
+    gates = v9["v9_quality_gates"]
+    for name in ("lossless_verifiable_gate_32", "turbo_verifiable_gate_32", "lossless_mixed_glp_12",
+                 "lossless_vision", "lossless_gate2", "prod_dual_port_checks"):
+        require(gates[name]["passed"] == gates[name]["total"], "v9 gate " + name)
+    for name in ("stock_v090_c1_sha256_parity", "cross_arm_c1_sha256_parity"):
+        require(gates[name]["matched"] == gates[name]["total"], "v9 parity " + name)
+    print("v9 Lossless Sonar C1", sonar["v9_lossless"]["c1"]["output_tps"],
+          "S1", sonar["v9_lossless"]["sampled1"]["output_tps"],
+          "C32 steady", v9["v9_lossless"]["steady_1024"]["c32"]["steady_window_tps"],
+          "v9 Turbo C64 steady", v9["v9_turbo"]["steady_1024"]["c64"]["steady_window_tps"],
+          "0-ULP logits", total_exact_logits)
 
 
 if __name__ == "__main__":
