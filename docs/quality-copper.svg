@@ -1,26 +1,26 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000" role="img" aria-label="SparkFlash v8 quality checks and mode selection">
-<title>SparkFlash v8 quality checks and mode selection</title><defs><radialGradient id="wash" cx="70%" cy="36%" r="65%"><stop stop-color="#382114"/><stop offset="1" stop-color="#0b0806"/></radialGradient>
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000" role="img" aria-label="SparkFlash v9 quality checks and mode selection">
+<title>SparkFlash v9 quality checks and mode selection</title><defs><radialGradient id="wash" cx="70%" cy="36%" r="65%"><stop stop-color="#382114"/><stop offset="1" stop-color="#0b0806"/></radialGradient>
 <linearGradient id="foil"><stop stop-color="#b46b3a"/><stop offset=".42" stop-color="#ffdcad"/><stop offset="1" stop-color="#df9256"/></linearGradient>
 </defs><rect width="1600" height="1000" fill="url(#wash)"/>
 <g transform="translate(68 51)" stroke="#f5b578" fill="none" stroke-width="2.4"><rect width="42" height="42" rx="10"/><path d="M21 7 L34 21 21 35 8 21Z"/><circle cx="21" cy="21" r="2" fill="#f5b578"/></g>
 <text x="129" y="82" text-anchor="start" font-family="Menlo, Consolas, monospace" font-size="26" font-weight="600" letter-spacing="1" fill="#fbf6ef">AGENTIC LABS</text>
 <text x="1530" y="82" text-anchor="end" font-family="Menlo, Consolas, monospace" font-size="24" font-weight="600" letter-spacing="1" fill="#f5b578">SPARKFLASH  /  QUALITY</text>
 <text x="64" y="219" text-anchor="start" font-family="Helvetica Neue, Arial, sans-serif" font-size="86" font-weight="700" letter-spacing="-3" fill="#fbf6ef">Which mode would you run?</text>
-<text x="68" y="287" text-anchor="start" font-family="Helvetica Neue, Arial, sans-serif" font-size="39" font-weight="500" letter-spacing="0" fill="#c5b9b1">Full-vocabulary KL against Lossless, 129,280 logits in float64</text>
+<text x="68" y="287" text-anchor="start" font-family="Helvetica Neue, Arial, sans-serif" font-size="39" font-weight="500" letter-spacing="0" fill="#c5b9b1">Full-vocabulary KL against stock v0.9.0, 129,280 logits in float64</text>
 <text x="74" y="419" text-anchor="start" font-family="Helvetica Neue, Arial, sans-serif" font-size="74" font-weight="700" letter-spacing="0" fill="#65e8c2">Lossless</text>
 <text x="74" y="474" text-anchor="start" font-family="Helvetica Neue, Arial, sans-serif" font-size="32" font-weight="500" letter-spacing="0" fill="#fbf6ef">Default · exact routing</text>
-<text x="74" y="604" text-anchor="start" font-family="Helvetica Neue, Arial, sans-serif" font-size="91" font-weight="700" letter-spacing="0" fill="#fbf6ef">370.28</text>
-<text x="74" y="649" text-anchor="start" font-family="Helvetica Neue, Arial, sans-serif" font-size="32" font-weight="500" letter-spacing="0" fill="#c5b9b1">tok/s · C32 steady · 1,024 tokens</text>
+<text x="74" y="604" text-anchor="start" font-family="Helvetica Neue, Arial, sans-serif" font-size="91" font-weight="700" letter-spacing="0" fill="#fbf6ef">446.18</text>
+<text x="74" y="649" text-anchor="start" font-family="Helvetica Neue, Arial, sans-serif" font-size="32" font-weight="500" letter-spacing="0" fill="#c5b9b1">tok/s · C32 steady · +20.5% vs v8</text>
 <text x="74" y="762" text-anchor="start" font-family="Helvetica Neue, Arial, sans-serif" font-size="76" font-weight="700" letter-spacing="0" fill="#65e8c2">0.000000</text>
-<text x="74" y="811" text-anchor="start" font-family="Helvetica Neue, Arial, sans-serif" font-size="31" font-weight="500" letter-spacing="0" fill="#c5b9b1">mean KL · 100.00% top-1 · val32</text>
+<text x="74" y="811" text-anchor="start" font-family="Helvetica Neue, Arial, sans-serif" font-size="31" font-weight="500" letter-spacing="0" fill="#c5b9b1">mean KL · 0 bit diffs · 266.8M logits</text>
 <text x="838" y="419" text-anchor="start" font-family="Helvetica Neue, Arial, sans-serif" font-size="74" font-weight="700" letter-spacing="0" fill="#f5b578">Turbo</text>
 <text x="838" y="474" text-anchor="start" font-family="Helvetica Neue, Arial, sans-serif" font-size="32" font-weight="500" letter-spacing="0" fill="#fbf6ef">Opt-in · approximate routing</text>
-<text x="838" y="604" text-anchor="start" font-family="Helvetica Neue, Arial, sans-serif" font-size="91" font-weight="700" letter-spacing="0" fill="#fbf6ef">842.47</text>
-<text x="838" y="649" text-anchor="start" font-family="Helvetica Neue, Arial, sans-serif" font-size="32" font-weight="500" letter-spacing="0" fill="#c5b9b1">tok/s · C32 steady · mean of 2 runs</text>
+<text x="838" y="604" text-anchor="start" font-family="Helvetica Neue, Arial, sans-serif" font-size="91" font-weight="700" letter-spacing="0" fill="#fbf6ef">887.32</text>
+<text x="838" y="649" text-anchor="start" font-family="Helvetica Neue, Arial, sans-serif" font-size="32" font-weight="500" letter-spacing="0" fill="#c5b9b1">tok/s · C32 steady · 1,277.03 at C64</text>
 <text x="838" y="762" text-anchor="start" font-family="Helvetica Neue, Arial, sans-serif" font-size="76" font-weight="700" letter-spacing="0" fill="#f5b578">0.060948</text>
 <text x="838" y="811" text-anchor="start" font-family="Helvetica Neue, Arial, sans-serif" font-size="31" font-weight="500" letter-spacing="0" fill="#c5b9b1">mean KL · 93.55% top-1 · val32</text>
 <path d="M787 344L787 818" stroke="#49352a" stroke-width="2"/>
-<text x="70" y="875" text-anchor="start" font-family="Helvetica Neue, Arial, sans-serif" font-size="28" font-weight="500" letter-spacing="0" fill="#c5b9b1">Gate: Lossless exactly 0, Turbo mean ≤ 0.10. Compatibility suite 16/17 on both arms.</text>
+<text x="70" y="875" text-anchor="start" font-family="Helvetica Neue, Arial, sans-serif" font-size="28" font-weight="500" letter-spacing="0" fill="#c5b9b1">Gate: Lossless 0-ULP (9/9 stock v0.9.0 C1 parity), Turbo decode ≤ 0.10, prefill ≤ 0.02.</text>
 <path d="M68 900L1532 900" stroke="#49352a" stroke-width="2"/>
 <text x="68" y="960" text-anchor="start" font-family="Menlo, Consolas, monospace" font-size="25" font-weight="600" letter-spacing="1" fill="#f5b578">github.com/mjjjjaazing/SparkFlash</text>
 <text x="1532" y="960" text-anchor="end" font-family="Menlo, Consolas, monospace" font-size="23" font-weight="600" letter-spacing="1" fill="#c5b9b1">4 × DGX SPARK   /   MITNC-1.0</text>

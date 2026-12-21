@@ -1,8 +1,59 @@
 # Throughput and latency on four DGX Sparks
 
-**SparkFlash v8 | Performance study | 20 December 2026 | Agentic Labs**
+**SparkFlash v9 | Performance study | 21 December 2026 | Agentic Labs**
 
-## How much faster is v8?
+## How much faster is v9?
+
+Rebasing onto `ds41-fast v0.9.0` (`2e98b754`) compiled with side-by-side **CUDA 13.5.79 (`PTX 9.1/9.2`)** and stacking our verified Lossless concave auction, `M=65..96` CTA wave-ordering, C1 `wq_b`/DSpark L2 prefetch, and `PAIRED_32K + W2_DECOUPLED_TX=2` prefill raised **both** Lossless and Turbo across single-stream decode, concurrent steady throughput, and cold prefill on the same four DGX Sparks.
+
+### 1,024-token steady throughput (`v9` vs `v8`)
+
+| C | v8 Lossless steady | **v9 Lossless steady** | v9 LL change | v8 Turbo mean | **v9 Turbo steady** | v9 Turbo change |
+|---:|---:|---:|---:|---:|---:|---:|
+| 8 | 214.19 | **223.26** | +4.23% | 421.21 | **425.08** | +0.92% |
+| 16 | 293.60 | **309.58** | +5.44% | 599.95 | **606.19** | +1.04% |
+| 32 | 370.28 | **446.18** | **+20.50%** | 842.47 | **887.32** | **+5.32%** |
+| 64 | 444.29 | **543.37** | **+22.30%** | 1,218.70 | **1,277.03** | **+4.79%** |
+
+| C | v9 LL end to end | v9 LL p95 TTFT | v9 Turbo end to end | v9 Turbo p95 TTFT | v9 Turbo med/stream |
+|---:|---:|---:|---:|---:|---:|
+| 8 | 214.29 | 593.7 ms | 376.96 | 600.6 ms | 52.75 |
+| 16 | 295.03 | 490.5 ms | 554.36 | 475.7 ms | 37.84 |
+| 32 | 418.00 | **951.1 ms** | 800.59 | 911.5 ms | 27.50 |
+| 64 | 521.44 | 2,097.6 ms | **1,150.13** | 1,832.7 ms | 19.43 |
+
+At C64, v9 Turbo delivered **1,277.03 tok/s steady** and **1,150.13 tok/s end-to-end**, with `16/16` ConnectX-7 `packet_seq_err` counters unchanged at `0`.
+
+### Fixed-length 256-token Sonar 1.1.0 (`v9` Lossless)
+
+Pre-cooled `41–46 °C`, `60 s` warm-up + `300 s × 10` windows, thinking off, GLP off, EOS masked (`1,410` requests, `0` failed, `0` numerical faults, `16/16` `packet_seq_err = 0`).
+
+| Case | v8 Lossless | **v9 Lossless** | Change vs v8 | TTFT p50 | TPOT p50 |
+|---|---:|---:|---:|---:|---:|
+| `c1` (`T=0`) | 83.35 | **89.71 ± 2.22** | **+7.63%** | 67.25 ms | 11.320 ms |
+| `sampled1` (`T=1`) | 82.79 | **89.45 ± 2.28** | **+8.04%** | 67.07 ms | 11.260 ms |
+| `c8` (`T=0`) | 199.60 | **199.62 ± 1.84** | +0.01% | 143.08 ms | 40.294 ms |
+| `c16` (`T=0`) | 255.79 | **258.38 ± 1.71** | +1.01% | 179.65 ms | 62.769 ms |
+| `c32` (`T=0`) | 318.16 | **343.98 ± 2.01** | **+8.12%** | 243.38 ms | 93.175 ms |
+
+### Cold prefill and repeated prefix (`v9`)
+
+| Prompt | v8 Lossless | **v9 Lossless** | v8 Turbo | **v9 Turbo** |
+|---|---:|---:|---:|---:|
+| ~10.7K cold | 9,841.0 | **10,270.0** | 10,223.3 | **10,525.9** |
+| ~42.5K cold | 13,604.2 | **14,301.0** | 14,169.6 | **14,935.4** |
+| ~85.1K cold | 14,315.2 | **15,064.6** | 15,029.2 | **15,840.7** |
+| 23.4K cached warm TTFT | 20.84 ms | **11.82 ms** | 18.40 ms | **11.69 ms** |
+
+In a controlled 3-way Lossless prefill A/B with fixed nonce, enabling `DS41_W2_DECOUPLED_TX=2 + DS41_PREFILL_PAIRED_32K_W1W3=1` raised `42.5K` cold prefill from `12,993.1` to **`14,344.7 tok/s`** (`+10.4%`) and `85.1K` to **`15,116.7 tok/s`** (`3/3` needles, bit-identical SHAs across arms).
+
+**Evidence.** [v9 summary](../results/v9_benchmarks_summary.json) · [Streaming client](../benchmarks/bench_steady.py) · [Prefill client](../benchmarks/ab_c1_prefill.py) · [Arithmetic check](../scripts/check_results.py)
+
+---
+
+## Historical v8 series
+
+### How much faster was v8?
 
 On the same 1,024-token workload, v8 Turbo produced **1,218.70 tokens/s combined** at 64 streams. v7.1 Turbo produced 1,108.38 tokens/s. That is 9.95% more. The gain was 8.23% to 11.74% at 8, 16, 32 and 64 streams. A typical stream at C64 ran at 18.37 tokens/s, up from 16.76.
 

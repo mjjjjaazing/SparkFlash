@@ -1,8 +1,41 @@
 # Output quality and reliability
 
-**SparkFlash v8 | Quality study | 20 December 2026 | Agentic Labs**
+**SparkFlash v9 | Quality study | 21 December 2026 | Agentic Labs**
 
-## Exact routing or approximate routing?
+## v9 Lossless exactness and separated Turbo gates
+
+We evaluated all 129,280 logits per position in float64 AND checked exact `uint32` IEEE-754 bit equality (`bit_diffs`) against unmodified stock `ds41-fast v0.9.0` (`2e98b754`) built with the same CUDA 13.5.79 toolchain.
+
+| Comparison (vs unmodified stock `v0.9.0`) | Rows | Logits | Mean KL | Max KL | Top-1 | Bit diffs | Gate |
+|---|---:|---:|---:|---:|---:|---:|---|
+| v9 Lossless, M=4 | 16 | 2,068,480 | **0.000000** | 0.000000 | 100.00% | **0** | Pass |
+| v9 Lossless, M=64 | 256 | 33,095,680 | **0.000000** | 0.000000 | 100.00% | **0** | Pass |
+| v9 Lossless, M=96 (GLP-OFF, `WOB_WAVE_ORDER=1`) | 384 | 49,643,520 | **0.000000** | 0.000000 | 100.00% | **0** | Pass |
+| v9 Lossless, M=96 (GLP-ON, `WOB_WAVE_ORDER=1`) | 384 | 49,643,520 | **0.000000** | 0.000000 | 100.00% | **0** | Pass |
+| v9 Lossless, M=256 | 1,024 | 132,382,720 | **0.000000** | 0.000000 | 100.00% | **0** | Pass |
+| v9 Turbo, `val32`, M=256 | 1,024 | 132,382,720 | **0.060948** | 1.305714 | 93.55% | — | Pass (≤ 0.061) |
+| v9 Turbo prefill, `TP-1` 2 × 14K | 8 | 1,034,240 | **0.009241** | 0.039943 | 100.00% | — | Pass (≤ 0.02) |
+
+Across **`266,833,920` tested Lossless logits**, v9 Lossless produced **zero bit differences (`0-ULP`)**.
+
+### v9 functional, parity and build gates
+
+| Check | v9 Lossless | v9 Turbo |
+|---|---|---|
+| Single-stream C1 SHA-256 vs unmodified stock `v0.9.0` (6 greedy + 3 sampled, thinking ON/OFF) | **9/9** | — |
+| Cross-arm C1 SHA-256 parity (v9 Lossless vs v9 Turbo) | **14/14** | **14/14** |
+| Concurrent short numeric tasks (`verifiable_gate_32`) | **32/32** (10.88 s) | **32/32** |
+| Mixed stock and steered GLP (`mixed_glp_12`) | **12/12** (`distinct=True`) | Known split-graph Engram staging error on layer 1 — keep GLP on Lossless |
+| Vision & Gate-2 API suite (Anthropic tools, logprobs, seeded `top_p`, forced tools, 64K tokens) | **Pass (1/1, 5/5)** | — |
+| SASS / spill / fabric gates | `5` native `sm_121a` cubins (`0` PTX), `27,412` LDGSTS / `0` odd UR, `0` increased spills, `0 B` modified hot-kernel spills, `16/16` RoCE `packet_seq_err = 0` | Same binary & fabric |
+
+**Evidence.** [v9 summary](../results/v9_benchmarks_summary.json) · [Build manifest](../results/build.json) · [Arithmetic check](../scripts/check_results.py)
+
+---
+
+## Historical v8 series
+
+### Exact routing or approximate routing?
 
 Start with Lossless when a workflow needs repeatable text. Try Turbo when aggregate throughput matters and you can score the results. At 32 streams of 1,024 tokens, v8 Turbo produced 842.47 steady tok/s versus 370.28 for v8 Lossless.
 

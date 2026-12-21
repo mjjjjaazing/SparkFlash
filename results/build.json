@@ -1,9 +1,17 @@
 {
   "model": "DeepSeek-V4.1-Flash-1214",
-  "ds41_fast": "88644c2fb8aa88f8f4bbeaf0432fc846b30971bd",
-  "sparknet": "435fbe96f8707efa9ff0fa8c89f87ace888d992d",
-  "v8_library_sha256": "64ec0f711988f14577c00bd7fe91fe44efb0b1fcda66156589c13e3ee9bb7324",
-  "v8_server_sha256": "3b7e1ce7439a40fef8cde96727641d4aad4338a3d10021aac83d2811ec562abb",
+  "ds41_fast": "2e98b75474b2ee64442a08812d5720d884ecd0fc",
+  "sparknet": "af9b91502e7208d1e9d18947d6cac061193f450e",
+  "v9_library_sha256": "cc220be1308763cf1ac8263c679720eb1e5178541086e24d5f328515816d3a9f",
+  "v9_server_sha256": "a3dfc861c310808cc63ffc31aeec09ef2c8d3b2d33a42bde868e86e337a0e144",
+  "v9_sonar_library_sha256": "2d1efa4c14ad0078ef2c6225338559bfcb74f55ba93c656709fac530a90ec178",
+  "v8_historical": {
+    "ds41_fast": "88644c2fb8aa88f8f4bbeaf0432fc846b30971bd",
+    "sparknet": "435fbe96f8707efa9ff0fa8c89f87ace888d992d",
+    "cuda": "13.0.88",
+    "library_sha256": "64ec0f711988f14577c00bd7fe91fe44efb0b1fcda66156589c13e3ee9bb7324",
+    "server_sha256": "3b7e1ce7439a40fef8cde96727641d4aad4338a3d10021aac83d2811ec562abb"
+  },
   "v7_historical": {
     "ds41_fast": "7f86bde4d4106ec057ce978b172d81ee25f5d32c",
     "original_library_sha256": "1186a9868467ddf423b7e19f653f4550b40e5db4030c57cb104708fb76f2cc71",
@@ -11,8 +19,8 @@
     "server_sha256": "c6ef1c3afd8893837578f7f76e41ba2fe48e05731719e43677870415e6a32f97"
   },
   "source_sha256": {
-    "patches/ds41-fast-v8-upstream-88644c2f.diff": "41efd0c1e1b71bdadf8e38163db7d4bb19374139bd0e8392cf74bd4e105b37e1",
-    "scripts/launch_ds41.example.sh": "b6a418b6a8673d6f4d73dd27336548d824a2cc919689dff0c3b56681c84c29f3",
+    "patches/ds41-fast-v9-upstream-2e98b754.diff": "de04196e126d83d2b13fead02cc006083733945b9dfabd37a323f7509a1d7fc3",
+    "scripts/launch_ds41.example.sh": "850900ea9e9190c13a1e4aa244930e597d836ea157590f9adde3dc3374b93ba8",
     "benchmarks/bench_shootout.py": "379128a3f887714ff168153511b1aad39f2373178c9a9315b4153693a6d1ebb6",
     "benchmarks/bench_steady.py": "12d15ad130c103d8716e676ab7c7061d2b58c2bad837c505c3c545ee2656691a",
     "benchmarks/matched.py": "ae8c91856ff8ffe0c563e95d7c2c26901a21d5b69a1e7ade688f6a386b34b030",
@@ -24,7 +32,8 @@
     "results/quality.json": "8703f139a2439c235a01e50d864bd5e2a5bd9e54cb7cf5c6d846469b7d322aa9",
     "results/matched.json": "c5ea0269d426ecdf8cf88c038e9add9b3df002837bc5a528e2f4a91c2351a60f",
     "results/demos.json": "e87250828947c8090f8459af1fe54f39c31a5856c9a221533b45e5ccbe37a34b",
-    "results/v8_benchmarks_summary.json": "1b4140fc8301f78685a6e115219ef6012a46435b57eb3afd6160f83acb1959ad"
+    "results/v8_benchmarks_summary.json": "1b4140fc8301f78685a6e115219ef6012a46435b57eb3afd6160f83acb1959ad",
+    "results/v9_benchmarks_summary.json": "73bfee36ca416ed006220853d8027d17aa37493a227e88773c9c5e3ae5a0f5ec"
   },
   "logit_shard_sha256": {
     "cal32-lossless_r0": "e8ccf88aa237a18601f93144af94913290e0d197fd2b72023252e4d6deeefff0",
@@ -54,9 +63,28 @@
     "packet_sequence_error_delta": 0
   },
   "accelerator": "GB10",
-  "cuda": "13.0.88",
+  "cuda": "13.5.79",
+  "cuda_runtime_libcublaslt": "13.1.1.3",
+  "driver": "580.178.04",
   "slots": 64,
   "glp_alpha": 0.65,
+  "v9_verification": {
+    "ranks_with_matching_hashes": 4,
+    "sm121a_native_cubins": 5,
+    "ptx_fallback_entries": 0,
+    "sass_ldgsts_total": 27412,
+    "sass_odd_descriptor_ur": 0,
+    "spill_delta_increased_functions": 0,
+    "modified_hot_kernel_spills": 0,
+    "host_test_suites_passed": 1,
+    "roce_ports_verified": 16,
+    "packet_sequence_error_delta": 0,
+    "lossless_bitwise_0ulp_logits": 266833920,
+    "lossless_bitwise_0ulp_diffs": 0,
+    "stock_v090_c1_parity_matched": 9,
+    "cross_arm_c1_parity_matched": 14,
+    "prod_dual_port_checks": 6
+  },
   "v8_verification": {
     "ranks_with_matching_hashes": 4,
     "sass_ldgsts_total": 23479,

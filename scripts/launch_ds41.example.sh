@@ -38,7 +38,7 @@ Usage: launch_ds41.example.sh [--dry-run] [--replace-existing]
   [--port PORT] [--container-name NAME] [--verbs CSV] [--cpuset-cpus SET]
   [--env NAME=VALUE]... [--arg ARG]...
 --replace-existing force-removes only the exact configured container on each host.
---arm lossless (default) enables the shared v8 flags plus the 0-ULP Lossless set;
+--arm lossless (default) enables the shared v9 flags plus the 0-ULP Lossless set;
 --arm turbo adds the OEA Turbo, BF16 RS and Turbo prefill flags instead.
 HELP
             exit 0 ;;
@@ -125,23 +125,32 @@ launch() {
         -e DS41_PACK_DIR=/pack -e DS41_PACK_MANIFEST=/pack/pack_manifest.json
         -e DS41_TOKENIZER=/pack/tokenizer.json -e DS41_SPARKNET_MAP=/ds41run/nodes-ring4.local.json
         -e DS41_MAX_SLOTS=64 -e DS41_KV_TOKENS=16777216 -e DS41_MAX_MODEL_LEN=1048576
-        -e DS41_MIN_FREE_MIB=3072 -e DS41_ENGRAM_CACHE_MIB=6144
+        -e DS41_MIN_FREE_MIB=3072 -e DS41_ENGRAM_CACHE_MIB=10240
         -e DS41_ENGRAM_SAFETY_FLOOR_MIB=4096 -e DS41_KV_PACKED_ONLY=1
         -e DS41_SPEC_K=5 -e DS41_PREFIX_PARK=1 -e DS41_DRIVER_BURST_CAP_US=12000
+        -e DS41_BATCH_INVARIANT_EXACT=1 -e DS41_HOST_WFET=1 -e DS41_PF_SCRATCH=1
+        # v0.9.0 0-ULP decode, prefill and scheduling levers.
+        -e DS41_C1_MOE_PDL_REDASYNC=1 -e DS41_DSPARK_MOE_M3_PDL=1
+        -e DS41_KV_WRITE_SIDE_STREAM=1 -e DS41_MHC_SHARDED=1
+        -e DS41_PREFILL_PAIRED_32K_W1W3=1 -e DS41_P38A_WAIT_PDL=1
+        -e DS41_C1_C2T_CALIB=1 -e DS41_C1_TREE_MAX_FORKS=4
+        -e DS41_C1_GREEDY_FLOOR_MS=26.5 -e DS41_C1_GREEDY_SLOPE_MS=2.15
+        # v8/v8.1/v9 0-ULP certified kernels and scheduling, shared by both arms.
         -e DS41_V7_M256_CLIFF_FIX=1 -e DS41_PREFILL_GLP_FUSED_FOLD=1
-        -e DS41_PREFILL_BALANCED_CHUNKS=1 -e DS41_C1_GREEDY_FLOOR_MS=29.2 -e DS41_C1_GREEDY_SLOPE_MS=2.4
-        -e DS41_COPY_MAX=63 -e DS41_LPT_SPLIT_SHARED_OVERLAP=0 -e DS41_ENGRAM_DRAFT_PREFETCH_L14=1
-        # v8 0-ULP certified kernels and scheduling, shared by both arms.
+        -e DS41_PREFILL_BALANCED_CHUNKS=1
+        -e DS41_COPY_MAX=63 -e DS41_ENGRAM_DRAFT_PREFETCH_L14=1
         -e DS41_V8_MHC_N24=2 -e DS41_V8_FLASH_SLICE=64 -e DS41_V8_ROUTER_WIDE=1
         -e DS41_V8_INT8_HEAD_WREUSE=1 -e DS41_V8_F2B_CERT_HEAD=1 -e DS41_SHARD_QKV_MAX_M=128
         -e DS41_V8_WOB_T128=1 -e DS41_V8_WOB_T128_MIN_M=65 -e DS41_V8_QB_T128=1 -e DS41_V8_QB_T128_MIN_M=65
         -e DS41_V8_WOA_T128=1 -e DS41_V8_W1W3_CONC=1 -e DS41_V8_RSQRT_CERT_MASK=0x3
         -e DS41_V8_WIDE_COPY_T1=1 -e DS41_V8_AR_M256=0x3 -e DS41_V8_AR_M256_MIN_M=64
         -e DS41_V8_DSPARK_TURBO_MASK=0x3 -e DS41_V8_DSPARK_FAST_MASK=0x3
+        -e DS41_V81_L2PF_C1=0x2 -e DS41_V81_DSPARK_C1=0x3 -e DS41_V81_WOB_WAVE_ORDER=1
         -e SPARKNET_ROCE_PROXY_CPU=fast -e SPARKNET_ROCE_QP_TIMEOUT=10
         -e SPARKNET_ROCE_TRAFFIC_CLASS=106 -e DS41_RDMA_TRAFFIC_CLASS=106 -e SPARKNET_ROCE_HOST_WAKE=0)
     if [[ $ARM == turbo ]]; then
-        cmd+=(-e DS41_OEA_CAP_PROFILE=reg_u52 -e DS41_OEA_VMODE=3 -e DS41_OEA_K0=2
+        cmd+=(-e DS41_W2_DECOUPLED_TX=0
+            -e DS41_OEA_CAP_PROFILE=reg_u52 -e DS41_OEA_VMODE=3 -e DS41_OEA_K0=2
             -e DS41_OEA_ALPHA=0.40 -e DS41_OEA_SURV_BETA=0.0 -e DS41_TURBO_BF16_RS=1
             -e DS41_DRAFT_OEA_CAP=32 -e DS41_TURBO_CONCAVE=46,0.90,64,0.28,128,0.28,256
             -e DS41_OEA_U_MIN=x0.35 -e DS41_OEA_U_MAX=x1.35
@@ -151,8 +160,10 @@ launch() {
             -e DS41_TURBO_PREFILL=1 -e DS41_V8_PREFILL_V2_MASK=0x3)
     else
         # Lossless: 0-ULP on every token. No OEA, no BF16 RS, no Turbo prefill.
-        cmd+=(-e DS41_V8_M256_MASK=0x01 -e DS41_V8_MIDM_CLIFFS_MASK=0x4
-            -e DS41_V8_MIDM_GATE_PF_MAX_M=63 -e DS41_V8_PREFILL_V2_MASK=0x2)
+        cmd+=(-e DS41_W2_DECOUPLED_TX=2
+            -e DS41_V8_M256_MASK=0x01 -e DS41_V8_MIDM_CLIFFS_MASK=0x4
+            -e DS41_V8_MIDM_GATE_PF_MAX_M=63 -e DS41_V8_PREFILL_V2_MASK=0x2
+            -e DS41_TURBO_CONCAVE=48,1.50,48,1.05,64,0.75,128,0.55,256 -e DS41_TURBO_MAX_ROWS=128)
     fi
     local args=(--lib /ds41run/libds41_fast.so --rank "$r" --world-size 4
         --pack "/pack/rank$r.ds41" --max-slots 64 --peers "$RING_PEERS" --verbs "$VERBS")
